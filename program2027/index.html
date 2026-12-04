@@ -165,6 +165,18 @@ body.noscroll{overflow:hidden}
 .bk.dua .dq{columns:3}.bk.dua .da{font-size:14px;line-height:1.6}.bk.dua .dm{font-size:9px}
 .bk .vb{display:block}.bk .vt,.bk .vm{display:inline;margin:0 8px 0 0;font-size:10px}.bk .vr{font-size:19px;line-height:1.55}.bk .step{margin:2px 0}.bk .qz{margin:4px 0;padding:3px 8px}.bk .qo{padding:1px 8px;margin:2px 0}.bk .rem{padding:3px 8px;margin:4px 0}
 .bk .bd{zoom:.88}.bk.jan .bd{zoom:.74}
+.pday.pd2{background:#fff0f6;color:var(--pink)}.pday.pd2:hover{background:#ffe0ee}
+.bk .pp{break-before:page;height:272mm;display:flex;flex-direction:column;border:6px solid var(--navy);border-radius:18px;padding:10mm 9mm;text-align:center;box-sizing:border-box;position:relative;zoom:1}
+.bk .pp:last-child{break-after:auto}
+.bk .ppt{background:var(--yellow);color:var(--navy);font-weight:900;font-size:26px;letter-spacing:.06em;border-radius:99px;padding:6px 20px;align-self:center}
+.bk .ppd{color:var(--pink);font-weight:900;font-size:22px;margin:10px 0 4px}
+.bk .ppb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.bk .ppa{line-height:1.75;color:#10143a;direction:rtl}
+.bk .ppt2{color:var(--q);font-weight:800;font-style:italic;font-size:19px}
+.bk .ppm{background:#eef2ff;border-radius:14px;padding:12px 16px;font-size:19px;font-weight:700;color:var(--navy);line-height:1.4}
+.bk .ppn{font-size:14px;color:var(--muted);font-weight:700}
+.bk .ppf{color:var(--muted);font-weight:800;font-size:13px}
+.bk.pst .pp{break-before:auto;break-after:page}.bk.pst .pp:last-child{break-after:auto}
 /* print sheet */
 #sheet{display:none}
 .sheet-page{background:#fff;color:#000;width:210mm;min-height:297mm;padding:9mm 9mm 8mm;margin:0 auto;page-break-after:always;break-after:page;position:relative}
@@ -275,8 +287,8 @@ body.sheet-only #sheet{display:block}
      <a class="btn pink" href="downloads/Islamic-Programme-January-2027-A4.pdf" download>Jan tracker A4</a>
     </div>
     <div class="row" style="margin-top:8px">
-     <a class="btn" href="downloads/Islamic-Lesson-Booklet-December-2026.pdf" download>Dec day-by-day pages</a>
-     <a class="btn" href="downloads/Islamic-Lesson-Booklet-January-2027.pdf" download>Jan day-by-day pages</a>
+     <a class="btn" href="downloads/Islamic-Lesson-Booklet-December-2026.pdf" download>Dec day-by-day PDF</a>
+     <a class="btn" href="downloads/Islamic-Lesson-Booklet-January-2027.pdf" download>Jan day-by-day PDF</a>
     </div>
     <p class="note">Trackers have empty tick boxes. Day-by-day PDFs have one page per day with every lesson: surahs, hadith, du'as and fiqh.</p>
     <div class="row"><button class="btn ghost sm" type="button" data-book="december">Print Dec booklet</button><button class="btn ghost sm" type="button" data-book="january">Print Jan booklet</button></div>
@@ -296,7 +308,7 @@ body.sheet-only #sheet{display:block}
   </div>
   <div id="weeks"></div>
   <section class="card" style="margin-top:18px"><h2 style="color:var(--navy)">🖨 Print</h2>
-   <p class="note" style="margin:4px 0 10px">Print the lessons for the current month: one page per day, the du'a cards on a single page, or the tick tracker.</p>
+   <p class="note" style="margin:4px 0 10px">Print for the current month: every day as 2 pages (lessons + a du'a poster for the wall), all du'as on one page, or the tick tracker.</p>
    <div class="row" id="printbtm"></div></section>
  </main>
 
@@ -422,8 +434,8 @@ const keyOf=(day,it)=>day.date+':'+it.k;
 
 function render(){
   const mo=month, lab=mo==='december'?'December':'January';
-  $('#printbtm').innerHTML=`<button class="btn" type="button" data-book="${mo}">${lab}: day-by-day pages</button><button class="btn pink" type="button" data-printdua="${mo}">${lab}: du'a page</button><button class="btn ghost" type="button" data-print="${mo}">${lab}: tick tracker A4</button>
-   <a class="btn alt" href="downloads/Islamic-Dua-Page-${mo==='december'?'December-2026':'January-2027'}.pdf" download>⬇ Du'a page PDF</a>`;
+  $('#printbtm').innerHTML=`<button class="btn" type="button" data-book="${mo}">${lab}: day-by-day (2 pages each)</button><button class="btn pink" type="button" data-printposters="${mo}">${lab}: du'a posters (1 per page)</button><button class="btn pink" type="button" data-printdua="${mo}">${lab}: all du'as on 1 page</button><button class="btn ghost" type="button" data-print="${mo}">${lab}: tick tracker A4</button>
+   <a class="btn alt" href="downloads/Islamic-Dua-Posters-${mo==='december'?'December-2026':'January-2027'}.pdf" download>⬇ Du'a posters PDF</a><a class="btn alt" href="downloads/Islamic-Dua-Page-${mo==='december'?'December-2026':'January-2027'}.pdf" download>⬇ Du'a page PDF</a>`;
   $('#m-december').setAttribute('aria-selected',month==='december');
   $('#m-january').setAttribute('aria-selected',month==='january');
   const t=todayISO();
@@ -436,7 +448,7 @@ function render(){
       ${d.items.map(it=>`<button class="item${ticks[keyOf(d,it)]?' done':''}" type="button" data-open="${keyOf(d,it)}" aria-label="Open lesson: ${esc(it.t)}">
         <span class="chip k-${it.k}" aria-hidden="true">${it.k}</span>
         <span class="txt"><span class="lab c-${it.k}"><span>${esc(it.l)}</span>${it.ar?`<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span>`:''}</span><span class="top">${esc(it.t)}</span></span><span class="st" aria-hidden="true"></span></button>`).join('')}
-     <button class="pday" type="button" data-printday="${d.date}">🖨 Print this day</button></article>`}).join('')}</div></section>`).join('');
+     <button class="pday" type="button" data-printday="${d.date}">🖨 Print this day (2 pages)</button><button class="pday pd2" type="button" data-printposter="${d.date}">🕌 Print du'a poster</button></article>`}).join('')}</div></section>`).join('');
 }
 $('#m-december').onclick=()=>{month='december';render()};
 $('#m-january').onclick=()=>{month='january';render()};
@@ -558,14 +570,24 @@ const HEAD=`<div lang="ar" dir="rtl" style="text-align:center;font-size:18px;col
 const monthOf=d=>d<'2027'?'december':'january';
 function dayBlock(d,w){
   return `<section class="bd"><div class="bdh">${w?esc(w.name)+' · ':''}${d.dow.toUpperCase()} ${d.n} ${monthOf(d.date)==='december'?'December':'January'}</div>
-   ${d.items.map(it=>{const k=keyOf(d,it);return `<div class="bi"><h4 class="c-${it.k}">${KN[it.k]}: ${esc(it.t)}</h4>${lessonHTML(LESN[k],k,true)}</div>`}).join('')}
+   ${d.items.filter(it=>it.k!=='D').map(it=>{const k=keyOf(d,it);return `<div class="bi"><h4 class="c-${it.k}">${KN[it.k]}: ${esc(it.t)}</h4>${lessonHTML(LESN[k],k,true)}</div>`}).join('')}
    <p class="bn">Name: ______________________ &nbsp; Parent/teacher signature: ______________________</p></section>`}
 function bookHTML(m){
   const g=DATA[m];
-  return `<div class="bk ${m=='january'?'jan':''}">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span> · Day by Day</h1><p style="font-weight:800;color:var(--muted);margin-bottom:6px">Vacation Care • ${esc(g.span)} • diinislaam.com/program2027 · one page per day</p>
-   ${g.weeks.map(w=>w.days.map(d=>dayBlock(d,w)).join('')).join('')}</div>`}
+  return `<div class="bk ${m=='january'?'jan':''}">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span> · Day by Day</h1><p style="font-weight:800;color:var(--muted);margin-bottom:6px">Vacation Care • ${esc(g.span)} • diinislaam.com/program2027 · page 1: lessons · page 2: du'a poster</p>
+   ${g.weeks.map(w=>w.days.map(d=>dayBlock(d,w)+posterPage(d)).join('')).join('')}</div>`}
 function dayHTML(date){const d=findDay(date),w=[...DATA.december.weeks,...DATA.january.weeks].find(w=>w.days.includes(d));
-  return `<div class="bk">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span></h1>${dayBlock(d,w)}</div>`}
+  return `<div class="bk ${monthOf(date)==='january'?'jan':''}">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span></h1>${dayBlock(d,w)}${posterPage(d)}</div>`}
+function posterPage(d){
+  const it=d.items.find(i=>i.k==='D'),l=LESN[keyOf(d,it)];
+  const len=l.items.reduce((n,x)=>n+x[0].length,0);
+  const fs=len<50?64:len<110?50:len<200?40:len<320?32:len<450?27:23;
+  return `<section class="pp"><div class="ppt">DU'A OF THE DAY</div><div class="ppd">${esc(d.dow)} ${d.n} ${monthOf(d.date)==='december'?'December':'January'} · ${esc(it.t)}</div>
+   <div class="ppb">${l.items.map(x=>`<div class="ppa ar" lang="ar" dir="rtl" style="font-size:${fs}px">${esc(x[0])}</div>${x[1]?`<div class="ppt2">${esc(x[1])}</div>`:''}`).join('')}
+   <div class="ppm">${esc(l.en)}</div>${l.note?`<div class="ppn">${esc(l.note)}</div>`:''}${l.src?`<div class="ppn">Source: ${esc(l.src)}</div>`:''}</div>
+   <div class="ppf">Islamic Programme · diinislaam.com/program2027</div></section>`}
+const posterHTML=date=>`<div class="bk pst">${posterPage(findDay(date))}</div>`;
+const postersHTML=m=>`<div class="bk pst">${DATA[m].weeks.flatMap(w=>w.days).map(posterPage).join('')}</div>`;
 function duaHTML(m){
   const g=DATA[m];
   const cards=g.weeks.flatMap(w=>w.days).map(d=>{const it=d.items.find(i=>i.k==='D'),l=LESN[keyOf(d,it)];
@@ -597,6 +619,8 @@ function printMonth(m,blank){
 document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-book]'); if(bk){printBook(bk.dataset.book);return}
   const pd=e.target.closest('[data-printday]'); if(pd){printHTML(dayHTML(pd.dataset.printday));return}
+  const pp=e.target.closest('[data-printposter]'); if(pp){printHTML(posterHTML(pp.dataset.printposter));return}
+  const pps=e.target.closest('[data-printposters]'); if(pps){printHTML(postersHTML(pps.dataset.printposters));return}
   const pu=e.target.closest('[data-printdua]'); if(pu){printHTML(duaHTML(pu.dataset.printdua));return}
   const b=e.target.closest('[data-print]'); if(!b) return;
   const blank=b.dataset.blank==='1'||!user||!$('#withTicks')||!$('#withTicks').checked;
@@ -609,6 +633,12 @@ document.addEventListener('click',e=>{
   if(q.get('print')&&q.get('print').startsWith('book-')){
     document.body.classList.add('sheet-only');
     $('#sheet').innerHTML=bookHTML(q.get('print').slice(5));
+    const s=document.createElement('style');s.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(s);
+    return;
+  }
+  if(q.get('print')&&q.get('print').startsWith('poster-')){
+    document.body.classList.add('sheet-only');
+    $('#sheet').innerHTML=postersHTML(q.get('print').slice(7));
     const s=document.createElement('style');s.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(s);
     return;
   }
