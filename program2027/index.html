@@ -154,6 +154,17 @@ body.noscroll{overflow:hidden}
 .bk .step{margin:3px 0}.bk .step b.n{width:20px;height:20px;font-size:11px}.bk .rem{padding:4px 8px;margin:6px 0}
 .bk .hpart .vr{font-size:20px}.bk .say .a{font-size:19px}
 
+.pday{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#f1f4ff;color:var(--navy);font:inherit;font-weight:800;font-size:13px;padding:7px;cursor:pointer}.pday:hover{background:#e3e9ff}
+.bk .bd{break-before:page;margin-top:0}.bk .bd:first-of-type{break-before:auto}
+.bk .bn{margin-top:10px;font-size:11px;color:var(--muted);font-weight:700}
+.bk.dua .dq{columns:2;column-gap:10px}.bk.dua .dc{break-inside:avoid;border:1.5px solid #c9cfe8;border-radius:8px;padding:5px 8px;margin:0 0 7px}
+.bk.dua .dh{font-weight:900;font-size:11px;color:var(--d)}.bk.dua .da{font-size:17px;line-height:1.7;text-align:right;direction:rtl}.bk.dua .dm{font-size:10px;color:var(--muted);font-weight:600}
+.bk .vr{font-size:20px;line-height:1.7}.bk .vt{font-size:10px}.bk .vm{font-size:10px}.bk .verse{padding:2px 8px;margin-bottom:3px;gap:6px}.bk .vn{width:20px;height:20px;font-size:11px}
+.bk .bi{padding:4px 8px;margin:4px 0}.bk .step p{font-size:11px}.bk .step span{font-size:10.5px}.bk .say{padding:3px 8px;margin:4px 0}.bk .say .a{font-size:17px}.bk .lessons li{font-size:11px;margin:1px 0}
+.bk .dd{padding:3px 8px;margin:4px 0}.bk .note2{font-size:10px;margin-top:2px}.bk p{margin:0}.bk .hpart{padding:4px 10px;margin:4px 0}.bk .bism{font-size:18px;margin-bottom:2px}
+.bk.dua .dq{columns:3}.bk.dua .da{font-size:14px;line-height:1.6}.bk.dua .dm{font-size:9px}
+.bk .vb{display:block}.bk .vt,.bk .vm{display:inline;margin:0 8px 0 0;font-size:10px}.bk .vr{font-size:19px;line-height:1.55}.bk .step{margin:2px 0}.bk .qz{margin:4px 0;padding:3px 8px}.bk .qo{padding:1px 8px;margin:2px 0}.bk .rem{padding:3px 8px;margin:4px 0}
+.bk .bd{zoom:.88}.bk.jan .bd{zoom:.74}
 /* print sheet */
 #sheet{display:none}
 .sheet-page{background:#fff;color:#000;width:210mm;min-height:297mm;padding:9mm 9mm 8mm;margin:0 auto;page-break-after:always;break-after:page;position:relative}
@@ -264,10 +275,10 @@ body.sheet-only #sheet{display:block}
      <a class="btn pink" href="downloads/Islamic-Programme-January-2027-A4.pdf" download>Jan tracker A4</a>
     </div>
     <div class="row" style="margin-top:8px">
-     <a class="btn" href="downloads/Islamic-Lesson-Booklet-December-2026.pdf" download>Dec lesson booklet</a>
-     <a class="btn" href="downloads/Islamic-Lesson-Booklet-January-2027.pdf" download>Jan lesson booklet</a>
+     <a class="btn" href="downloads/Islamic-Lesson-Booklet-December-2026.pdf" download>Dec day-by-day pages</a>
+     <a class="btn" href="downloads/Islamic-Lesson-Booklet-January-2027.pdf" download>Jan day-by-day pages</a>
     </div>
-    <p class="note">Trackers have empty tick boxes. Booklets hold every lesson: surahs, hadith, du'as and fiqh.</p>
+    <p class="note">Trackers have empty tick boxes. Day-by-day PDFs have one page per day with every lesson: surahs, hadith, du'as and fiqh.</p>
     <div class="row"><button class="btn ghost sm" type="button" data-book="december">Print Dec booklet</button><button class="btn ghost sm" type="button" data-book="january">Print Jan booklet</button></div>
    </section>
    <section class="card">
@@ -284,6 +295,9 @@ body.sheet-only #sheet{display:block}
    <button role="tab" id="m-january" aria-selected="false" type="button">January (Weeks 3–5)</button>
   </div>
   <div id="weeks"></div>
+  <section class="card" style="margin-top:18px"><h2 style="color:var(--navy)">🖨 Print</h2>
+   <p class="note" style="margin:4px 0 10px">Print the lessons for the current month: one page per day, the du'a cards on a single page, or the tick tracker.</p>
+   <div class="row" id="printbtm"></div></section>
  </main>
 
  <footer class="site">Memorise • Pray • Learn • Remember · <a href="https://diinislaam.com/">diinislaam.com</a></footer>
@@ -407,6 +421,9 @@ function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth
 const keyOf=(day,it)=>day.date+':'+it.k;
 
 function render(){
+  const mo=month, lab=mo==='december'?'December':'January';
+  $('#printbtm').innerHTML=`<button class="btn" type="button" data-book="${mo}">${lab}: day-by-day pages</button><button class="btn pink" type="button" data-printdua="${mo}">${lab}: du'a page</button><button class="btn ghost" type="button" data-print="${mo}">${lab}: tick tracker A4</button>
+   <a class="btn alt" href="downloads/Islamic-Dua-Page-${mo==='december'?'December-2026':'January-2027'}.pdf" download>⬇ Du'a page PDF</a>`;
   $('#m-december').setAttribute('aria-selected',month==='december');
   $('#m-january').setAttribute('aria-selected',month==='january');
   const t=todayISO();
@@ -419,7 +436,7 @@ function render(){
       ${d.items.map(it=>`<button class="item${ticks[keyOf(d,it)]?' done':''}" type="button" data-open="${keyOf(d,it)}" aria-label="Open lesson: ${esc(it.t)}">
         <span class="chip k-${it.k}" aria-hidden="true">${it.k}</span>
         <span class="txt"><span class="lab c-${it.k}"><span>${esc(it.l)}</span>${it.ar?`<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span>`:''}</span><span class="top">${esc(it.t)}</span></span><span class="st" aria-hidden="true"></span></button>`).join('')}
-     </article>`}).join('')}</div></section>`).join('');
+     <button class="pday" type="button" data-printday="${d.date}">🖨 Print this day</button></article>`}).join('')}</div></section>`).join('');
 }
 $('#m-december').onclick=()=>{month='december';render()};
 $('#m-january').onclick=()=>{month='january';render()};
@@ -464,7 +481,7 @@ function lessonHTML(l,key,st){
     return `<p class="intro">Hadith ${i.n}: ${esc(i.title)} <b style="color:var(--h)">· ${esc(l.label)}</b></p>
     <div class="hpart"><b style="color:var(--h);font-size:13px">TODAY'S PART</b>${st?'':`<div class="ctl" style="margin:6px 0"><button class="btn sm ghost tg" type="button" data-tg="cover" aria-pressed="false">🙈 Cover &amp; recite</button></div>`}<div class="qwrap"><div class="vr ar" lang="ar" dir="rtl">${nl(l.part)}</div></div></div>
     <p style="font-weight:800;color:var(--navy)">${esc(l.task)}</p>${st?'':counter(5,'Say it 5 times')}
-    <details class="dd"${st?' open':''}><summary>The whole hadith</summary><div class="vr ar" lang="ar" dir="rtl" style="font-size:24px">${nl(l.full)}</div><p class="note2" lang="ar" dir="rtl">${esc(i.src)}</p></details>
+    ${st?'':`<details class="dd"><summary>The whole hadith</summary><div class="vr ar" lang="ar" dir="rtl" style="font-size:24px">${nl(l.full)}</div><p class="note2" lang="ar" dir="rtl">${esc(i.src)}</p></details>`}
     <details class="dd"${st?' open':''}><summary>Meaning in English</summary><p style="font-weight:600">${esc(i.en)}</p><p class="note2">${esc(i.ref)}</p></details>
     <p style="font-weight:900;color:var(--navy);margin-top:8px">What we learn</p><ul class="lessons">${i.lessons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
   if(l.t==='d'){
@@ -537,17 +554,29 @@ $('#start').onclick=()=>{
   const it=pick.items.find(it=>!ticks[keyOf(pick,it)])||pick.items[0];
   month=pick.date<'2027'?'december':'january';render();openLesson(keyOf(pick,it))};
 /* ---- lesson booklets (print / PDF) ---- */
+const HEAD=`<div lang="ar" dir="rtl" style="text-align:center;font-size:18px;color:var(--navy)">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+const monthOf=d=>d<'2027'?'december':'january';
+function dayBlock(d,w){
+  return `<section class="bd"><div class="bdh">${w?esc(w.name)+' · ':''}${d.dow.toUpperCase()} ${d.n} ${monthOf(d.date)==='december'?'December':'January'}</div>
+   ${d.items.map(it=>{const k=keyOf(d,it);return `<div class="bi"><h4 class="c-${it.k}">${KN[it.k]}: ${esc(it.t)}</h4>${lessonHTML(LESN[k],k,true)}</div>`}).join('')}
+   <p class="bn">Name: ______________________ &nbsp; Parent/teacher signature: ______________________</p></section>`}
 function bookHTML(m){
   const g=DATA[m];
-  return `<div class="bk"><div lang="ar" dir="rtl" style="text-align:center;font-size:18px;color:var(--navy)">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-   <h1>ISLAMIC <span>PROGRAMME</span> · Lesson Booklet</h1><p style="font-weight:800;color:var(--muted);margin-bottom:6px">Vacation Care • ${esc(g.span)} • diinislaam.com/program2027</p>
-   ${g.weeks.map(w=>w.days.map(d=>`<section class="bd"><div class="bdh">${esc(w.name)} · ${d.dow.toUpperCase()} ${d.n} ${m==='december'?'December':'January'}</div>
-    ${d.items.map(it=>{const k=keyOf(d,it);return `<div class="bi"><h4 class="c-${it.k}">${KN[it.k]}: ${esc(it.t)}</h4>${lessonHTML(LESN[k],k,true)}</div>`}).join('')}</section>`).join('')).join('')}</div>`}
-function printBook(m){
-  $('#sheet').innerHTML=bookHTML(m);
+  return `<div class="bk ${m=='january'?'jan':''}">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span> · Day by Day</h1><p style="font-weight:800;color:var(--muted);margin-bottom:6px">Vacation Care • ${esc(g.span)} • diinislaam.com/program2027 · one page per day</p>
+   ${g.weeks.map(w=>w.days.map(d=>dayBlock(d,w)).join('')).join('')}</div>`}
+function dayHTML(date){const d=findDay(date),w=[...DATA.december.weeks,...DATA.january.weeks].find(w=>w.days.includes(d));
+  return `<div class="bk">${HEAD}<h1>ISLAMIC <span>PROGRAMME</span></h1>${dayBlock(d,w)}</div>`}
+function duaHTML(m){
+  const g=DATA[m];
+  const cards=g.weeks.flatMap(w=>w.days).map(d=>{const it=d.items.find(i=>i.k==='D'),l=LESN[keyOf(d,it)];
+   return `<div class="dc"><div class="dh">${d.dow.toUpperCase()} ${d.n} · ${esc(it.t)}</div>${l.items.map(x=>`<div class="da ar" lang="ar" dir="rtl">${esc(x[0])}</div>`).join('')}<div class="dm">${esc(l.en)}</div></div>`}).join('');
+  return `<div class="bk dua">${HEAD}<h1>DU'A OF THE DAY <span>CARDS</span></h1><p style="font-weight:800;color:var(--muted);margin:0 0 6px">${esc(g.title)} • diinislaam.com/program2027</p><div class="dq">${cards}</div></div>`}
+function printHTML(html){
+  $('#sheet').innerHTML=html;
   const s=document.createElement('style');s.id='bkpage';s.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(s);
   window.addEventListener('afterprint',()=>{const x=$('#bkpage');if(x)x.remove()},{once:true});
   setTimeout(()=>window.print(),80)}
+const printBook=m=>printHTML(bookHTML(m));
 
 /* ---- A4 print sheets ---- */
 function sheetHTML(m,tk,name){
@@ -567,6 +596,8 @@ function printMonth(m,blank){
 }
 document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-book]'); if(bk){printBook(bk.dataset.book);return}
+  const pd=e.target.closest('[data-printday]'); if(pd){printHTML(dayHTML(pd.dataset.printday));return}
+  const pu=e.target.closest('[data-printdua]'); if(pu){printHTML(duaHTML(pu.dataset.printdua));return}
   const b=e.target.closest('[data-print]'); if(!b) return;
   const blank=b.dataset.blank==='1'||!user||!$('#withTicks')||!$('#withTicks').checked;
   printMonth(b.dataset.print,blank);
@@ -578,6 +609,12 @@ document.addEventListener('click',e=>{
   if(q.get('print')&&q.get('print').startsWith('book-')){
     document.body.classList.add('sheet-only');
     $('#sheet').innerHTML=bookHTML(q.get('print').slice(5));
+    const s=document.createElement('style');s.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(s);
+    return;
+  }
+  if(q.get('print')&&q.get('print').startsWith('dua-')){
+    document.body.classList.add('sheet-only');
+    $('#sheet').innerHTML=duaHTML(q.get('print').slice(4));
     const s=document.createElement('style');s.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(s);
     return;
   }
