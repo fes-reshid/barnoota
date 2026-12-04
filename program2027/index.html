@@ -357,7 +357,7 @@ function start(me){
     ticks=des(pend!==null?pend:cloudT);
     if(pend!==null) save(); else syncParent(ser(ticks));
   }
-  const nm=me.guest?'':(me.fullName||me.displayName||me.username||'');
+  const nm=me.guest?'':niceName(me);
   $('#hello').textContent=me.guest?'Ticking on this device only':'Assalamu alaikum, '+nm;
   $('#logout').textContent=me.guest?'Sign in':'Log out';
   say('#savestate',me.guest?'Not signed in: ticks stay in this browser.':'Ticks are saved to your account.');
@@ -374,9 +374,14 @@ function summary(snapshot){
   all.forEach(d=>{ const n=d.items.filter(it=>ticks[keyOf(d,it)]).length; total+=d.items.length; done+=n; if(n) dayTally.push(d.date+':'+n+'/'+d.items.length); });
   return {ticks:snapshot,days:dayTally.join(','),done:done,total:total,at:new Date().toISOString()};
 }
+function niceName(me){
+  let n=String(me.fullName||me.displayName||me.username||'').trim();
+  if(!me.fullName){ n=n.replace(/@.*$/,''); if(n.includes('-')) n=n.split('-').pop(); n=n.replace(/(gmail|hotmail|yahoo|outlook|icloud)\.com$/i,'').replace(/[._0-9]+$/,''); }
+  return n?n.charAt(0).toUpperCase()+n.slice(1):'';
+}
 function syncParent(snapshot){
   try{ if(cloud&&cloud.writeParentSummary&&user&&user.parentToken)
-    cloud.writeParentSummary(user.parentToken,user.uid,{p27:{name:user.fullName||user.displayName||user.username||'',ticks:snapshot,at:new Date().toISOString()}}).catch(()=>{}); }catch(e){}
+    cloud.writeParentSummary(user.parentToken,user.uid,{p27:{name:niceName(user),ticks:snapshot,at:new Date().toISOString()}}).catch(()=>{}); }catch(e){}
 }
 function save(){
   if(!user) return;
@@ -557,7 +562,7 @@ function sheetHTML(m,tk,name){
    ${big?'<div class="sh-foot" style="margin-top:14px"><span>Parent / teacher signature: <span class="sh-sig">&nbsp;</span></span><span>Date: <span class="sh-sig" style="min-width:30mm">&nbsp;</span></span></div>':''}</section>`;
 }
 function printMonth(m,blank){
-  $('#sheet').innerHTML=sheetHTML(m,blank?null:ticks,user&&!user.guest?(user.fullName||user.displayName||user.username||''):'');
+  $('#sheet').innerHTML=sheetHTML(m,blank?null:ticks,user&&!user.guest?niceName(user):'');
   setTimeout(()=>window.print(),50);
 }
 document.addEventListener('click',e=>{
