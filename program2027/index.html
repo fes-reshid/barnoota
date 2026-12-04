@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islamic Programme 2027 | Diin Islaam</title>
+<meta name="description" content="Printable A4 Islamic programme for the school holidays with a tick-off tracker: Hifz, prayer fiqh, hadith and du'a of the day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1f4fd1;--navy:#14307a;--yellow:#ffd43b;--pink:#e0266f;--ink:#1b1f3b;--muted:#3b4270;--line:#dfe3f3;
+--q:#237a35;--f:#1864ab;--h:#6741d9;--d:#c2255c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--blue);line-height:1.35}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+.bis{color:var(--yellow);text-align:center;font-size:22px;margin-bottom:4px}
+.hero{text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,6vw,56px);font-weight:900;line-height:1.05}
+.hero h1 span{color:var(--yellow)}
+.pill{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:900;padding:6px 18px;border-radius:999px;font-size:clamp(12px,2.6vw,16px)}
+.pill.pink{background:var(--pink);color:#fff;font-weight:800}
+.card{background:#fff;border-radius:16px;padding:20px}
+/* login */
+#login{max-width:440px;margin:10px auto}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+label.f{display:block;font-weight:800;color:var(--navy);margin:12px 0 4px}
+input[type=text],input[type=password]{width:100%;padding:12px;border:2px solid #aab3d6;border-radius:10px;font-size:18px;color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.alt{background:var(--yellow);color:var(--navy)}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.full{width:100%;margin-top:16px}
+.err{color:#b00020;font-weight:700;margin-top:10px;min-height:1.2em}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar h2{font-size:22px;color:var(--navy)}
+.prog{margin-top:12px}
+.meter{height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--q);width:0;transition:width .3s}
+.prog p{font-weight:800;color:var(--navy);margin-top:6px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.tools h3{color:var(--navy);font-size:18px;margin-bottom:8px}
+.tools .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--muted);margin-top:8px}
+.chk input{width:20px;height:20px}
+.mtabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+.mtabs button{padding:10px 18px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;cursor:pointer;font-size:16px}
+.mtabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.week{margin-top:18px}
+.wh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;font-weight:800;margin-bottom:8px}
+.wh b{background:var(--yellow);color:var(--navy);padding:3px 14px;border-radius:999px;font-weight:900}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:1000px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.days{grid-template-columns:minmax(0,1fr)}}
+.day{background:#fff;border-radius:14px;overflow:hidden;border:3px solid #fff}
+.day.today{border-color:var(--yellow);box-shadow:0 0 0 3px var(--pink)}
+.day header{background:var(--navy);color:#fff;font-weight:800;padding:6px 10px;display:flex;justify-content:space-between;gap:6px;font-size:15px;letter-spacing:.03em}
+.day.done header{background:var(--q)}
+.day header .tag{background:var(--yellow);color:var(--navy);border-radius:99px;padding:0 8px;font-size:12px;font-weight:900;align-self:center}
+.item{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-top:1px solid var(--line);cursor:pointer}
+.day header + .item{border-top:0}
+.item input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--q)}
+.chip{flex:none;width:22px;height:22px;border-radius:6px;color:#fff;font-weight:800;font-size:13px;line-height:22px;text-align:center}
+.k-Q{background:var(--q)}.k-F{background:var(--f)}.k-H{background:var(--h)}.k-D{background:var(--d)}
+.txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.lab{font-size:12px;font-weight:800;letter-spacing:.02em;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.c-Q{color:var(--q)}.c-F{color:var(--f)}.c-H{color:var(--h)}.c-D{color:var(--d)}
+.lab .ar{font-size:16px}
+.top{font-weight:700;font-size:15px}
+.item input:checked ~ .txt .top{text-decoration:line-through;text-decoration-thickness:2px;color:#6b7194}
+footer.site{color:#fff;text-align:center;margin-top:28px;font-weight:700}
+footer.site a{color:var(--yellow)}
+[hidden]{display:none!important}
+/* print sheet */
+#sheet{display:none}
+.sheet-page{background:#fff;color:#000;width:210mm;min-height:297mm;padding:9mm 9mm 8mm;margin:0 auto;page-break-after:always;break-after:page;position:relative}
+.sheet-page:last-child{page-break-after:auto;break-after:auto}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px solid var(--navy);padding-bottom:6px;margin-bottom:8px}
+.sh-top h1{font-size:26px;font-weight:900;color:var(--navy);line-height:1}
+.sh-top h1 span{color:var(--pink)}
+.sh-top .sub{font-weight:800;color:var(--muted);font-size:13px;margin-top:3px}
+.sh-name{font-weight:800;font-size:14px;min-width:60mm;border-bottom:1.5px solid #000;padding-bottom:1px}
+.sh-bis{text-align:center;font-size:16px;color:var(--navy);margin-bottom:2px}
+.sh-week{margin-top:7px}
+.sh-wh{font-weight:900;font-size:13px;color:#fff;background:var(--navy);display:inline-block;padding:1px 10px;border-radius:99px;margin-bottom:4px}
+.sh-wh span{font-weight:700;margin-left:6px}
+.sh-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.sh-day{border:1.5px solid var(--navy);border-radius:6px;overflow:hidden}
+.sh-day h4{margin:0;background:#e8ecfb;color:var(--navy);font-size:12px;text-align:center;padding:2px 0;font-weight:900;border-bottom:1.5px solid var(--navy)}
+.sh-item{display:flex;gap:4px;padding:3px 4px;border-top:1px solid #c9cfe8;align-items:flex-start}
+.sh-day h4 + .sh-item{border-top:0}
+.sh-box{flex:none;width:12px;height:12px;border:1.5px solid #000;border-radius:2px;margin-top:2px;position:relative}
+.sh-box.on::after{content:"";position:absolute;left:3px;top:-1px;width:3px;height:8px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.sh-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.sh-l{font-size:9px;font-weight:900;line-height:1.1;display:flex;justify-content:space-between;gap:2px}
+.sh-l .ar{font-size:11px}
+.sh-x{font-size:11px;font-weight:700;line-height:1.15}
+.sheet-page.big .sh-x{font-size:13px}.sheet-page.big .sh-l{font-size:10px}.sheet-page.big .sh-item{padding:6px 5px}
+.sh-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;font-weight:800;color:var(--muted)}
+.sh-sig{border-bottom:1.5px solid #000;min-width:55mm;display:inline-block}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ #app,footer.site{display:none!important}
+ #sheet{display:block}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+body.sheet-only{background:#fff}
+body.sheet-only #app,body.sheet-only footer.site{display:none}
+body.sheet-only #sheet{display:block}
+@media screen{body.sheet-only .sheet-page{box-shadow:0 0 0 1px #ccc;margin-bottom:12px}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+ <div class="bis" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+ <div class="hero">
+  <h1>ISLAMIC <span>PROGRAMME</span></h1>
+  <span class="pill">VACATION CARE • SUMMER HOLIDAYS • 7 DEC 2026 – 22 JAN 2027</span>
+  <span class="pill pink">HIFZ • PRAYER FIQH • HADITH • DU'A OF THE DAY</span>
+ </div>
+
+<p id="connecting" class="card" style="text-align:center;font-weight:800;color:var(--navy)">Connecting to your account…</p>
+
+ <section id="login" class="card" aria-labelledby="lt" hidden>
+  <h2 id="lt" style="color:var(--navy)">Sign in</h2>
+  <p class="note" style="margin-top:4px">Use the same username and password as Tuhfatul Atfaal, Seeraa Quest and the Qur'an Tracker. Your ticks are saved to your account, so they follow you to any phone or computer.</p>
+  <form id="form" autocomplete="on" novalidate>
+   <label class="f" for="user">Username</label>
+   <input type="text" id="user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required>
+   <label class="f" for="pass">Password</label>
+   <input type="password" id="pass" name="password" autocomplete="current-password" required>
+   <p class="err" id="err" role="alert"></p>
+   <p class="note" id="info" role="status" style="color:var(--q);font-weight:700;margin:0"></p>
+   <button class="btn full" id="go" type="submit">Sign in</button>
+  </form>
+  <p class="note"><button class="btn ghost" id="forgot" type="button" style="padding:6px 12px;font-size:14px">Forgot your password?</button></p>
+  <p class="note">No account yet? Ask your teacher or parent to set one up for you.</p>
+  <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+   <strong style="color:var(--navy)">No login needed to print</strong>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+    <button class="btn ghost" type="button" data-print="december" data-blank="1">Print December A4</button>
+    <button class="btn ghost" type="button" data-print="january" data-blank="1">Print January A4</button>
+    <button class="btn alt" id="guest" type="button">Tick on this device only</button>
+   </div>
+   <p class="note"><a href="downloads/Islamic-Programme-December-2026-A4.pdf" download>Download December PDF</a> · <a href="downloads/Islamic-Programme-January-2027-A4.pdf" download>Download January PDF</a></p>
+  </div>
+ </section>
+
+ <main id="main" hidden>
+  <section class="card">
+   <div class="bar">
+    <h2 id="hello"></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn alt" id="jump" type="button">Go to today</button>
+     <button class="btn ghost" id="logout" type="button">Log out</button>
+    </div>
+   </div>
+   <div class="prog">
+    <div class="meter" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="bar"></i></div>
+    <p id="ptxt"></p>
+   </div>
+  </section>
+
+  <div class="tools">
+   <section class="card">
+    <h3>Print A4</h3>
+    <div class="row">
+     <button class="btn" type="button" data-print="december">December</button>
+     <button class="btn" type="button" data-print="january">January</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="withTicks" checked> Include my ticks on the printout</label>
+    <p class="note">Untick it to print a clean sheet and tick with a pen.</p>
+   </section>
+   <section class="card">
+    <h3>Download A4 PDF</h3>
+    <div class="row">
+     <a class="btn pink" href="downloads/Islamic-Programme-December-2026-A4.pdf" download>December PDF</a>
+     <a class="btn pink" href="downloads/Islamic-Programme-January-2027-A4.pdf" download>January PDF</a>
+    </div>
+    <p class="note">Clean A4 sheets with empty tick boxes.</p>
+   </section>
+   <section class="card">
+    <h3>My ticks</h3>
+    <div class="row">
+     <button class="btn ghost" id="reset" type="button">Clear my ticks</button>
+    </div>
+    <p class="note" id="savestate" role="status"></p>
+   </section>
+  </div>
+
+  <div class="mtabs" role="tablist" aria-label="Month">
+   <button role="tab" id="m-december" aria-selected="true" type="button">December (Weeks 1–2)</button>
+   <button role="tab" id="m-january" aria-selected="false" type="button">January (Weeks 3–5)</button>
+  </div>
+  <div id="weeks"></div>
+ </main>
+
+ <footer class="site">Memorise • Pray • Learn • Remember · <a href="https://diinislaam.com/">diinislaam.com</a></footer>
+</div>
+<div id="sheet" aria-hidden="true"></div>
+<!-- The site's shared accounts: same login as Tuhfatul Atfaal, Seeraa Quest and the Qur'an Tracker. -->
+<script type="module" src="../kids-quest-cloud.js"></script>
+
+<script>
+const DATA={"december": {"title": "December 2026", "span": "7–18 December 2026", "weeks": [{"name": "WEEK 1", "range": "Monday 7 – Friday 11 December", "days": [{"date": "2026-12-07", "dow": "Mon", "n": 7, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Fatihah", "ar": "الفاتحة"}, {"k": "F", "l": "PRAYER FIQH", "t": "Taharah: why we purify", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Waking up", "ar": ""}]}, {"date": "2026-12-08", "dow": "Tue", "n": 8, "items": [{"k": "Q", "l": "HIFZ", "t": "An-Nas", "ar": "الناس"}, {"k": "F", "l": "PRAYER FIQH", "t": "Clean water & najasah (impurity)", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Travel du'a (excursion)", "ar": ""}]}, {"date": "2026-12-09", "dow": "Wed", "n": 9, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Falaq", "ar": "الفلق"}, {"k": "F", "l": "PRAYER FIQH", "t": "Wudu part 1: face, hands, mouth, nose", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Before wudu", "ar": ""}]}, {"date": "2026-12-10", "dow": "Thu", "n": 10, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Ikhlas", "ar": "الإخلاص"}, {"k": "F", "l": "PRAYER FIQH", "t": "Wudu part 2: arms, head, ears, feet", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "After wudu", "ar": ""}]}, {"date": "2026-12-11", "dow": "Fri", "n": 11, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision: Fatihah to Ikhlas", "ar": "الفاتحة – الإخلاص"}, {"k": "F", "l": "PRAYER FIQH", "t": "Wudu: sunnahs & practice", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Entering the masjid", "ar": ""}]}]}, {"name": "WEEK 2", "range": "Monday 14 – Friday 18 December", "days": [{"date": "2026-12-14", "dow": "Mon", "n": 14, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Masad", "ar": "المسد"}, {"k": "F", "l": "PRAYER FIQH", "t": "What breaks wudu", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Before sleeping", "ar": ""}]}, {"date": "2026-12-15", "dow": "Tue", "n": 15, "items": [{"k": "Q", "l": "HIFZ", "t": "An-Nasr", "ar": "النصر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Cleaning najasah: body, clothes, place", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Leaving home (excursion)", "ar": ""}]}, {"date": "2026-12-16", "dow": "Wed", "n": 16, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Kafirun", "ar": "الكافرون"}, {"k": "F", "l": "PRAYER FIQH", "t": "Washroom manners & istinja", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "For parents", "ar": ""}]}, {"date": "2026-12-17", "dow": "Thu", "n": 17, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Kawthar", "ar": "الكوثر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Ghusl & tayammum: the basics", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "For knowledge", "ar": ""}]}, {"date": "2026-12-18", "dow": "Fri", "n": 18, "items": [{"k": "Q", "l": "HIFZ", "t": "Recital: Fatihah to Kawthar", "ar": "الفاتحة – الكوثر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Wudu review & practice", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Before & after wudu (review)", "ar": ""}]}]}]}, "january": {"title": "January 2027", "span": "4–22 January 2027", "weeks": [{"name": "WEEK 3", "range": "Monday 4 – Friday 8 January", "days": [{"date": "2027-01-04", "dow": "Mon", "n": 4, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Ma'un: verses 1–4", "ar": "الماعون"}, {"k": "F", "l": "PRAYER FIQH", "t": "What is Salah? The 5 prayers", "ar": ""}, {"k": "H", "l": "HADITH 1", "t": "Part 1: Actions by intentions", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Waking up Du'a", "ar": ""}]}, {"date": "2027-01-05", "dow": "Tue", "n": 5, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Ma'un: verses 5–7", "ar": "الماعون"}, {"k": "F", "l": "PRAYER FIQH", "t": "Islam, sanity, discernment", "ar": ""}, {"k": "H", "l": "HADITH 1", "t": "Part 2: You get what you intend", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Travel du'a (zoo trip)", "ar": ""}]}, {"date": "2027-01-06", "dow": "Wed", "n": 6, "items": [{"k": "Q", "l": "HIFZ", "t": "Quraysh: verses 1–2", "ar": "قريش"}, {"k": "F", "l": "PRAYER FIQH", "t": "Wudu: step by step", "ar": ""}, {"k": "H", "l": "HADITH 1", "t": "Part 3: Hijrah for Allah", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "After wudu", "ar": ""}]}, {"date": "2027-01-07", "dow": "Thu", "n": 7, "items": [{"k": "Q", "l": "HIFZ", "t": "Quraysh: verses 3–4", "ar": "قريش"}, {"k": "F", "l": "PRAYER FIQH", "t": "Clean body, clothes & place", "ar": ""}, {"k": "H", "l": "HADITH 1", "t": "Part 4: Hijrah for dunya", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "When you sneeze", "ar": ""}]}, {"date": "2027-01-08", "dow": "Fri", "n": 8, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision: Fatihah to Quraysh", "ar": "الفاتحة – قريش"}, {"k": "F", "l": "PRAYER FIQH", "t": "Covering the awrah", "ar": ""}, {"k": "H", "l": "HADITH 1", "t": "Finish & recite Hadith 1 from memory", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Salawat on the Prophet ﷺ", "ar": ""}]}]}, {"name": "WEEK 4", "range": "Monday 11 – Friday 15 January", "days": [{"date": "2027-01-11", "dow": "Mon", "n": 11, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Fil: verses 1–2", "ar": "الفيل"}, {"k": "F", "l": "PRAYER FIQH", "t": "Prayer times", "ar": ""}, {"k": "H", "l": "HADITH 2", "t": "Part 1: Jibril visits the Prophet ﷺ", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Getting dressed", "ar": ""}]}, {"date": "2027-01-12", "dow": "Tue", "n": 12, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Fil: verses 3–4", "ar": "الفيل"}, {"k": "F", "l": "PRAYER FIQH", "t": "Facing the Qiblah", "ar": ""}, {"k": "H", "l": "HADITH 2", "t": "Part 2: Islam, the five pillars", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Looking in the mirror", "ar": ""}]}, {"date": "2027-01-13", "dow": "Wed", "n": 13, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Fil: verse 5 & whole surah", "ar": "الفيل"}, {"k": "F", "l": "PRAYER FIQH", "t": "Intention & conditions review", "ar": ""}, {"k": "H", "l": "HADITH 2", "t": "Part 3: Iman, the six pillars", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "When it rains", "ar": ""}]}, {"date": "2027-01-14", "dow": "Thu", "n": 14, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision: Fatihah to Kawthar", "ar": "الفاتحة – الكوثر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Takbir, standing & Fatihah", "ar": ""}, {"k": "H", "l": "HADITH 2", "t": "Part 4: Ihsan", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Entering home", "ar": ""}]}, {"date": "2027-01-15", "dow": "Fri", "n": 15, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision: Fatihah to Fil", "ar": "الفاتحة – الفيل"}, {"k": "F", "l": "PRAYER FIQH", "t": "Ruku', sujud & sitting", "ar": ""}, {"k": "H", "l": "HADITH 2", "t": "Part 5: Signs of the Hour & review", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Rabbana atina", "ar": ""}]}]}, {"name": "WEEK 5", "range": "Monday 18 – Friday 22 January", "days": [{"date": "2027-01-18", "dow": "Mon", "n": 18, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Humazah: verses 1–5", "ar": "الهمزة"}, {"k": "F", "l": "PRAYER FIQH", "t": "Tashahhud & tasleem", "ar": ""}, {"k": "H", "l": "HADITH 13", "t": "Part 1: Love for your brother", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Morning adhkar", "ar": ""}]}, {"date": "2027-01-19", "dow": "Tue", "n": 19, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Humazah: verses 6–9", "ar": "الهمزة"}, {"k": "F", "l": "PRAYER FIQH", "t": "Counting the rak'ahs", "ar": ""}, {"k": "H", "l": "HADITH 13", "t": "Part 2: Review & recite", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Seeking forgiveness", "ar": ""}]}, {"date": "2027-01-20", "dow": "Wed", "n": 20, "items": [{"k": "Q", "l": "HIFZ", "t": "Al-Asr", "ar": "العصر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Common mistakes", "ar": ""}, {"k": "H", "l": "HADITH 16", "t": "Do not become angry", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "When angry", "ar": ""}]}, {"date": "2027-01-21", "dow": "Thu", "n": 21, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision: Ma'un to Asr", "ar": "الماعون – العصر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Dhikr after Salah", "ar": ""}, {"k": "H", "l": "HADITH 23", "t": "Part 1: Cleanliness is half of faith", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "Evening adhkar", "ar": ""}]}, {"date": "2027-01-22", "dow": "Fri", "n": 22, "items": [{"k": "Q", "l": "HIFZ", "t": "Revision all: Fatihah to Asr", "ar": "الفاتحة – العصر"}, {"k": "F", "l": "PRAYER FIQH", "t": "Practice day & Jumu'ah", "ar": ""}, {"k": "H", "l": "HADITH 23", "t": "Part 2: Review & recite", "ar": ""}, {"k": "D", "l": "DU'A OF THE DAY", "t": "When thankful", "ar": ""}]}]}]}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+          set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+          del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let user=null, ticks={}, month='december', cloud=null, saveTimer=null;
+const GAME='program2027';
+const ser=t=>Object.keys(t).sort().join(',');
+const des=s=>{const o={};String(s||'').split(',').forEach(k=>{if(k)o[k]=1});return o};
+const say=(id,msg)=>{const el=$(id); if(el) el.textContent=msg||''};
+
+function waitCloud(){
+  return new Promise(res=>{
+    if(window.KidsCloud) return res(window.KidsCloud);
+    let done=false;
+    const fin=()=>{ if(done) return; done=true; res(window.KidsCloud||null) };
+    window.addEventListener('kidscloud-ready',fin);
+    setTimeout(fin,8000);
+  });
+}
+function showLogin(){
+  $('#connecting').hidden=true; $('#main').hidden=true; $('#login').hidden=false;
+}
+function friendly(err){
+  const c=String(err&&err.code||''), m=String(err&&err.message||'');
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return 'Wrong username or password. Try again.';
+  if(/too-many-requests/.test(c)) return 'Too many tries. Wait a few minutes, then try again.';
+  if(/network/.test(c)) return 'No internet connection. Check it and try again.';
+  return m||'Something went wrong. Please try again.';
+}
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault(); say('#err'); say('#info');
+  const u=$('#user').value.trim(), p=$('#pass').value;
+  if(!u||!p) return say('#err','Please type your username and password.');
+  if(!cloud) return say('#err','Sign-in is not available right now. You can still tick on this device only.');
+  $('#go').disabled=true;
+  try{ const me=await cloud.studentLogin(u,p); start(me); }
+  catch(err){ say('#err',friendly(err)); }
+  finally{ $('#go').disabled=false; }
+});
+$('#forgot').onclick=async()=>{
+  say('#err'); say('#info');
+  const u=$('#user').value.trim();
+  if(!u) return say('#err','Type your username first, then press Forgot your password.');
+  if(!cloud) return say('#err','Sign-in is not available right now.');
+  try{ await cloud.studentForgotPassword(u); say('#info','A reset link was sent to the email on your account.'); }
+  catch(err){ say('#err',friendly(err)); }
+};
+$('#guest').onclick=()=>start({guest:true,uid:'guest',displayName:'',fullName:''});
+
+function start(me){
+  if(user&&user.uid===me.uid&&!$('#main').hidden) return;
+  user=me;
+  if(me.guest){ ticks=des(LS.get('p27_guest','')); }
+  else{
+    const pend=LS.get('p27_pending_'+me.uid,null);
+    const cloudT=me.progress&&me.progress[GAME]&&me.progress[GAME].ticks;
+    ticks=des(pend!==null?pend:cloudT);
+    if(pend!==null) save();
+  }
+  const nm=me.guest?'':(me.fullName||me.displayName||me.username||'');
+  $('#hello').textContent=me.guest?'Ticking on this device only':'Assalamu alaikum, '+nm;
+  $('#logout').textContent=me.guest?'Sign in':'Log out';
+  say('#savestate',me.guest?'Not signed in: ticks stay in this browser.':'Ticks are saved to your account.');
+  $('#connecting').hidden=true; $('#login').hidden=true; $('#main').hidden=false;
+  $('#pass').value='';
+  const t=todayISO(); month=(t>='2027-01-01')?'january':'december';
+  render(); updateProgress();
+  setTimeout(()=>{const el=document.querySelector('.day.today'); if(el) el.scrollIntoView({block:'center'})},50);
+}
+function summary(snapshot){
+  // One compact record per child: every tick, plus a per-day tally so a teacher can see each day.
+  const all=[...DATA.december.weeks,...DATA.january.weeks].flatMap(w=>w.days);
+  const dayTally=[]; let done=0,total=0;
+  all.forEach(d=>{ const n=d.items.filter(it=>ticks[keyOf(d,it)]).length; total+=d.items.length; done+=n; if(n) dayTally.push(d.date+':'+n+'/'+d.items.length); });
+  return {ticks:snapshot,days:dayTally.join(','),done:done,total:total,at:new Date().toISOString()};
+}
+function save(){
+  if(!user) return;
+  if(user.guest){ LS.set('p27_guest',ser(ticks)); return; }
+  const uid=user.uid, snapshot=ser(ticks);
+  LS.set('p27_pending_'+uid,snapshot);
+  say('#savestate','Saving…');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    cloud.saveProgress(GAME,summary(snapshot))
+      .then(()=>{LS.del('p27_pending_'+uid);say('#savestate','Saved to your account.')})
+      .catch(()=>say('#savestate','Could not reach your account. Your ticks are kept on this device and will sync next time.'));
+  },500);
+}
+$('#logout').onclick=async()=>{
+  if(user&&!user.guest&&cloud){ try{await cloud.studentLogout()}catch(e){} }
+  user=null; ticks={}; showLogin(); window.scrollTo(0,0);
+};
+$('#reset').onclick=()=>{ if(confirm('Clear all your ticks?')){ticks={};save();render();updateProgress()} };
+
+function pad(n){return String(n).padStart(2,'0')}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+const keyOf=(day,it)=>day.date+':'+it.k;
+
+function render(){
+  $('#m-december').setAttribute('aria-selected',month==='december');
+  $('#m-january').setAttribute('aria-selected',month==='january');
+  const t=todayISO();
+  $('#weeks').innerHTML=DATA[month].weeks.map(w=>`
+   <section class="week"><div class="wh"><b>${esc(w.name)}</b><span>${esc(w.range)}</span></div>
+   <div class="days">${w.days.map(d=>{
+     const done=d.items.every(it=>ticks[keyOf(d,it)]);
+     return `<article class="day${d.date===t?' today':''}${done?' done':''}" data-date="${d.date}">
+      <header><span>${d.dow.toUpperCase()} • ${d.n}</span>${d.date===t?'<span class="tag">TODAY</span>':done?'<span class="tag">DONE</span>':''}</header>
+      ${d.items.map(it=>`<label class="item"><input type="checkbox" data-k="${keyOf(d,it)}"${ticks[keyOf(d,it)]?' checked':''}>
+        <span class="chip k-${it.k}" aria-hidden="true">${it.k}</span>
+        <span class="txt"><span class="lab c-${it.k}"><span>${esc(it.l)}</span>${it.ar?`<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span>`:''}</span><span class="top">${esc(it.t)}</span></span></label>`).join('')}
+     </article>`}).join('')}</div></section>`).join('');
+}
+$('#weeks').addEventListener('change',e=>{
+  const c=e.target.closest('input[data-k]'); if(!c) return;
+  if(c.checked) ticks[c.dataset.k]=1; else delete ticks[c.dataset.k];
+  save();
+  const card=c.closest('.day'); const date=card.dataset.date;
+  const day=[...DATA.december.weeks,...DATA.january.weeks].flatMap(w=>w.days).find(d=>d.date===date);
+  const done=day.items.every(it=>ticks[keyOf(day,it)]);
+  card.classList.toggle('done',done);
+  const h=card.querySelector('header'); const tag=h.querySelector('.tag'); if(tag) tag.remove();
+  if(date===todayISO()) h.insertAdjacentHTML('beforeend','<span class="tag">TODAY</span>'); else if(done) h.insertAdjacentHTML('beforeend','<span class="tag">DONE</span>');
+  updateProgress();
+});
+$('#m-december').onclick=()=>{month='december';render()};
+$('#m-january').onclick=()=>{month='january';render()};
+$('#jump').onclick=()=>{
+  const t=todayISO(); month=t>='2027-01-01'?'january':'december'; render();
+  const el=document.querySelector('.day.today')||document.querySelector('.day:not(.done)');
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+};
+function updateProgress(){
+  const all=[...DATA.december.weeks,...DATA.january.weeks].flatMap(w=>w.days).flatMap(d=>d.items.map(it=>keyOf(d,it)));
+  const n=all.filter(k=>ticks[k]).length, pct=Math.round(n/all.length*100);
+  $('#bar').style.width=pct+'%'; $('#meter').setAttribute('aria-valuenow',pct);
+  $('#ptxt').textContent=n+' of '+all.length+' ticked ('+pct+'%)';
+}
+
+/* ---- A4 print sheets ---- */
+function sheetHTML(m,tk,name){
+  const g=DATA[m], big=m==='december';
+  const weeks=g.weeks.map(w=>`<div class="sh-week"><div class="sh-wh">${esc(w.name)}<span>${esc(w.range)}</span></div>
+   <div class="sh-days">${w.days.map(d=>`<div class="sh-day"><h4>${d.dow.toUpperCase()} • ${d.n}</h4>${d.items.map(it=>`
+    <div class="sh-item"><span class="sh-box${tk&&tk[keyOf(d,it)]?' on':''}"></span><span class="sh-t"><span class="sh-l c-${it.k}"><span>${esc(it.l)}</span>${it.ar?`<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span>`:''}</span><span class="sh-x">${esc(it.t)}</span></span></div>`).join('')}</div>`).join('')}</div></div>`).join('');
+  return `<section class="sheet-page${big?' big':''}"><div class="sh-bis" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+   <div class="sh-top"><div><h1>ISLAMIC <span>PROGRAMME</span></h1><div class="sub">Vacation Care • ${esc(g.span)}</div></div>
+   <div class="sh-name">Name: ${name?esc(name):'&nbsp;'}</div></div>${weeks}
+   <div class="sh-foot"><span>Tick each box when it is done. Memorise • Pray • Learn • Remember</span><span>diinislaam.com/program2027</span></div>
+   ${big?'<div class="sh-foot" style="margin-top:14px"><span>Parent / teacher signature: <span class="sh-sig">&nbsp;</span></span><span>Date: <span class="sh-sig" style="min-width:30mm">&nbsp;</span></span></div>':''}</section>`;
+}
+function printMonth(m,blank){
+  $('#sheet').innerHTML=sheetHTML(m,blank?null:ticks,user&&!user.guest?(user.fullName||user.displayName||user.username||''):'');
+  setTimeout(()=>window.print(),50);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-print]'); if(!b) return;
+  const blank=b.dataset.blank==='1'||!user||!$('#withTicks')||!$('#withTicks').checked;
+  printMonth(b.dataset.print,blank);
+});
+
+/* ---- boot ---- */
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('print')){ // static sheet view, used for the downloadable PDFs
+    const m=q.get('print');
+    document.body.classList.add('sheet-only');
+    $('#sheet').innerHTML=sheetHTML(m,null,'');
+    return;
+  }
+  waitCloud().then(c=>{
+    cloud=c;
+    if(!c){ showLogin(); say('#err','Sign-in could not load. You can still print, or tick on this device only.'); return; }
+    c.onStudentAuth(me=>{ if(me) start(me); else if(!user||!user.guest) showLogin(); });
+  });
+})();
+</script>
+</body>
+</html>
