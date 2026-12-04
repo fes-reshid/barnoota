@@ -3176,6 +3176,7 @@ function renderLbPreview(c){
 
 /* ===================== parent link ===================== */
 const PARENT_URL = 'https://diinislaam.com/tuhfatul-atfaal/parent/?c=';
+const PARENT_URL_P27 = 'https://diinislaam.com/program2027/parent/?c=';
 /* staffData for the parent page: attendance plus the teacher's feedback on recitations. */
 function staffDataFor(s){
   const have = recCache[s.uid] ? Promise.resolve(recCache[s.uid]) : window.KidsCloud.listRecordings(s.uid).then(l => (recCache[s.uid] = l.filter(recordBelongsToCourse))).catch(() => []);
@@ -3209,8 +3210,11 @@ function openParentLink(s, reset){
     const url = PARENT_URL + token, text = 'Assalāmu ʿalaykum. You can follow ' + (s.displayName || s.username) + '’s Tajweed progress here (private link, please don’t share): ' + url;
     $('parent-body').innerHTML = '<div class="parent-link"><input readonly value="' + escapeHtml(url) + '" id="parent-url"><button class="btn primary small" id="parent-copy">📋 Copy</button></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sky small" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">💬 Send on WhatsApp</a><a class="btn ghost small" target="_blank" rel="noopener" href="' + escapeHtml(url) + '">👁️ Open it</a><button class="btn danger small" id="parent-reset" style="margin-left:auto">↻ Reset link</button></div>' +
+      '<p style="margin:14px 0 4px;font-weight:800">🌙 Islamic Programme 2027 (vacation care)</p><div class="parent-link" style="margin-top:0"><input readonly value="' + escapeHtml(PARENT_URL_P27 + token) + '" id="parent-url2"><button class="btn primary small" id="parent-copy2">📋 Copy</button></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sky small" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Assalāmu ʿalaykum. You can follow ' + (s.displayName || s.username) + '’s Islamic Programme (Hifz, Fiqh, Hadith, Du’a) here (private link, please don’t share): ' + PARENT_URL_P27 + token) + '">💬 Send on WhatsApp</a><a class="btn ghost small" target="_blank" rel="noopener" href="' + escapeHtml(PARENT_URL_P27 + token) + '">👁️ Open it</a></div>' +
       '<p class="muted" style="font-size:13.5px;margin-top:12px">The page updates itself whenever ' + escapeHtml(s.displayName || s.username) + ' uses Tajweed Quest, and when you save attendance. “Reset link” stops the old link working (use it if it was shared by mistake).</p>';
     $('parent-copy').onclick = () => { const i = $('parent-url'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast('Link copied')).catch(() => document.execCommand('copy')); };
+    $('parent-copy2').onclick = () => { const i = $('parent-url2'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast('Link copied')).catch(() => document.execCommand('copy')); };
     $('parent-reset').onclick = () => { if(confirm('Make a new link? The old one will stop working.')) openParentLink(s, true); };
   }).catch(err => { $('parent-body').innerHTML = '<p class="msg error">' + escapeHtml(friendlyError(err)) + '</p>'; });
 }

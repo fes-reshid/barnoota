@@ -355,7 +355,7 @@ function start(me){
     const pend=LS.get('p27_pending_'+me.uid,null);
     const cloudT=me.progress&&me.progress[GAME]&&me.progress[GAME].ticks;
     ticks=des(pend!==null?pend:cloudT);
-    if(pend!==null) save();
+    if(pend!==null) save(); else syncParent(ser(ticks));
   }
   const nm=me.guest?'':(me.fullName||me.displayName||me.username||'');
   $('#hello').textContent=me.guest?'Ticking on this device only':'Assalamu alaikum, '+nm;
@@ -374,6 +374,10 @@ function summary(snapshot){
   all.forEach(d=>{ const n=d.items.filter(it=>ticks[keyOf(d,it)]).length; total+=d.items.length; done+=n; if(n) dayTally.push(d.date+':'+n+'/'+d.items.length); });
   return {ticks:snapshot,days:dayTally.join(','),done:done,total:total,at:new Date().toISOString()};
 }
+function syncParent(snapshot){
+  try{ if(cloud&&cloud.writeParentSummary&&user&&user.parentToken)
+    cloud.writeParentSummary(user.parentToken,user.uid,{p27:{name:user.fullName||user.displayName||user.username||'',ticks:snapshot,at:new Date().toISOString()}}).catch(()=>{}); }catch(e){}
+}
 function save(){
   if(!user) return;
   if(user.guest){ LS.set('p27_guest',ser(ticks)); return; }
@@ -383,7 +387,7 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
     cloud.saveProgress(GAME,summary(snapshot))
-      .then(()=>{LS.del('p27_pending_'+uid);say('#savestate','Saved to your account.')})
+      .then(()=>{LS.del('p27_pending_'+uid);say('#savestate','Saved to your account.');syncParent(snapshot)})
       .catch(()=>say('#savestate','Could not reach your account. Your ticks are kept on this device and will sync next time.'));
   },500);
 }

@@ -288,6 +288,10 @@ function progressSummary(progress){
     const approved = Array.isArray(tq.teacherAssessments) ? tq.teacherAssessments.filter(a => a && a.approved).length : 0;
     parts.push('Tuhfatul Atfaal: ' + lessonsDone + '/62 activities (61 lines) · ' + approved + '/15 maps teacher-approved');
   }
+  const ip = progress && progress.program2027;
+  if(ip && typeof ip.done === 'number'){
+    parts.push('Islamic Programme 2027: ' + ip.done + '/' + ip.total + ' lessons done' + (ip.days ? ' (' + String(ip.days).split(',').length + ' days started)' : ''));
+  }
   return parts.length ? parts.join(' · ') : 'No progress yet in any game.';
 }
 function escapeHtml(s){

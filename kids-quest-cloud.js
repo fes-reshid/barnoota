@@ -1106,6 +1106,7 @@ function writeParentSummary(token, uid, patch){
   const data = { uid: uid, updatedAt: new Date().toISOString() };
   if(patch && patch.data != null) data.data = JSON.stringify(patch.data);
   if(patch && patch.staffData != null) data.staffData = JSON.stringify(patch.staffData);
+  if(patch && patch.p27 != null) data.p27 = JSON.stringify(patch.p27); /* Islamic Programme 2027 */
   return setDoc(doc(db, PARENT_COLLECTION, token), data, { merge:true });
 }
 
