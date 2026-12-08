@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Du'a sound | diinislaam.com</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1f4fd1;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#14307a}
+.c{background:#fff;border-radius:26px;padding:28px 24px;width:min(92vw,380px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{margin:0 0 6px;font-size:26px}p{margin:6px 0 18px;color:#3b4270;font-weight:600}
+button{width:120px;height:120px;border-radius:50%;border:0;background:#ffd43b;color:#14307a;font-size:44px;font-weight:900;cursor:pointer}
+button:active{transform:scale(.96)}.s{margin-top:14px;font-weight:700;min-height:22px}.e{color:#c2255c}
+</style></head><body>
+<div class="c"><h1 id="t">Du'a sound</h1><p id="p">Press play and listen. Repeat after the reciter.</p>
+<button id="b" aria-label="Play">&#9654;</button><div class="s" id="s"></div>
+<p style="margin-top:20px;font-size:13px">diinislaam.com</p></div>
+<script>
+var A='../../hisnul-muslim/audio/';
+var D={
+ 'waking':['Waking up',[A+'n1.mp3']],
+ 'travel':['Travelling',[A+'n201.mp3']],
+ 'wudu-before':['Before wudu',[A+'n12.mp3']],
+ 'wudu-after':['After wudu',[A+'n13.mp3',A+'n14.mp3']],
+ 'masjid':['Entering the masjid',[A+'n20.mp3']],
+ 'sleep':['Before sleeping',[A+'n98.mp3',A+'n101.mp3']],
+ 'home':['Leaving home',[A+'n16.mp3']],
+ 'parents':['For parents',['https://verses.quran.com/Alafasy/mp3/017024.mp3']],
+ 'knowledge':['For knowledge',[A+'n69.mp3']]
+};
+var k=(new URLSearchParams(location.search).get('d')||'').toLowerCase(),d=D[k];
+var b=document.getElementById('b'),s=document.getElementById('s');
+if(!d){s.textContent='This du\'a was not found.';s.className='s e';b.style.display='none'}
+else{
+ document.getElementById('t').textContent=d[0];document.title=d[0]+' | Du\'a sound';
+ var i=0,a=new Audio(),playing=false;
+ function go(){a.src=d[1][i];a.play().then(function(){playing=true;b.innerHTML='&#10074;&#10074;';s.textContent=''}).catch(function(){s.textContent='Could not play. Check your internet.';s.className='s e'})}
+ a.addEventListener('ended',function(){if(i<d[1].length-1){i++;go()}else{i=0;playing=false;b.innerHTML='&#9654;';s.textContent='Press play to hear it again.'}});
+ a.addEventListener('error',function(){s.textContent='Could not play. Check your internet.';s.className='s e'});
+ b.onclick=function(){if(playing){a.pause();playing=false;b.innerHTML='&#9654;'}else if(a.src&&!a.ended&&a.currentTime>0){a.play();playing=true;b.innerHTML='&#10074;&#10074;'}else go()};
+}
+</script></body></html>
