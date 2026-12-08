@@ -1208,7 +1208,7 @@ def children_intro():
 def family_fast_page():
     def block(a, b):
         hd = "<tr><th>Child</th>" + "".join(f"<th>{d}</th>" for d in range(a, b + 1)) + "</tr>"
-        rows = "".join(f"<tr><td class=\"nm\">Child {n}</td>" + f"<td>{O}</td>" * (b - a + 1) + "</tr>" for n in range(1, 6))
+        rows = "".join(f"<tr><td class=\"nm\"><small>Child {n} · name</small></td>" + f"<td>{O}</td>" * (b - a + 1) + "</tr>" for n in range(1, 6))
         return f'<table class="log fam">{hd}{rows}</table>'
     add(head("Children's fasting tracker", "Fill a circle for each day a child fasts, half a day or a whole day", "صِيَامُ الأَطْفَال")
         + block(1, 15) + block(16, 30)
