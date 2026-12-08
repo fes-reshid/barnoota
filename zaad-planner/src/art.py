@@ -386,6 +386,22 @@ def cover_art():
     return wrap(b)
 
 
+def ramadan_book_art():
+    """Cover of the Ramadan-only planner: a deep emerald night, a large crescent and star, hanging lanterns,
+    a warm iftar glow behind a mosque."""
+    b = sky([(0, "#031a17"), (.45, "#0a3b34"), (.78, "#14675b"), (.9, "#b9833f"), (1, "#e3b563")])
+    b += f"<defs>{girih(GOLD, .12)}</defs><rect width='148' height='160' fill='url(#p8)'/>"
+    b += stars(17, 90, 125)
+    b += glow(74, 50, 44, GOLD, .34, "cg") + crescent(74, 50, 19, GOLD, -28, .8)
+    b += (f'<path d="M92 38l1.5 3.4 3.7.3-2.8 2.4.9 3.6-3.3-2-3.3 2 .9-3.6-2.8-2.4 3.7-.3z" fill="{GOLD2}"/>')
+    for i, (x, dr, sc) in enumerate([(14, 10, .9), (30, 26, .65), (118, 22, .65), (134, 8, .9)]):
+        b += lantern(x, 0, dr, sc, "#0a3b34", GOLD, f"rl{i}")
+    b += glow(74, 186, 62, "#ffd98a", .55, "sg")
+    b += skyline(190, "#0a3a33", 5, "#f3cf7a") + mosque(74, 200, 1.0, "#06231f", "#f3cf7a", 4, 46)
+    b += skyline(203, "#041916", 12, "#f3cf7a") + '<rect y="202.8" width="148" height="9" fill="#041916"/>'
+    return wrap(b)
+
+
 # ---------------------------------------------------------------------------
 # Small icons (24 x 24), stroke = currentColor
 # ---------------------------------------------------------------------------

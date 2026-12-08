@@ -54,7 +54,7 @@ Every hadith is printed in Arabic and English. The Arabic is taken from the sour
 | Command | What it makes |
 |---|---|
 | `FREE_SAMPLE=1 python3 build.py` | `Zaad-Free-Sample-2027.pdf`: front matter, adhkar, the names, and February 1448 |
-| `EDITION=ramadan python3 build.py` | The Ramadan-only planner (`Zaad-Ramadan-Planner-1448.pdf`, 46 pages) |
+| `EDITION=ramadan python3 build.py` | The Ramadan-only planner (`Zaad-Ramadan-Planner-1448.pdf`, 52 pages) |
 | `COVER=ramadan python3 build.py` | The daily edition with a Ramadan 1448 gift cover (`...-Ramadan.pdf`); add `EDITION=weekly` for the weekly one |
 | `python3 build_cover.py` | The wrap-around covers (back, spine, front, 3 mm bleed) for both editions and both covers |
 | `python3 tools/build_today.py` | Regenerates `../planner/data.js` for the free web page `../planner/index.html` |

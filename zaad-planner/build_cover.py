@@ -72,7 +72,7 @@ def build(edition, ramadan):
     total_w = BLEED + W + spine + W + BLEED
     total_h = H + 2 * BLEED
     ac = B.MONTHS[1][3]
-    scene = art.scene(2, ac) if ramadan else art.cover_art()
+    scene = art.ramadan_book_art() if book else art.scene(2, ac) if ramadan else art.cover_art()
     back_scene = scene.replace('class="art"', 'class="art flip"')
     front = (f'<div class="fr">{scene}<div class="page r cover" style="position:absolute;left:0;top:{BLEED}mm;background:transparent">'
              f'<div class="in">{B.cover().replace("Daily Planner", "Weekly Planner") if edition == "Weekly" else B.cover()}</div></div></div>')

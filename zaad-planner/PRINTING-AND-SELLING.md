@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `Zaad-Muslim-Weekly-Planner-2027.pdf` | Weekly edition: one week on two facing pages | 184 | The planner to carry in a bag |
 | `Zaad-Muslim-Daily-Planner-2027.pdf` | Daily edition: one page for every day | 436 | The premium desk planner |
-| `Zaad-Ramadan-Planner-1448.pdf` | Ramadan-only planner: a page for each day of Ramadan 1448, a juz-a-day Qur'an plan, suhoor and iftar planner, weekly check-ins, the last ten nights, Eid al-Fitr | 46 | A small book for the month; the gift edition for Ramadan |
+| `Zaad-Ramadan-Planner-1448.pdf` | Ramadan-only planner: a page for each day of Ramadan 1448, a juz-a-day Qur'an plan, suhoor and iftar planner, weekly check-ins, the last ten nights, Eid al-Fitr, a page and fasting tracker for each of five children | 52 | A small book for the month; the gift edition for Ramadan |
 | `Zaad-Free-Sample-2027.pdf` | February 1448 (Ramadan), the names of Allah, the adhkar | 27 | A free preview to share or put online |
 | `Zaad-Cover-Wrap-Ramadan-Planner.pdf` | Cover for the Ramadan-only planner (3 mm bleed; 2.3 mm spine, no spine text) | 1 | The cover for the printer |
 | `Zaad-Cover-Wrap-Weekly.pdf`, `-Daily.pdf` | Back cover, spine and front cover in one sheet, with 3 mm bleed | 1 | The cover for the printer |
@@ -34,7 +34,7 @@ KDP prints glued paperbacks only: no spiral or wire binding, no ribbon or elasti
 | `Zaad-KDP-Interior-Daily.pdf` | The same for the 436-page daily edition |
 | `Zaad-KDP-Cover-Weekly.pdf`, `-Daily.pdf` | Back cover, spine and front cover in one sheet, 0.125 in bleed, no barcode box (KDP prints its own at the lower right of the back cover) |
 
-The Ramadan-only planner has `Zaad-KDP-Interior-Ramadan-Planner.pdf` (46 pages) and `Zaad-KDP-Cover-Ramadan-Planner.pdf` (spine about 2.7 mm, so no spine text; KDP allows spine text only from 79 pages). The Ramadan 1448 gift versions of the year planner have the same names with `-Ramadan` before `.pdf`. Like the other Ramadan files they are not kept in the repository: build them with `COVER=ramadan python3 build.py` (and `EDITION=weekly`), then run the two commands below.
+The Ramadan-only planner has `Zaad-KDP-Interior-Ramadan-Planner.pdf` (52 pages) and `Zaad-KDP-Cover-Ramadan-Planner.pdf` (spine about 3.1 mm, so no spine text; KDP allows spine text only from 79 pages). The Ramadan 1448 gift versions of the year planner have the same names with `-Ramadan` before `.pdf`. Like the other Ramadan files they are not kept in the repository: build them with `COVER=ramadan python3 build.py` (and `EDITION=weekly`), then run the two commands below.
 
 Build the Ramadan-only planner with `EDITION=ramadan python3 build.py`.
 

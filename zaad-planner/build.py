@@ -277,6 +277,20 @@ WEEK_ORN = band_orn(10, 6, 14.8)
 
 
 def cover():
+    if RAMADAN_BOOK:
+        return f'''<div class="rcv">
+  <div class="rc-top"><b>ZAAD</b><span lang="ar" dir="rtl">زَادُ اليَوْم</span></div>
+  <div class="rc-ar" lang="ar" dir="rtl">رَمَضَان</div>
+  <div class="rc-t">RAMADAN</div>
+  <div class="cv-r"><i></i>{STAR}<i></i></div>
+  <div class="rc-p">PLANNER</div>
+  <div class="rc-y">1448 AH · 2027</div>
+  <div class="rc-s">Thirty days with the Qur'an</div>
+</div>'''
+    return year_cover()
+
+
+def year_cover():
     return f'''<div class="cv-arch"><div class="cv-in">
   <div class="cv-moon"><svg viewBox="0 0 60 60"><path d="M40 6a25 25 0 1 0 14 38A21 21 0 0 1 40 6z" fill="#e7c873"/>
     <path d="M46 20l1.9 4.4 4.8.4-3.7 3.1 1.2 4.7-4.2-2.6-4.2 2.6 1.2-4.7-3.7-3.1 4.8-.4z" fill="#e7c873"/></svg></div>
@@ -1095,7 +1109,7 @@ def juz_pages(n):
 
 
 def ramadan_front(ram):
-    add(cover(), cls="cover ramadan", nofoot=True, band=art.scene(2, MONTHS[1][3]))
+    add(cover(), cls="cover ramadan rbook", nofoot=True, band=art.ramadan_book_art())
     add('''<div class="center">
 <div class="basm" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 <div class="ayah" lang="ar" dir="rtl">شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ ۚ فَمَن شَهِدَ مِنكُمُ الشَّهْرَ فَلْيَصُمْهُ</div>
@@ -1172,6 +1186,55 @@ def review_page():
         + box("People I forgave, and people I asked to forgive me", lines(3)) + hcall("shukr"), toc="Ramadan in review")
 
 
+
+CHILD_AR = "فَكُنَّا نَصُومُهُ بَعْدُ، وَنُصَوِّمُ صِبْيَانَنَا، وَنَجْعَلُ لَهُمُ اللُّعْبَةَ مِنَ الْعِهْنِ، فَإِذَا بَكَى أَحَدُهُمْ عَلَى الطَّعَامِ أَعْطَيْنَاهُ ذَاكَ، حَتَّى يَكُونَ عِنْدَ الْإِفْطَارِ"   # al-Bukhari 1960
+
+
+def children_intro():
+    rows = "".join(f'<tr><td><b>Child {n}</b></td><td></td><td></td><td></td></tr>' for n in range(1, 6))
+    add(head("Children in Ramadan", "A page for each child, from one to five", "الأَطْفَال")
+        + f'<div class="callout hx"><p class="ar" lang="ar" dir="rtl">{CHILD_AR}</p>'
+          '<p>“We used to fast it afterwards, and we made our boys fast. We made toys of wool for them, and when one of them cried for food '
+          'we gave him a toy, until it was time to break the fast.”</p>'
+          '<span>Ar-Rubayyi\' bint Mu\'awwidh, about the fast of \'Ashura · al-Bukhari 1960</span></div>'
+        + '<div class="prose"><p>Fasting becomes obligatory at puberty. Before that, children are encouraged and trained gently, as the Companions did: '
+          'a half day first, then a full day as they grow. Praise every try, and let them break the fast with the family at iftar.</p></div>'
+        + f'<table class="log kids"><tr><th></th><th>Name</th><th>Age</th><th>This Ramadan I will try</th></tr>{rows}</table>'
+        + box("A small reward we agreed on", lines(2))
+        + box("What I want my children to love about Ramadan", lines(3)),
+        toc="Children in Ramadan")
+
+
+def family_fast_page():
+    def block(a, b):
+        hd = "<tr><th>Child</th>" + "".join(f"<th>{d}</th>" for d in range(a, b + 1)) + "</tr>"
+        rows = "".join(f"<tr><td class=\"nm\">Child {n}</td>" + f"<td>{O}</td>" * (b - a + 1) + "</tr>" for n in range(1, 6))
+        return f'<table class="log fam">{hd}{rows}</table>'
+    add(head("Children's fasting tracker", "Fill a circle for each day a child fasts, half a day or a whole day", "صِيَامُ الأَطْفَال")
+        + block(1, 15) + block(16, 30)
+        + '<p class="fine">Half a day (until Dhuhr) is a good start. You can shade the circle half for a half day, and fill it for a full day.</p>'
+        + box("A word of praise for each of them", lines(3)), toc="Children's fasting tracker")
+
+
+def child_page(n):
+    cells = "".join(f'<span><b>{d}</b><em>½</em>{O}<em>full</em>{O}</span>' for d in range(1, 31))
+    sm7 = '<i class="o sm"></i>' * 7
+    wk = "".join(f"<tr><td><b>Week {w}</b></td>" + f"<td>{sm7}</td>" * 4 + "</tr>" for w in range(1, 6))
+    add(head(f"Child {n}", "My Ramadan", "رَمَضَان")
+        + '<div class="zk"><div><span>My name</span><div class="ln"></div></div><div style="flex:.4"><span>My age</span><div class="ln"></div></div></div>'
+        + box("My fasts · ½ a half day · full a whole day", f'<div class="cfg">{cells}</div>')
+        + box("My week", f'<table class="cwk"><tr><th></th><th>I prayed</th><th>I read Qur\'an</th><th>A kind deed</th><th>I gave sadaqah</th></tr>{wk}</table>')
+        + '<div class="g2">' + box("A good deed I did", lines(3)) + box("My dua", lines(3)) + "</div>",
+        toc=f"Child {n}: my Ramadan")
+
+
+def children_pages():
+    children_intro()
+    family_fast_page()
+    for n in range(1, 6):
+        child_page(n)
+
+
 def build_ramadan():
     global RAM_N
     ram = [d for d in all_days() if hij(d)[1] == 9]
@@ -1189,6 +1252,7 @@ def build_ramadan():
         toc = ("Ramadan, days 1 to 10" if i == 0 else "Days 11 to 20" if i == 10 else f"Days 21 to {RAM_N}" if i == 20 else None)
         add(db, cls="day" + (" fri" if d.weekday() == 4 else ""), month=d.month, band=dband, toc=toc)
     checkin_page()
+    children_pages()
     PAGES.append(four[2]); PAGES.append(four[3])
     review_page()
     if len(PAGES) % 2 == 0:
