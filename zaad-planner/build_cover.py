@@ -26,25 +26,37 @@ PAPER_MM = float(os.environ.get("PAPER_MM", "0.0596" if KDP else "0.05"))
 os.makedirs(B.BUILD, exist_ok=True)
 
 
+BOOK = "RamadanBook"   # edition name of the Ramadan-only planner
+
+
 def pages_of(name):
     p = os.path.join(ROOT, name)
     return len(pypdf.PdfReader(p).pages) if os.path.exists(p) else 400
 
 
-def back_cover(edition, ramadan):
-    weekly = edition == "Weekly"
-    what = ("one week on two facing pages, to carry in your bag" if weekly else "a page for every day of the year")
-    gift = '<p class="bk-p">Ramadan 1448 Edition: a gift for the month of the Qur&#39;an.</p>' if ramadan else ""
-    return f'''<div class="bkc">
-<div class="bk-t">ZAAD</div><div class="bk-ar" lang="ar" dir="rtl">زَادُ اليَوْم</div><div class="bk-s">Provision for the Day</div>
-<div class="cv-r"><i></i>{B.STAR}<i></i></div>
-<p class="bk-p">A Muslim's planner for 2027, with {what}, built around the five prayers.</p>
-<ul class="bk-l">
-<li>A hadith in Arabic and English for every week, with its narrator</li>
+YEAR_LIST = """<li>A hadith in Arabic and English for every week, with its narrator</li>
 <li>The ninety-nine names of Allah, two to memorise each week</li>
 <li>Hijri dates, Ramadan and Dhul-Hijjah pages, prayer-time strips</li>
 <li>Qur'an, fasting, sadaqah and dua trackers</li>
-<li>A Sunnah to practise every week; bookmarks and stickers</li></ul>
+<li>A Sunnah to practise every week; bookmarks and stickers</li>"""
+RAMADAN_LIST = """<li>A page for each of the thirty days, built on the five prayers</li>
+<li>A hadith in Arabic and English every day, with its narrator</li>
+<li>The Qur'an in thirty days: a juz-a-day plan with a tick for each</li>
+<li>Suhoor and iftar planner, the dua of Laylat al-Qadr, the last ten nights</li>
+<li>Zakat al-Fitr, the sunnah of Eid and the six days of Shawwal</li>"""
+
+
+def back_cover(edition, ramadan):
+    weekly = edition == "Weekly"
+    book = edition == BOOK
+    what = "one week on two facing pages, to carry in your bag" if weekly else "a page for every day of Ramadan 1448" if book else "a page for every day of the year"
+    gift = '<p class="bk-p">Ramadan 1448 Edition: a gift for the month of the Qur&#39;an.</p>' if ramadan and not book else ""
+    lead = "A Muslim's Ramadan planner for 1448 (2027), with" if book else "A Muslim's planner for 2027, with"
+    return f'''<div class="bkc">
+<div class="bk-t">ZAAD</div><div class="bk-ar" lang="ar" dir="rtl">زَادُ اليَوْم</div><div class="bk-s">{"Ramadan Planner" if book else "Provision for the Day"}</div>
+<div class="cv-r"><i></i>{B.STAR}<i></i></div>
+<p class="bk-p">{lead} {what}, built around the five prayers.</p>
+<ul class="bk-l">{RAMADAN_LIST if book else YEAR_LIST}</ul>
 {gift}
 <p class="bk-q">“And take provision, for the best provision is taqwa.”<span>al-Baqarah 2:197</span></p>
 {"" if KDP else '<div class="bk-bar"><span>Barcode / ISBN area</span></div>'}
@@ -52,9 +64,11 @@ def back_cover(edition, ramadan):
 
 
 def build(edition, ramadan):
-    pages = pages_of(f"Zaad-Muslim-{edition}-Planner-2027.pdf")  # the Ramadan edition has the same page count
+    book = edition == BOOK
+    pages = pages_of("Zaad-Ramadan-Planner-1448.pdf" if book else f"Zaad-Muslim-{edition}-Planner-2027.pdf")  # the Ramadan edition has the same page count
     spine = float(os.environ.get("SPINE_MM", round(pages * PAPER_MM, 3 if KDP else 1)))
     B.RAMADAN_COVER = ramadan
+    B.RAMADAN_BOOK = book
     total_w = BLEED + W + spine + W + BLEED
     total_h = H + 2 * BLEED
     ac = B.MONTHS[1][3]
@@ -85,9 +99,10 @@ def build(edition, ramadan):
 .fr .cover .in {{ top: 0; bottom: 0; }}
 </style></head><body style="margin:0"><div class="wrap">
 <div class="bk">{back_scene}{back_cover(edition, ramadan)}</div>
-<div class="spine"><span><b>ZAAD</b> &nbsp;·&nbsp; Provision for the Day &nbsp;·&nbsp; 2027{" &nbsp;·&nbsp; Ramadan 1448" if ramadan else ""}</span></div>
+<div class="spine">{"" if spine < 6 else f'<span><b>ZAAD</b> &nbsp;·&nbsp; {"Ramadan Planner &nbsp;·&nbsp; 1448" if book else "Provision for the Day &nbsp;·&nbsp; 2027" + (" &nbsp;·&nbsp; Ramadan 1448" if ramadan else "")}</span>'}</div>
 {front}</div></body></html>'''
-    name = f"Zaad-KDP-Cover-{edition}{'-Ramadan' if ramadan else ''}" if KDP else f"Zaad-Cover-Wrap-{edition}{'-Ramadan' if ramadan else ''}"
+    label = "Ramadan-Planner" if book else edition + ("-Ramadan" if ramadan else "")
+    name = f"Zaad-KDP-Cover-{label}" if KDP else f"Zaad-Cover-Wrap-{label}"
     hp = os.path.join(B.BUILD, name + ".html")
     open(hp, "w", encoding="utf-8").write(html)
     out = os.path.join(ROOT, name + ".pdf")
@@ -106,3 +121,5 @@ if __name__ == "__main__":
     for ed in ("Weekly", "Daily"):
         for r in (False, True):
             build(ed, r)
+    if os.path.exists(os.path.join(ROOT, "Zaad-Ramadan-Planner-1448.pdf")):
+        build(BOOK, True)       # the Ramadan-only planner

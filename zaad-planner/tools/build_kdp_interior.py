@@ -6,7 +6,7 @@
 KDP paperback, trim 5.83 x 8.27 in (A5), "my book has bleed": every page is 5.955 x 8.52 in. Page 1 is a right-hand page,
 so its bleed is on the right; left-hand pages have it on the left. The bleed is made by stretching the outermost
 point of each edge out by 0.125 in (the usual way when the artwork has no extra bleed), which is trimmed off in printing.
-Reads Zaad-Muslim-{Weekly,Daily}-Planner-2027[-Ramadan].pdf, writes Zaad-KDP-Interior-{Weekly,Daily}[-Ramadan].pdf.
+Reads Zaad-Muslim-{Weekly,Daily}-Planner-2027[-Ramadan].pdf and Zaad-Ramadan-Planner-1448.pdf, writes Zaad-KDP-Interior-{Weekly,Daily}[-Ramadan].pdf and Zaad-KDP-Interior-Ramadan-Planner.pdf.
 """
 import os, warnings
 warnings.simplefilter("ignore")
@@ -19,7 +19,8 @@ E = 0.4                                          # thickness of the source edge 
 
 def make(edition, ramadan=False):
     tag = "-Ramadan" if ramadan else ""
-    src = pymupdf.open(os.path.join(ROOT, f"Zaad-Muslim-{edition}-Planner-2027{tag}.pdf"))
+    book = edition == "Ramadan-Planner"          # the Ramadan-only book
+    src = pymupdf.open(os.path.join(ROOT, "Zaad-Ramadan-Planner-1448.pdf" if book else f"Zaad-Muslim-{edition}-Planner-2027{tag}.pdf"))
     out = pymupdf.open()
     for i, sp in enumerate(src):
         w, h = sp.rect.width, sp.rect.height
@@ -50,3 +51,5 @@ if __name__ == "__main__":
         for r in (False, True):
             if os.path.exists(os.path.join(ROOT, f"Zaad-Muslim-{ed}-Planner-2027{'-Ramadan' if r else ''}.pdf")):
                 make(ed, r)
+    if os.path.exists(os.path.join(ROOT, "Zaad-Ramadan-Planner-1448.pdf")):
+        make("Ramadan-Planner")

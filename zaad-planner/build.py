@@ -19,14 +19,18 @@ import art  # noqa: E402
 YEAR = 2027
 SAMPLE = bool(os.environ.get("SAMPLE"))
 FREE_SAMPLE = bool(os.environ.get("FREE_SAMPLE"))      # a free preview: front matter, the names, and February (Ramadan)
-RAMADAN_COVER = os.environ.get("COVER") == "ramadan"   # the Ramadan 1448 gift edition cover
+RAMADAN_BOOK = os.environ.get("EDITION") == "ramadan"  # a small planner for the thirty days of Ramadan 1448 only
+RAMADAN_COVER = os.environ.get("COVER") == "ramadan" or RAMADAN_BOOK   # the Ramadan 1448 gift edition cover
 BUILD = os.path.join(ROOT, ".build")
 # EDITION=weekly builds the slim edition: one week on two facing pages instead of one page per day.
 WEEKLY_ED = os.environ.get("EDITION") == "weekly" or FREE_SAMPLE
 OUT = os.path.join(ROOT, "Zaad-Planner-2027-sample.pdf" if SAMPLE else "Zaad-Free-Sample-2027.pdf" if FREE_SAMPLE else
                    "Zaad-Muslim-Weekly-Planner-2027.pdf" if WEEKLY_ED else "Zaad-Muslim-Daily-Planner-2027.pdf")
-if RAMADAN_COVER:
+if RAMADAN_BOOK:
+    OUT = os.path.join(ROOT, "Zaad-Ramadan-Planner-1448.pdf")
+elif RAMADAN_COVER:
     OUT = OUT.replace(".pdf", "-Ramadan.pdf")
+RAM_N = 30   # days in Ramadan 1448 (set when the Ramadan book is built)
 # Pages left out of the weekly edition, by page title.
 WEEKLY_SKIP = ("Goals in six areas", "Memorisation and revision", "Sadaqah and zakah", "Knowledge log", "Next year, in sha Allah")
 os.makedirs(BUILD, exist_ok=True)
@@ -280,9 +284,9 @@ def cover():
   <div class="cv-t">ZAAD</div>
   <div class="cv-s">Provision for the Day</div>
   <div class="cv-r"><i></i>{STAR}<i></i></div>
-  <div class="cv-d">{"A Muslim's Planner<br>Ramadan 1448 Edition" if RAMADAN_COVER else "A Muslim's Daily Planner<br>lived by the Sunnah"}</div>
-  <div class="cv-y">2027</div>
-  <div class="cv-h">1448 – 1449 AH</div>
+  <div class="cv-d">{"A Muslim's Ramadan Planner<br>thirty days with the Qur'an" if RAMADAN_BOOK else "A Muslim's Planner<br>Ramadan 1448 Edition" if RAMADAN_COVER else "A Muslim's Daily Planner<br>lived by the Sunnah"}</div>
+  <div class="cv-y">{"1448" if RAMADAN_BOOK else "2027"}</div>
+  <div class="cv-h">{"February – March 2027" if RAMADAN_BOOK else "1448 – 1449 AH"}</div>
 <div class="cv-q">“And take provision, for the best<br>provision is taqwa.”<span>al-Baqarah 2:197</span></div>
 </div></div>'''
 
@@ -544,7 +548,7 @@ def seasons():
         + box("Before it begins", '<div class="ck2">' + "".join(f"<p>{CB}{t}</p>" for t in [
             "Make up fasts I still owe", "Learn the rulings of fasting", "Plan Qur'an: pages per prayer",
             "Calculate and set aside zakah", "Clear my schedule for the last ten", "Seek forgiveness from people I wronged"]) + "</div>"),
-        toc="Ramadan and Dhul-Hijjah pages")
+        toc="Ramadan 1448: my intention" if RAMADAN_BOOK else "Ramadan and Dhul-Hijjah pages")
     hdr = "<tr><th>Day</th><th>Date</th><th>Fast</th><th>5 prayers</th><th>Tarawih</th><th>Qur'an (juz / pages)</th><th>Sadaqah</th><th>Dua at iftar</th></tr>"
     rows = ""
     for i, d in enumerate(ram):
@@ -582,6 +586,8 @@ def seasons():
             "Eid prayer with the Muslims", "Return by a different road", "Greet, visit and gladden family"]) + "</div>")
         + box("What I will carry on after Ramadan", cblines(4))
         + box("Six days of Shawwal", '<div class="mk big">' + "".join(f"<span>{CB}<em>date ____</em></span>" for _ in range(6)) + "</div>", n=ev_n("shawwal")))
+    if RAMADAN_BOOK:
+        return
     dh = [d for d in all_days() if hij(d)[1] == 12 and hij(d)[2] <= 13]
     rows = ""
     for d in dh:
@@ -880,8 +886,9 @@ def day_page(d, week=None):
     badges, extra, remind = day_info(d)
     yday = d.timetuple().tm_yday
     bh = "".join(f'<span class="badge">{b}</span>' for b in badges)
+    sub = f'{MONTH_NAMES[d.month]} {YEAR} · Ramadan day {hd} of {RAM_N}' if RAMADAN_BOOK else f'{MONTH_NAMES[d.month]} {YEAR} · day {yday} of 365'
     band = (f'<div class="db">{DAY_ORN}<div class="dn">{d.day:02d}</div><div class="dw"><h1>{DAY_NAMES[wd]}</h1>'
-            f'<p>{MONTH_NAMES[d.month]} {YEAR} · day {yday} of 365</p></div>'
+            f'<p>{sub}</p></div>'
             f'<div class="dj"><span class="ar" lang="ar" dir="rtl">{WEEKDAYS_AR[wd]} · {str(hd).translate(AR_DIG)} {HIJRI_MONTHS[hm-1][1]}</span>'
             f'<p>{hd} {hname(hm)} {hy}</p></div></div>')
     ni = name_for(d)
@@ -1080,11 +1087,129 @@ You. I seek Your forgiveness and I turn to You in repentance.</p>
 
 
 # ---------------------------------------------------------------------------
+# The Ramadan planner: thirty days, one page each, with the Qur'an plan, the last ten nights and Eid
+# ---------------------------------------------------------------------------
+def juz_pages(n):
+    """First and last page of juz n in the standard 604-page Madani mushaf (juz 1 is pages 1 to 21)."""
+    return (1, 21) if n == 1 else (20 * (n - 1) + 2, 604 if n == 30 else 20 * n + 1)
+
+
+def ramadan_front(ram):
+    add(cover(), cls="cover ramadan", nofoot=True, band=art.scene(2, MONTHS[1][3]))
+    add('''<div class="center">
+<div class="basm" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+<div class="ayah" lang="ar" dir="rtl">شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ ۚ فَمَن شَهِدَ مِنكُمُ الشَّهْرَ فَلْيَصُمْهُ</div>
+<p class="ayah-en">The month of Ramadan, in which the Qur'an was revealed as guidance for the people, with clear proofs of guidance and
+the criterion. So whoever sees the month, let him fast it.</p>
+<p class="ref">al-Baqarah 2:185</p></div>''', nofoot=True)
+    a, b = ram[0], ram[-1]
+    add(f'''<div class="center tp">
+<div class="tp-ar" lang="ar" dir="rtl">زَادُ اليَوْم</div>
+<div class="tp-t">ZAAD</div><div class="tp-s">Ramadan Planner</div>
+<div class="cv-r dark"><i></i>{STAR}<i></i></div>
+<p class="tp-d">A Muslim's Ramadan Planner<br>Ramadan 1448 AH · {a.day} {MONTH_NAMES[a.month]} to {b.day} {MONTH_NAMES[b.month]} {YEAR} (expected)</p>
+<p class="tp-f">A page for every day · The Qur'an in thirty days · The last ten nights · Eid al-Fitr<br>A hadith in Arabic and English for every day</p>
+<div class="own"><span>This planner belongs to</span><div class="ln"></div><span>If found, please return it. Contact</span><div class="ln"></div></div>
+<p class="tp-by">Compiled by Feysel Reshid · <span class="url">diinislaam.com/planner</span></p></div>''', nofoot=True)
+    add(f'''<div class="center gift"><div class="cv-r dark"><i></i>{STAR}<i></i></div>
+<p class="gt">A gift for Ramadan</p>
+<div class="ayah" lang="ar" dir="rtl">{AR["jazak"]}</div>
+<p class="ayah-en">“Whoever has a good done to him and says to the one who did it, <i>Jazakallahu khayran</i> (may Allah reward you with good),
+has done his utmost in praise.”</p><p class="ref">{nref("jazak", "at-Tirmidhi 2035")}</p>
+<div class="gf"><span>To</span><div class="ln"></div><span>From</span><div class="ln"></div><span>Date</span><div class="ln"></div>
+<span>My dua for you</span><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>''', nofoot=True)
+    add(head("Your Ramadan in five steps", "How the pages are meant to be used")
+        + '<div class="how">' + "".join(f"<div><b>{i}</b><div><h3>{t}</h3><p>{x}</p></div></div>" for i, (t, x) in enumerate([
+            ("Before it begins", "Write your intention and your goals. Tick the things you want ready: the fasts you owe, your Qur'an plan, your zakah."),
+            ("Every day", "Each day page is built on the five prayers. Tick suhoor, the fast, iftar with its dua and tarawih as you do them."),
+            ("The Qur'an", "The plan page divides the Qur'an into thirty parts, one juz a day. Tick each day when you have read it."),
+            ("The last ten nights", "Seek Laylat al-Qadr in the odd nights. The night-by-night table helps you stand, read and ask."),
+            ("Eid and after", "Zakat al-Fitr, the sunnah of Eid day, and the six days of Shawwal, so that the habits of Ramadan carry on.")], 1)) + "</div>"
+        + '<div class="callout">“The most beloved of deeds to Allah are the most consistent of them, even if they are few.”'
+          '<span>al-Bukhari 6464, Muslim 783</span></div>'
+        + '<div class="prose"><h3>The dates</h3><p>The Hijri dates follow the Umm al-Qura calendar. Ramadan begins with the sighting of the moon where you live, so '
+          'your first day may be a day earlier or later than printed. Follow your local announcement, and correct the pages by hand.</p></div>',
+        toc="Your Ramadan in five steps")
+    add("@@TOC@@", toc=None)
+
+
+def juz_plan_page():
+    def half(rng):
+        rows = "".join(f'<tr><td><b>{n}</b></td><td>{juz_pages(n)[0]} to {juz_pages(n)[1]}</td><td>{CB}</td><td></td></tr>' for n in rng)
+        return f'<table class="log qz"><tr><th>Day · Juz</th><th>Pages</th><th>Read</th><th>On</th></tr>{rows}</table>'
+    add(head("The Qur'an in Ramadan", "One juz a day: day 1 is juz 1, day 30 is juz 30", "القُرْآن")
+        + '<div class="callout">“Recite the Qur\'an, for it will come on the Day of Resurrection as an intercessor for its companions.”<span>Muslim 804</span></div>'
+        + f'<div class="g2">{half(range(1, 16))}{half(range(16, 31))}</div>'
+        + '<p class="fine">Pages are for the standard 604-page mushaf. A juz is twenty pages, so four pages after each of the five prayers is one juz a day. '
+          'If the month has twenty-nine days, read two juz on one day. If you read more slowly, write your own pages in the table and finish what is left in the last ten nights.</p>',
+        toc="The Qur'an in Ramadan: a juz a day")
+
+
+def meal_pages(ram):
+    half = (len(ram) + 1) // 2
+    for k, chunk in enumerate((ram[:half], ram[half:])):
+        rows = "".join(f'<tr><td>{ram.index(d) + 1}</td><td>{d.strftime("%a")} {d.day} {MONTH_NAMES[d.month][:3]}</td><td></td><td></td><td></td></tr>' for d in chunk)
+        add(head("Suhoor and iftar", f"Days {ram.index(chunk[0]) + 1} to {ram.index(chunk[-1]) + 1} · plan, shop, share")
+            + f'<table class="log mp"><tr><th>Day</th><th>Date</th><th>Suhoor</th><th>Iftar</th><th>Fed or invited</th></tr>{rows}</table>'
+            + ('<div class="callout">“Whoever feeds a fasting person will have a reward like his, without any reduction in the fasting person\'s reward.”<span>at-Tirmidhi 807</span></div>' if k == 0 else
+               '<p class="fine">Break the fast on fresh dates if you have them, or water, and say the dua before you eat (see “Ramadan day by day”).</p>'),
+            toc="Suhoor and iftar planner" if k == 0 else None)
+
+
+def checkin_page():
+    items = "".join(f'<div class="bx"><h4>{t}</h4><div class="ln lab"><span>Qur\'an I read</span></div><div class="ln lab"><span>A habit I built</span></div>'
+                    f'<div class="ln lab"><span>What I will do better</span></div></div>' for t in (
+                        "Week 1 · days 1 to 7", "Week 2 · days 8 to 14", "Week 3 · days 15 to 21", "Week 4 · days 22 to 28", "Days 29 and 30"))
+    add(head("Weekly check-in", "Pause, count, and ask Allah for help", "مُحَاسَبَة") + items, toc="Weekly check-in")
+
+
+def review_page():
+    add(head("Ramadan in review", "Deeds are only judged by their endings", "خِتَام")
+        + '<div class="sc">' + "".join(f"<div><span>{t}</span><b>____</b></div>" for t in [
+            "Days fasted", "Juz of the Qur'an read", "Nights stood in prayer", "Sadaqah given", "Fasts to make up", "Habits to keep"]) + "</div>"
+        + box("What Ramadan taught me", lines(4))
+        + box("A habit I will carry on after Ramadan", cblines(4))
+        + box("People I forgave, and people I asked to forgive me", lines(3)) + hcall("shukr"), toc="Ramadan in review")
+
+
+def build_ramadan():
+    global RAM_N
+    ram = [d for d in all_days() if hij(d)[1] == 9]
+    RAM_N = len(ram)
+    ramadan_front(ram)
+    start = len(PAGES)
+    seasons()                       # intention, day by day, last ten nights, Eid al-Fitr
+    four = PAGES[start:]
+    del PAGES[start:]
+    PAGES.append(four[0]); PAGES.append(four[1])
+    juz_plan_page()
+    meal_pages(ram)
+    for i, d in enumerate(ram):
+        db, dband = day_page(d, None)
+        toc = ("Ramadan, days 1 to 10" if i == 0 else "Days 11 to 20" if i == 10 else f"Days 21 to {RAM_N}" if i == 20 else None)
+        add(db, cls="day" + (" fri" if d.weekday() == 4 else ""), month=d.month, band=dband, toc=toc)
+    checkin_page()
+    PAGES.append(four[2]); PAGES.append(four[3])
+    review_page()
+    if len(PAGES) % 2 == 0:
+        interlude("Deeds are by their endings")
+    add(f'''<div class="center">
+<div class="cv-r dark"><i></i>{STAR}<i></i></div>
+<div class="ayah" lang="ar" dir="rtl">سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ</div>
+<p class="ayah-en">Glory be to You, O Allah, and praise. I bear witness that none has the right to be worshipped but
+You. I seek Your forgiveness and I turn to You in repentance.</p>
+<p class="ref">The supplication at the end of a gathering · at-Tirmidhi 3433</p>
+<p class="tp-by" style="margin-top:22mm">{TITLE}: Ramadan Planner · 1448 AH<br><span class="url">diinislaam.com/planner</span></p></div>''', nofoot=True)
+
+
+# ---------------------------------------------------------------------------
 # Assemble
 # ---------------------------------------------------------------------------
 def build():
     assert len(WEEKLY) >= 53 + 0, len(WEEKLY)
-    if WEEKLY_ED:
+    if RAMADAN_BOOK:
+        build_ramadan()
+    elif WEEKLY_ED:
         build_weekly()
     else:
         build_daily()
@@ -1132,11 +1257,11 @@ def render():
         h = p["html"].replace("@@TOC@@", head("Contents") + f'<table class="toc">{toc}</table>')
         for snippet, key in CALLOUT_AR:
             if '<div class="callout">“' + snippet in h:
-                i = h.index('<div class="callout">“' + snippet)
-                j = h.index("<span>", i) + 6
+                ci = h.index('<div class="callout">“' + snippet)      # not i: that is the page number below
+                cj = h.index("<span>", ci) + 6
                 if NARRATOR.get(key):
-                    h = h[:j] + NARRATOR[key] + " · " + h[j:]
-                h = h[:i] + '<div class="callout">' + arp(key) + h[i + len('<div class="callout">'):]
+                    h = h[:cj] + NARRATOR[key] + " · " + h[cj:]
+                h = h[:ci] + '<div class="callout">' + arp(key) + h[ci + len('<div class="callout">'):]
         h = h.replace("ﷺ", '<span class="saw">ﷺ</span>')
         if WEEKLY_ED:
             for a, b in (("A Muslim's Daily Planner", "A Muslim's Weekly Planner"), ("Reading the day page", "Reading the week pages"),
@@ -1160,10 +1285,10 @@ def render():
         style = f' style="--ac:{MONTHS[m-1][3]};--soft:{MONTHS[m-1][4]}"' if m else ""
         side = "r" if i % 2 == 0 else "l"
         tab = f'<div class="tab" style="top:{29 + (m - 1) * 14.4:.1f}mm">{MONTH_NAMES[m][:3]}</div>' if m and p["cls"] != "opener" else ""
-        foot = "" if p["nofoot"] else f'<div class="pf"><span>{TITLE} · {YEAR}</span><b>{i + 1}</b></div>'
+        foot = "" if p["nofoot"] else f'<div class="pf"><span>{TITLE} · {"Ramadan 1448" if RAMADAN_BOOK else YEAR}</span><b>{i + 1}</b></div>'
         body.append(f'<div class="page {side} {p["cls"]}"{style}>{p["band"]}<div class="in">{h}</div>{tab}{foot}</div>')
     css = open(os.path.join(ROOT, "src", "planner.css"), encoding="utf-8").read()
-    html = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}: Provision for the Day {YEAR}</title>'
+    html = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}: {"Ramadan Planner 1448" if RAMADAN_BOOK else f"Provision for the Day {YEAR}"}</title>'
             f'<link rel="stylesheet" href="../../arbaeen-nawawi-book/fonts/fonts.css"><style>{css}</style></head><body>' + GT_DEF
             + "".join(body) + "</body></html>")
     hp = os.path.join(BUILD, "planner.html")
