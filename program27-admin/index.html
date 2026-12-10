@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Islamic Programme 2027 · Admin</title>
+<style>
+:root{--blue:#1f4fd1;--navy:#14307a;--yellow:#ffd43b;--pink:#e0266f;--ink:#1b1f3b;--muted:#3b4270;--line:#dfe3f3;--q:#237a35;--f:#1864ab;--h:#6741d9;--d:#c2255c}
+*{box-sizing:border-box}body{margin:0;background:var(--blue);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 50px}
+h1{color:#fff;font-size:clamp(24px,5vw,38px);margin:4px 0}h1 span{color:var(--yellow)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:#fff;font-weight:700}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}.card h2{margin:0 0 8px;color:var(--navy);font-size:20px}
+label{display:block;font-weight:800;color:var(--navy);margin:10px 0 4px;font-size:14px}
+input[type=text],input[type=email],input[type=password],input[type=search],select{width:100%;padding:10px;border:2px solid #aab3d6;border-radius:10px;font:inherit;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--yellow);color:var(--navy)}.btn.pink{background:var(--pink)}.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}.btn.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:150px}.row>.btn{flex:none}
+.msg{font-weight:800;margin-top:8px;min-height:1.2em}.msg.err{color:#b00020}.msg.ok{color:var(--q)}
+.hidden,[hidden]{display:none!important}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border-radius:14px;padding:12px;text-align:center}.tile b{display:block;font-size:28px;color:var(--q)}.tile span{font-size:13px;color:var(--muted);font-weight:700}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}tr.s{cursor:pointer}tr.s:hover{background:#f1f4ff}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--q)}
+.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#e8ecfb;color:var(--navy);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(10,20,60,.75);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.panel{background:#fff;border-radius:18px;max-width:900px;width:100%;max-height:94vh;overflow:auto;padding:16px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:6px 0 12px}
+.day{border:2px solid var(--line);border-radius:10px;overflow:hidden}.day header{background:var(--navy);color:#fff;font-weight:800;padding:3px 8px;font-size:13px}.day.all header{background:var(--q)}
+.it{display:flex;gap:6px;align-items:center;padding:5px 8px;border:0;border-top:1px solid var(--line);background:#fff;width:100%;text-align:left;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.it .c{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b8c0e0;display:grid;place-items:center;color:#fff;font-size:11px}.it.on .c{background:var(--q);border-color:var(--q)}.it.on .c::after{content:"✓"}
+.it small{display:block;font-size:10px;font-weight:900}.k-Q small{color:var(--q)}.k-F small{color:var(--f)}.k-H small{color:var(--h)}.k-D small{color:var(--d)}
+.linkbox{display:flex;gap:6px}.linkbox input{flex:1;min-width:0;font:13px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><h1>ISLAMIC <span>PROGRAMME</span> · Admin</h1><div id="who"></div></div>
+ <p id="connecting" class="card" style="text-align:center;font-weight:800;color:var(--navy)">Connecting…</p>
+
+ <section id="login" class="card" style="max-width:440px;margin:0 auto" hidden>
+  <h2>Admin sign-in</h2>
+  <form id="lf" autocomplete="on"><label for="em">Admin email</label><input type="email" id="em" autocomplete="username" required>
+  <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required>
+  <p class="msg" id="lmsg" role="alert"></p>
+  <div class="row"><button class="btn" id="lgo" type="submit">Sign in</button><button class="btn ghost" id="lforgot" type="button">Forgot password?</button></div></form>
+  <p class="muted" style="margin-top:10px">Use the same admin login as the other diinislaam admin pages.</p>
+ </section>
+
+ <section id="denied" class="card" hidden><h2>Not an admin yet</h2><p id="dmsg"></p><button class="btn ghost" id="dout" type="button">Sign out</button></section>
+
+ <main id="main" hidden>
+  <section class="card" id="addcard">
+   <h2>➕ Add a student</h2>
+   <p class="muted" style="margin:0 0 4px">The student gets one login for the Islamic Programme, Tuhfatul Atfaal, Seeraa Quest and the Qur'an Tracker.</p>
+   <div class="row">
+    <div><label for="nu">Username</label><input type="text" id="nu" autocapitalize="none" autocomplete="off" placeholder="e.g. amina123"></div>
+    <div><label for="nn">Student's name</label><input type="text" id="nn" autocomplete="off" placeholder="e.g. Amina"></div>
+    <div><label for="np">Password (min 6)</label><input type="text" id="np" autocomplete="off"></div>
+    <button class="btn alt" id="gen" type="button">🎲 Generate</button>
+    <button class="btn" id="add" type="button">Add student</button>
+   </div>
+   <p class="msg" id="amsg" role="status"></p>
+   <details style="margin-top:6px"><summary style="font-weight:800;color:var(--navy);cursor:pointer">Add many students at once (CSV)</summary>
+    <p class="muted">Columns: <b>username,displayname,password</b> (leave the password blank to generate one).</p>
+    <div class="row"><input type="file" id="csv" accept=".csv,text/csv"><button class="btn sm" id="bulk" type="button">Upload &amp; add</button><button class="btn sm ghost" id="tmpl" type="button">Download template</button></div>
+    <p class="msg" id="bmsg"></p><pre id="bres" class="muted" style="white-space:pre-wrap"></pre>
+   </details>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+  <section class="card">
+   <div class="row"><div><label for="q">Search students</label><input type="search" id="q" placeholder="Name or username"></div>
+    <div style="max-width:200px"><label for="sort">Sort by</label><select id="sort"><option value="name">Name</option><option value="pct">Most progress</option><option value="recent">Recently active</option><option value="low">Least progress</option></select></div>
+    <button class="btn ghost" id="csvx" type="button">⬇ Export CSV</button><button class="btn ghost" id="reload" type="button">↻ Refresh</button></div>
+   <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Student</th><th>Progress</th><th>Days started</th><th>Last saved</th></tr></thead><tbody id="rows"></tbody></table></div>
+   <p class="muted" id="empty"></p>
+  </section>
+ </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="row" style="align-items:center"><h2 id="mt" style="margin:0;color:var(--navy)"></h2><button class="btn ghost sm" id="mclose" type="button" style="margin-left:auto">✕ Close</button></div>
+ <p class="muted" id="msub"></p>
+ <p class="muted">Tap a lesson to mark it done or not done for this student.</p>
+ <div id="mdays"></div>
+ <h3 style="color:var(--navy);margin:8px 0 4px">👪 Parent</h3>
+ <div class="row"><div><label for="gn">Parent / guardian name</label><input type="text" id="gn"></div><div><label for="gp">Parent / guardian phone</label><input type="text" id="gp"></div><button class="btn sm" id="gsave" type="button">Save</button></div>
+ <p class="msg" id="gmsg"></p>
+ <div id="plink"></div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="clr" type="button">Clear this student's programme progress</button></div>
+</div></div>
+
+<script type="module" src="../kids-quest-cloud.js"></script>
+<script>
+const DATA={"december":{"title":"December 2026","span":"7–18 December 2026","weeks":[{"name":"WEEK 1","range":"Monday 7 – Friday 11 December","days":[{"date":"2026-12-07","dow":"Mon","n":7,"items":[{"k":"Q","t":"Al-Fatihah"},{"k":"F","t":"Taharah: why we purify"},{"k":"D","t":"Waking up"}]},{"date":"2026-12-08","dow":"Tue","n":8,"items":[{"k":"Q","t":"An-Nas"},{"k":"F","t":"Clean water & najasah (impurity)"},{"k":"D","t":"Travel du'a (excursion)"}]},{"date":"2026-12-09","dow":"Wed","n":9,"items":[{"k":"Q","t":"Al-Falaq"},{"k":"F","t":"Wudu part 1: face, hands, mouth, nose"},{"k":"D","t":"Before wudu"}]},{"date":"2026-12-10","dow":"Thu","n":10,"items":[{"k":"Q","t":"Al-Ikhlas"},{"k":"F","t":"Wudu part 2: arms, head, ears, feet"},{"k":"D","t":"After wudu"}]},{"date":"2026-12-11","dow":"Fri","n":11,"items":[{"k":"Q","t":"Revision: Fatihah to Ikhlas"},{"k":"F","t":"Wudu: sunnahs & practice"},{"k":"D","t":"Entering the masjid"}]}]},{"name":"WEEK 2","range":"Monday 14 – Friday 18 December","days":[{"date":"2026-12-14","dow":"Mon","n":14,"items":[{"k":"Q","t":"Al-Masad"},{"k":"F","t":"What breaks wudu"},{"k":"D","t":"Before sleeping"}]},{"date":"2026-12-15","dow":"Tue","n":15,"items":[{"k":"Q","t":"An-Nasr"},{"k":"F","t":"Cleaning najasah: body, clothes, place"},{"k":"D","t":"Leaving home (excursion)"}]},{"date":"2026-12-16","dow":"Wed","n":16,"items":[{"k":"Q","t":"Al-Kafirun"},{"k":"F","t":"Washroom manners & istinja"},{"k":"D","t":"For parents"}]},{"date":"2026-12-17","dow":"Thu","n":17,"items":[{"k":"Q","t":"Al-Kawthar"},{"k":"F","t":"Ghusl & tayammum: the basics"},{"k":"D","t":"For knowledge"}]},{"date":"2026-12-18","dow":"Fri","n":18,"items":[{"k":"Q","t":"Recital: Fatihah to Kawthar"},{"k":"F","t":"Wudu review & practice"},{"k":"D","t":"Before & after wudu (review)"}]}]}]},"january":{"title":"January 2027","span":"4–22 January 2027","weeks":[{"name":"WEEK 3","range":"Monday 4 – Friday 8 January","days":[{"date":"2027-01-04","dow":"Mon","n":4,"items":[{"k":"Q","t":"Al-Ma'un: verses 1–4"},{"k":"F","t":"What is Salah? The 5 prayers"},{"k":"H","t":"Part 1: Actions by intentions"},{"k":"D","t":"Waking up Du'a"}]},{"date":"2027-01-05","dow":"Tue","n":5,"items":[{"k":"Q","t":"Al-Ma'un: verses 5–7"},{"k":"F","t":"Islam, sanity, discernment"},{"k":"H","t":"Part 2: You get what you intend"},{"k":"D","t":"Travel du'a (zoo trip)"}]},{"date":"2027-01-06","dow":"Wed","n":6,"items":[{"k":"Q","t":"Quraysh: verses 1–2"},{"k":"F","t":"Wudu: step by step"},{"k":"H","t":"Part 3: Hijrah for Allah"},{"k":"D","t":"After wudu"}]},{"date":"2027-01-07","dow":"Thu","n":7,"items":[{"k":"Q","t":"Quraysh: verses 3–4"},{"k":"F","t":"Clean body, clothes & place"},{"k":"H","t":"Part 4: Hijrah for dunya"},{"k":"D","t":"When you sneeze"}]},{"date":"2027-01-08","dow":"Fri","n":8,"items":[{"k":"Q","t":"Revision: Fatihah to Quraysh"},{"k":"F","t":"Covering the awrah"},{"k":"H","t":"Finish & recite Hadith 1 from memory"},{"k":"D","t":"Salawat on the Prophet ﷺ"}]}]},{"name":"WEEK 4","range":"Monday 11 – Friday 15 January","days":[{"date":"2027-01-11","dow":"Mon","n":11,"items":[{"k":"Q","t":"Al-Fil: verses 1–2"},{"k":"F","t":"Prayer times"},{"k":"H","t":"Part 1: Jibril visits the Prophet ﷺ"},{"k":"D","t":"Getting dressed"}]},{"date":"2027-01-12","dow":"Tue","n":12,"items":[{"k":"Q","t":"Al-Fil: verses 3–4"},{"k":"F","t":"Facing the Qiblah"},{"k":"H","t":"Part 2: Islam, the five pillars"},{"k":"D","t":"Looking in the mirror"}]},{"date":"2027-01-13","dow":"Wed","n":13,"items":[{"k":"Q","t":"Al-Fil: verse 5 & whole surah"},{"k":"F","t":"Intention & conditions review"},{"k":"H","t":"Part 3: Iman, the six pillars"},{"k":"D","t":"When it rains"}]},{"date":"2027-01-14","dow":"Thu","n":14,"items":[{"k":"Q","t":"Revision: Fatihah to Kawthar"},{"k":"F","t":"Takbir, standing & Fatihah"},{"k":"H","t":"Part 4: Ihsan"},{"k":"D","t":"Entering home"}]},{"date":"2027-01-15","dow":"Fri","n":15,"items":[{"k":"Q","t":"Revision: Fatihah to Fil"},{"k":"F","t":"Ruku', sujud & sitting"},{"k":"H","t":"Part 5: Signs of the Hour & review"},{"k":"D","t":"Rabbana atina"}]}]},{"name":"WEEK 5","range":"Monday 18 – Friday 22 January","days":[{"date":"2027-01-18","dow":"Mon","n":18,"items":[{"k":"Q","t":"Al-Humazah: verses 1–5"},{"k":"F","t":"Tashahhud & tasleem"},{"k":"H","t":"Part 1: Love for your brother"},{"k":"D","t":"Morning adhkar"}]},{"date":"2027-01-19","dow":"Tue","n":19,"items":[{"k":"Q","t":"Al-Humazah: verses 6–9"},{"k":"F","t":"Counting the rak'ahs"},{"k":"H","t":"Part 2: Review & recite"},{"k":"D","t":"Seeking forgiveness"}]},{"date":"2027-01-20","dow":"Wed","n":20,"items":[{"k":"Q","t":"Al-Asr"},{"k":"F","t":"Common mistakes"},{"k":"H","t":"Do not become angry"},{"k":"D","t":"When angry"}]},{"date":"2027-01-21","dow":"Thu","n":21,"items":[{"k":"Q","t":"Revision: Ma'un to Asr"},{"k":"F","t":"Dhikr after Salah"},{"k":"H","t":"Part 1: Cleanliness is half of faith"},{"k":"D","t":"Evening adhkar"}]},{"date":"2027-01-22","dow":"Fri","n":22,"items":[{"k":"Q","t":"Revision all: Fatihah to Asr"},{"k":"F","t":"Practice day & Jumu'ah"},{"k":"H","t":"Part 2: Review & recite"},{"k":"D","t":"When thankful"}]}]}]}};
+const PARENT_URL='https://diinislaam.com/program2027/parent/?c=';
+const GAME='program2027',KN={Q:'HIFZ',F:'FIQH',H:'HADITH',D:"DU'A"};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=[...DATA.december.weeks,...DATA.january.weeks].flatMap(w=>w.days);
+const TOTAL=DAYS.reduce((n,d)=>n+d.items.length,0);
+let cloud=null,role=null,students=[],active=null,ticks={};
+const des=s=>{const o={};String(s||'').split(',').forEach(k=>{if(k)o[k]=1});return o};
+const ser=t=>Object.keys(t).sort().join(',');
+function nice(s){let n=String(s.fullName||s.displayName||s.username||'').trim();
+ if(!s.fullName){n=n.replace(/@.*$/,'');if(n.includes('-'))n=n.split('-').pop();n=n.replace(/(gmail|hotmail|yahoo|outlook|icloud)\.com$/i,'').replace(/[._0-9]+$/,'')}
+ return n?n.charAt(0).toUpperCase()+n.slice(1):(s.username||'')}
+const prog=s=>{const p=(s.progress||{})[GAME]||{};const t=des(p.ticks);return {t,n:Object.keys(t).filter(k=>DAYS.some(d=>k.startsWith(d.date+':'))).length,at:p.at||''}};
+function summary(t){let done=0;const tally=[];DAYS.forEach(d=>{const n=d.items.filter(it=>t[d.date+':'+it.k]).length;done+=n;if(n)tally.push(d.date+':'+n+'/'+d.items.length)});
+ return {ticks:ser(t),days:tally.join(','),done,total:TOTAL,at:new Date().toISOString()}}
+const friendly=e=>{const c=String((e&&e.code)||'')+String((e&&e.message)||'');
+ if(/invalid-credential|wrong-password|user-not-found/.test(c))return 'Email or password is not right.';
+ if(/too-many/.test(c))return 'Too many tries. Wait a bit and try again.';
+ if(/permission-denied/.test(c))return 'Not allowed for your admin role.';
+ if(/already-in-use/.test(c))return 'That username already has an account.';
+ if(/weak-password/.test(c))return 'Password needs at least 6 characters.';
+ return (e&&e.message)||'Something went wrong.'};
+const rand=()=>{const c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<8;i++)o+=c[Math.floor(Math.random()*c.length)];return o};
+
+function load(){
+ $('empty').textContent='Loading students…';
+ cloud.adminListStudents().then(l=>{students=l;render()}).catch(e=>{$('empty').textContent=friendly(e)})}
+function render(){
+ const q=$('q').value.trim().toLowerCase();
+ let l=students.map(s=>({s,p:prog(s)}));
+ const started=l.filter(x=>x.p.n>0).length,avg=l.length?Math.round(l.reduce((a,x)=>a+x.p.n/TOTAL,0)/l.length*100):0;
+ const today=new Date().toISOString().slice(0,10),act=l.filter(x=>String(x.p.at).slice(0,10)===today).length;
+ $('tiles').innerHTML=`<div class="tile"><b>${l.length}</b><span>students</span></div><div class="tile"><b>${started}</b><span>have started</span></div><div class="tile"><b>${avg}%</b><span>average progress</span></div><div class="tile"><b>${act}</b><span>active today</span></div>`;
+ if(q)l=l.filter(x=>(nice(x.s)+' '+(x.s.username||'')+' '+(x.s.displayName||'')).toLowerCase().includes(q));
+ const so=$('sort').value;
+ l.sort((a,b)=>so==='pct'?b.p.n-a.p.n:so==='low'?a.p.n-b.p.n:so==='recent'?String(b.p.at).localeCompare(String(a.p.at)):nice(a.s).localeCompare(nice(b.s)));
+ $('rows').innerHTML=l.map(x=>{const pct=Math.round(x.p.n/TOTAL*100),dn=DAYS.filter(d=>d.items.some(it=>x.p.t[d.date+':'+it.k])).length;
+  return `<tr class="s" data-uid="${esc(x.s.uid)}"><td><b>${esc(nice(x.s))}</b><br><span class="muted">@${esc(x.s.username||'')}${x.s.disabled?' · disabled':''}</span></td><td><div class="bar"><i style="width:${pct}%"></i></div><span class="muted">${x.p.n}/${TOTAL} · ${pct}%</span></td><td>${dn}/${DAYS.length}</td><td class="muted">${x.p.at?new Date(x.p.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`}).join('');
+ $('empty').textContent=students.length?(l.length?'':'No students match.'):'No students yet. Add one above.'}
+$('rows').addEventListener('click',e=>{const tr=e.target.closest('tr.s');if(tr)openStudent(tr.dataset.uid)});
+$('q').oninput=render;$('sort').onchange=render;$('reload').onclick=load;
+
+function paintDays(){
+ $('mdays').innerHTML=[['december','December'],['january','January']].map(([m,lab])=>`<h3 style="margin:8px 0 2px;color:var(--navy)">${lab}</h3><div class="days">`+DATA[m].weeks.flatMap(w=>w.days).map(d=>{const all=d.items.every(it=>ticks[d.date+':'+it.k]);
+  return `<div class="day${all?' all':''}"><header>${esc(d.dow.toUpperCase())} ${d.n}</header>${d.items.map(it=>`<button class="it k-${it.k}${ticks[d.date+':'+it.k]?' on':''}" type="button" data-k="${d.date}:${it.k}"><span class="c"></span><span><small>${KN[it.k]}</small>${esc(it.t)}</span></button>`).join('')}</div>`}).join('')+'</div>').join('')}
+function openStudent(uid){
+ active=students.find(s=>s.uid===uid);if(!active)return;ticks=prog(active).t;
+ $('mt').textContent=nice(active);$('msub').textContent='@'+(active.username||'');
+ $('gn').value=active.guardianName||'';$('gp').value=active.guardianPhone||'';$('gmsg').textContent='';
+ paintDays();$('modal').hidden=false;parentLink(false)}
+function saveTicks(){
+ const sm=summary(ticks);active.progress=active.progress||{};active.progress[GAME]=sm;
+ cloud.adminUpdateStudentGameProgress(active.uid,GAME,sm).then(()=>{
+   if(active.parentToken&&cloud.writeParentSummary)cloud.writeParentSummary(active.parentToken,active.uid,{p27:{name:nice(active),ticks:sm.ticks,at:sm.at}}).catch(()=>{});
+   render()}).catch(e=>alert(friendly(e)))}
+$('mdays').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(ticks[k])delete ticks[k];else ticks[k]=1;paintDays();saveTicks()});
+$('clr').onclick=()=>{if(confirm('Clear all programme progress for '+nice(active)+'?')){ticks={};paintDays();saveTicks()}};
+$('mclose').onclick=()=>{$('modal').hidden=true};
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
+$('gsave').onclick=()=>{cloud.adminUpdateStudentDetails(active.uid,{guardianName:$('gn').value,guardianPhone:$('gp').value}).then(()=>{active.guardianName=$('gn').value.trim();active.guardianPhone=$('gp').value.trim();$('gmsg').className='msg ok';$('gmsg').textContent='Saved.'}).catch(e=>{$('gmsg').className='msg err';$('gmsg').textContent=friendly(e)})};
+function parentLink(reset){
+ $('plink').innerHTML='<p class="muted">Preparing parent link…</p>';
+ const tp=reset?cloud.adminResetParentToken(active.uid,active.parentToken):cloud.adminEnsureParentToken(active.uid,active.parentToken);
+ tp.then(tok=>{active.parentToken=tok;const sm=prog(active);
+   cloud.writeParentSummary&&cloud.writeParentSummary(tok,active.uid,{p27:{name:nice(active),ticks:ser(sm.t),at:sm.at||new Date().toISOString()}}).catch(()=>{});
+   const url=PARENT_URL+tok,txt='Assalāmu ʿalaykum. You can follow '+nice(active)+'’s Islamic Programme (Hifz, Fiqh, Hadith, Du’a) here (private link, please don’t share): '+url;
+   $('plink').innerHTML=`<div class="linkbox"><input readonly id="purl" value="${esc(url)}"><button class="btn sm" id="pcopy" type="button">📋 Copy</button></div>
+   <div class="row" style="margin-top:6px"><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">💬 WhatsApp</a><a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(url)}">👁 Open</a><button class="btn sm ghost" id="preset" type="button">Reset link</button></div>`;
+   $('pcopy').onclick=()=>{$('purl').select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand('copy'))};
+   $('preset').onclick=()=>{if(confirm('Make a new link? The old one stops working (also for the Tuhfatul parent page).'))parentLink(true)}
+ }).catch(e=>{$('plink').innerHTML='<p class="msg err">'+esc(friendly(e))+'</p>'})}
+
+$('gen').onclick=()=>{$('np').value=rand()};
+$('add').onclick=()=>{
+ const u=$('nu').value.trim(),n=$('nn').value.trim(),p=$('np').value,m=$('amsg');m.className='msg';m.textContent='';
+ if(!u||!p){m.className='msg err';m.textContent='Username and password are required.';return}
+ if(p.length<6){m.className='msg err';m.textContent='Password needs at least 6 characters.';return}
+ $('add').disabled=true;
+ cloud.adminCreateStudent(u,n,p).then(()=>{m.className='msg ok';m.textContent='Added! Username: '+u+' · Password: '+p+' (write it down, it is not shown again).';$('nu').value='';$('nn').value='';$('np').value='';load()})
+  .catch(e=>{m.className='msg err';m.textContent=friendly(e)}).finally(()=>{$('add').disabled=false})};
+$('tmpl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['username,displayname,password\namina123,Amina,\nyusuf456,Yusuf,\n'],{type:'text/csv'}));a.download='students-template.csv';document.body.appendChild(a);a.click();a.remove()};
+$('bulk').onclick=()=>{
+ const f=$('csv').files[0],m=$('bmsg');m.className='msg';m.textContent='';$('bres').textContent='';
+ if(!f){m.className='msg err';m.textContent='Choose a CSV file first.';return}
+ f.text().then(async txt=>{
+  const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(/^username/i.test(lines[0]))lines.shift();
+  const out=[];$('bulk').disabled=true;
+  for(const ln of lines){const [u,n,pw]=ln.split(',').map(s=>(s||'').trim());if(!u)continue;const p=pw||rand();
+   try{await cloud.adminCreateStudent(u,n||u,p);out.push('✓ '+u+' · '+p)}catch(e){out.push('✗ '+u+' · '+friendly(e))}
+   $('bres').textContent=out.join('\n')}
+  m.className='msg ok';m.textContent='Done. Copy the passwords above; they are not shown again.';$('bulk').disabled=false;load()})};
+$('csvx').onclick=()=>{
+ const rows=[['username','name','done','total','percent','days_started','last_saved']];
+ students.forEach(s=>{const p=prog(s),dn=DAYS.filter(d=>d.items.some(it=>p.t[d.date+':'+it.k])).length;rows.push([s.username||'',nice(s),p.n,TOTAL,Math.round(p.n/TOTAL*100),dn,p.at])});
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='islamic-programme-progress.csv';document.body.appendChild(a);a.click();a.remove()};
+
+function wire(){
+ cloud=window.KidsCloud;
+ $('lf').addEventListener('submit',e=>{e.preventDefault();const m=$('lmsg');m.className='msg';m.textContent='';$('lgo').disabled=true;
+  cloud.adminSignIn($('em').value.trim(),$('pw').value).catch(err=>{m.className='msg err';m.textContent=friendly(err)}).finally(()=>{$('lgo').disabled=false})});
+ $('lforgot').onclick=()=>{const em=$('em').value.trim(),m=$('lmsg');if(!em){m.className='msg err';m.textContent='Enter your email first, then tap Forgot password.';return}
+  cloud.adminForgotPassword(em).then(()=>{m.className='msg ok';m.textContent='Reset link sent to '+em+'.'}).catch(err=>{m.className='msg err';m.textContent=friendly(err)})};
+ $('dout').onclick=()=>cloud.adminSignOut();
+ cloud.onAdminAuth(info=>{
+  $('connecting').hidden=true;
+  if(!info){role=null;$('login').hidden=false;$('main').hidden=true;$('denied').hidden=true;$('who').innerHTML='';return}
+  if(!info.role){$('login').hidden=true;$('main').hidden=true;$('denied').hidden=false;$('dmsg').textContent='"'+info.email+'" is not on the admin list yet. Ask a super admin to add you in kids-admin.html.';return}
+  role=info.role;$('login').hidden=true;$('denied').hidden=true;$('main').hidden=false;
+  $('addcard').hidden=role==='teacher';
+  $('who').innerHTML=esc(info.email)+' <span class="pill">'+esc(role)+'</span> <button class="btn sm ghost" id="so" type="button">Sign out</button>';
+  $('so').onclick=()=>cloud.adminSignOut();load()})}
+if(window.KidsCloud)wire();else{window.addEventListener('kidscloud-ready',wire);setTimeout(()=>{if(!window.KidsCloud){$('connecting').textContent='Could not connect. Check your internet and refresh.'}},9000)}
+</script>
+</body>
+</html>

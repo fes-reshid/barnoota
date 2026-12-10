@@ -1650,6 +1650,237 @@ function finishTeacherQuiz(){
  $('#tqAgain').onclick=()=>startTeacherQuiz(quiz.id);$('#tqMap').onclick=()=>{tqRun=null;renderMap();show('mapScreen')};
  if(pass)happySound();
 }
+/* A matching question from the Teacher portal (type 'match'): the student taps an
+   item, then its match. One point when every pair is right; wrong pairs then show
+   the right match. The answer saved is 0 when all are right (the question's answer). */
+let tqMatch=null;
+function renderTeacherMatch(){
+ const {quiz,index}=tqRun,q=quiz.questions[index],n=q.pairs.length,last=index===quiz.questions.length-1;
+ if(!tqMatch||tqMatch.index!==index){const order=q.pairs.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}tqMatch={index,order,pick:Array(n).fill(null),sel:0,checked:false,msg:'',ok:false}}
+ const m=tqMatch,used=new Set(m.pick.filter(v=>v!=null)),dots=quiz.questions.map((_,i)=>`<span class="${i<index?'done':i===index?'now':''}"></span>`).join('');
+ const right=i=>m.pick[i]!=null&&q.pairs[m.pick[i]].r===q.pairs[i].r;
+ $('#tqBody').innerHTML=`<div class="kicker">📝 ${escapeHtml(quiz.title)}</div>${index===0&&quiz.instructions?`<p><i>${escapeHtml(quiz.instructions)}</i></p>`:''}<div class="tq-progress">${dots}</div><p class="kicker">Question ${index+1} of ${quiz.questions.length} · 🧩 Matching</p><div class="tq-q">${escapeHtml(q.q||'Match each item with its pair.')}</div>`
+  +(m.checked?'':'<p class="tqm-hint">Drag each match onto its item — or tap an item, then its match. Tap an item again to change it.</p>')
+  +`<div class="tqm${m.checked?' checked':''}"><div class="tqm-left">${q.pairs.map((p,i)=>{const v=m.pick[i],ok=m.checked?right(i):null;return `<button type="button" class="tqm-l${m.sel===i&&!m.checked?' sel':''}${v!=null?' done':''}${ok===true?' ok':ok===false?' no':''}" data-tml="${i}"${m.checked?' disabled':''}><span class="tqm-n">${ok===true?'✓':ok===false?'✗':i+1}</span><span class="tqm-t" dir="auto">${escapeHtml(p.l)}</span><span class="tqm-ans" dir="auto">${v!=null?'→ '+escapeHtml(q.pairs[v].r):'→ …'}</span>${ok===false?`<span class="tqm-fix" dir="auto">✓ ${escapeHtml(p.r)}</span>`:''}</button>`}).join('')}</div>`
+  +(m.checked?'':`<div class="tqm-right">${m.order.map(j=>`<button type="button" class="tqm-r${used.has(j)?' used':''}" data-tmr="${j}" dir="auto">${escapeHtml(q.pairs[j].r)}</button>`).join('')}</div>`)
+  +`</div><div class="feedback${m.checked?(m.ok?' good':' bad'):''}" id="tqFeedback" aria-live="polite">${escapeHtml(m.msg)}</div><div id="tqExplain">${m.checked&&q.explain?`<div class="tq-explain">💡 ${escapeHtml(q.explain)}</div>`:''}</div>`;
+ if(!m.checked){
+  document.querySelectorAll('[data-tml]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tml;if(m.sel===i&&m.pick[i]!=null)m.pick[i]=null;m.sel=i;renderTeacherMatch()});
+  document.querySelectorAll('[data-tmr]').forEach(b=>b.onclick=()=>{const j=+b.dataset.tmr,t=m.sel!=null?m.sel:m.pick.findIndex(v=>v==null);if(t<0)return;
+   m.pick=m.pick.map(v=>v===j?null:v);m.pick[t]=j;let next=null;for(let k=1;k<=n;k++){const c=(t+k)%n;if(m.pick[c]==null){next=c;break}}m.sel=next;renderTeacherMatch()});
+  tqDragify('[data-tmr]','[data-tml]',(src,dst)=>{m.sel=+dst.dataset.tml;src.click()});
+  $('#tqActions').innerHTML=`<button class="ghost" id="tqQuit">← Back to map</button><button class="btn green" id="tqCheck"${m.pick.every(v=>v!=null)?'':' disabled'}>Check ✓</button>`;
+  $('#tqQuit').onclick=()=>{if(confirm('Leave this quiz? Your answers so far will not be saved.')){tqRun=null;tqMatch=null;renderMap();show('mapScreen')}};
+  $('#tqCheck').onclick=()=>{if(!m.pick.every(v=>v!=null))return;const good=q.pairs.filter((_,i)=>right(i)).length;m.checked=true;m.ok=good===n;
+   tqRun.answers[index]=m.ok?0:-1;if(m.ok)tqRun.correct++;m.msg=m.ok?'All matched — correct! ⭐':good+' of '+n+' right — the right matches are shown in green.';
+   if(m.ok)happySound();else tryAgainSound();renderTeacherMatch()};
+ }else{
+  $('#tqActions').innerHTML=`<button class="btn green" id="tqNext">${last?'See my score →':'Next question →'}</button>`;
+  $('#tqNext').onclick=()=>{tqMatch=null;if(last)finishTeacherQuiz();else{tqRun.index++;renderTeacherQuizQuestion()}};$('#tqNext').focus();
+ }
+}
+const renderTeacherQuizQuestionBeforeMatch=renderTeacherQuizQuestion;
+renderTeacherQuizQuestion=function(){const q=tqRun&&tqRun.quiz.questions[tqRun.index];if(q&&q.type==='match'&&Array.isArray(q.pairs)&&q.pairs.length>1){tqMatch=null;renderTeacherMatch();return}return renderTeacherQuizQuestionBeforeMatch.apply(this,arguments)};
+document.head.insertAdjacentHTML('beforeend',`<style id="tq-match-style">
+.tqm{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;margin:10px 0 6px;text-align:left}
+.tqm.checked{grid-template-columns:1fr}
+@media(max-width:640px){.tqm{grid-template-columns:1fr}}
+.tqm-left,.tqm-right{display:grid;gap:8px}
+.tqm-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:10px 12px;border:2px solid var(--gold2);border-radius:16px;background:#fff;font:inherit;font-size:17px;color:var(--navy);cursor:pointer}
+.tqm-l:disabled{cursor:default;opacity:1}
+.tqm-n{grid-row:span 3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--paper2);font-weight:800;color:var(--gold)}
+.tqm-t{font-weight:700;overflow-wrap:anywhere}
+.tqm-ans{color:#8a7a62;font-size:15.5px;overflow-wrap:anywhere}
+.tqm-l.done .tqm-ans{color:var(--blue);font-weight:700}
+.tqm-l.sel{border-color:var(--sky);box-shadow:0 0 0 4px #3f9fc933;background:#f6fbff}
+.tqm-l.ok{background:#dff4dd;border-color:#3e9c4a}.tqm-l.ok .tqm-n{background:#3e9c4a;color:#fff}
+.tqm-l.no{background:#ffe9e2;border-color:#d85c38}.tqm-l.no .tqm-n{background:#d85c38;color:#fff}.tqm-l.no .tqm-ans{text-decoration:line-through;color:#a4553e;font-weight:600}
+.tqm-fix{grid-column:2;color:#2e6b58;font-weight:800;font-size:15.5px}
+.tqm-right{align-content:start}
+.tqm-r{padding:12px;border:2px dashed var(--sky);border-radius:14px;background:#f3faff;font:inherit;font-size:16.5px;font-weight:700;color:var(--navy);cursor:pointer;overflow-wrap:anywhere}
+.tqm-r.used{opacity:.45;border-style:solid;background:#fff}
+.tqm-hint{margin:2px 0 4px;color:#6b5d48;font-size:15px}
+</style>`);
+/* A fill-in-the-blank question from the Teacher portal (type 'blank'): the missing words
+   are in [square brackets] in the sentence ([six/6] = either is right). The student types
+   each word, or taps it from a word bank when the teacher chose one. One point when every
+   blank is right; capitals, accents, Arabic tashkeel and ʿ marks don't matter. */
+let tqBlank=null;
+function tqBlankGaps(s){return Array.from(String(s||'').matchAll(/\[([^\]]*)\]/g),m=>m[1].split('/').map(w=>w.trim()).filter(Boolean))}
+function tqBlankNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ًͯ-ٰٟۖ-ۭـʻ-ʿ'’‘`]/g,'').toLowerCase().replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[-_\s ]+/g,' ').replace(/^[\s.,;:!?؟،؛"()«»“”]+|[\s.,;:!?؟،؛"()«»“”]+$/g,'').trim()}
+function tqBlankRight(typed,accepted){const t=tqBlankNorm(typed);return !!t&&accepted.some(a=>tqBlankNorm(a)===t)}
+function renderTeacherBlank(){
+ const {quiz,index}=tqRun,q=quiz.questions[index],gaps=tqBlankGaps(q.q),n=gaps.length,last=index===quiz.questions.length-1,bank=!!q.bank;
+ if(!tqBlank||tqBlank.index!==index){
+  let words=[];
+  if(bank){words=gaps.map(g=>g[0]||'');(Array.isArray(q.extra)?q.extra:[]).forEach(w=>{w=String(w||'').trim();if(w&&!gaps.some(g=>g.some(a=>tqBlankNorm(a)===tqBlankNorm(w)))&&!words.some(x=>tqBlankNorm(x)===tqBlankNorm(w)))words.push(w)});
+   for(let i=words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]]}}
+  tqBlank={index,vals:Array(n).fill(''),pick:Array(n).fill(null),words,sel:0,checked:false,msg:'',ok:false,good:[]};
+ }
+ const m=tqBlank,val=i=>bank?(m.pick[i]!=null?m.words[m.pick[i]]:''):m.vals[i],filled=()=>gaps.every((_,i)=>String(val(i)).trim());
+ const used=new Set(m.pick.filter(v=>v!=null)),dots=quiz.questions.map((_,i)=>`<span class="${i<index?'done':i===index?'now':''}"></span>`).join('');
+ const size=g=>Math.min(16,Math.max(6,...g.map(a=>a.length+2)));
+ let gi=0;
+ const line=escapeHtml(q.q).replace(/\[([^\]]*)\]/g,()=>{const i=gi++,g=gaps[i]||[];
+  if(m.checked){const ok=m.good[i];return `<span class="tqb-gap ${ok?'ok':'no'}"><span class="tqb-val" dir="auto">${ok?'✓ '+escapeHtml(g.find(a=>tqBlankNorm(a)===tqBlankNorm(val(i)))||val(i)):escapeHtml(String(val(i)).trim())||'—'}</span>${ok?'':`<span class="tqb-fix" dir="auto">✓ ${escapeHtml(g.join(' / '))}</span>`}</span>`}
+  if(bank)return `<button type="button" class="tqb-slot${m.sel===i?' sel':''}${m.pick[i]!=null?' done':''}" data-bs="${i}" dir="auto" aria-label="Blank ${i+1}">${m.pick[i]!=null?escapeHtml(val(i)):`<span class="tqb-num">${n>1?i+1:''}</span>`}</button>`;
+  return `<input class="tqb-in" data-bi="${i}" dir="auto" size="${size(g)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i<n-1?'next':'done'}" aria-label="Blank ${n>1?i+1:''}" value="${escapeHtml(m.vals[i])}">`});
+ $('#tqBody').innerHTML=`<div class="kicker">📝 ${escapeHtml(quiz.title)}</div>${index===0&&quiz.instructions?`<p><i>${escapeHtml(quiz.instructions)}</i></p>`:''}<div class="tq-progress">${dots}</div><p class="kicker">Question ${index+1} of ${quiz.questions.length} · ✏️ Fill in the blank</p>`
+  +(m.checked?'':`<p class="tqb-hint">${bank?(n>1?'Drag each word into its gap — or tap a gap, then the word.':'Drag the word into the gap — or just tap it.'):(n>1?'Type the missing words in the boxes.':'Type the missing word in the box.')}</p>`)
+  +`<div class="tq-q tqb-line" dir="auto">${line}</div>`
+  +(bank&&!m.checked?`<div class="tqb-bank">${m.words.map((w,j)=>`<button type="button" class="tqb-chip${used.has(j)?' used':''}" data-bw="${j}" dir="auto">${escapeHtml(w)}</button>`).join('')}</div>`:'')
+  +`<div class="feedback${m.checked?(m.ok?' good':' bad'):''}" id="tqFeedback" aria-live="polite">${escapeHtml(m.msg)}</div><div id="tqExplain">${m.checked&&q.explain?`<div class="tq-explain">💡 ${escapeHtml(q.explain)}</div>`:''}</div>`;
+ if(!m.checked){
+  $('#tqActions').innerHTML=`<button class="ghost" id="tqQuit">← Back to map</button><button class="btn green" id="tqCheck"${filled()?'':' disabled'}>Check ✓</button>`;
+  $('#tqQuit').onclick=()=>{if(confirm('Leave this quiz? Your answers so far will not be saved.')){tqRun=null;tqBlank=null;renderMap();show('mapScreen')}};
+  const check=()=>{if(!filled())return;m.good=gaps.map((g,i)=>tqBlankRight(val(i),g));const good=m.good.filter(Boolean).length;m.checked=true;m.ok=good===n;
+   tqRun.answers[index]=m.ok?0:-1;if(m.ok)tqRun.correct++;
+   m.msg=m.ok?(n>1?'All correct! ⭐':'Correct! ⭐'):(n>1?good+' of '+n+' right — the right words are shown in green.':'Not quite — the right word is shown in green.');
+   if(m.ok)happySound();else tryAgainSound();renderTeacherBlank()};
+  $('#tqCheck').onclick=check;
+  document.querySelectorAll('[data-bi]').forEach(inp=>{
+   inp.oninput=()=>{m.vals[+inp.dataset.bi]=inp.value;$('#tqCheck').disabled=!filled()};
+   inp.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const nx=document.querySelector(`[data-bi="${+inp.dataset.bi+1}"]`);if(nx)nx.focus();else if(filled())check()}});
+  document.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.bs;if(m.sel===i&&m.pick[i]!=null)m.pick[i]=null;m.sel=i;renderTeacherBlank()});
+  document.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{const j=+b.dataset.bw,t=m.sel!=null?m.sel:m.pick.findIndex(v=>v==null);if(t<0)return;
+   m.pick=m.pick.map(v=>v===j?null:v);m.pick[t]=j;let next=null;for(let k=1;k<=n;k++){const c=(t+k)%n;if(m.pick[c]==null){next=c;break}}m.sel=next;renderTeacherBlank()});
+  tqDragify('[data-bw]','[data-bs]',(src,dst)=>{m.sel=+dst.dataset.bs;src.click()});
+ }else{
+  $('#tqActions').innerHTML=`<button class="btn green" id="tqNext">${last?'See my score →':'Next question →'}</button>`;
+  $('#tqNext').onclick=()=>{tqBlank=null;if(last)finishTeacherQuiz();else{tqRun.index++;renderTeacherQuizQuestion()}};$('#tqNext').focus();
+ }
+}
+const renderTeacherQuizQuestionBeforeBlank=renderTeacherQuizQuestion;
+renderTeacherQuizQuestion=function(){const q=tqRun&&tqRun.quiz.questions[tqRun.index];if(q&&q.type==='blank'){tqBlank=null;renderTeacherBlank();return}return renderTeacherQuizQuestionBeforeBlank.apply(this,arguments)};
+document.head.insertAdjacentHTML('beforeend',`<style id="tq-blank-style">
+.tqb-line{line-height:2.25;overflow-wrap:anywhere}
+.tqb-in{font:inherit;font-size:21px;color:var(--blue);font-weight:700;min-width:0;max-width:100%;padding:2px 10px;margin:0 3px;border:0;border-bottom:3px solid var(--sky);border-radius:10px 10px 4px 4px;background:#f3faff;text-align:center;vertical-align:baseline}
+.tqb-in:focus{outline:none;background:#e6f4ff;box-shadow:0 0 0 3px #3f9fc944}
+.tqb-slot{display:inline-flex;align-items:center;justify-content:center;min-width:4.2em;min-height:1.6em;padding:1px 12px;margin:0 3px;border:2px dashed var(--sky);border-radius:12px;background:#f3faff;font:inherit;font-size:20px;font-weight:700;color:var(--blue);cursor:pointer;vertical-align:baseline}
+.tqb-slot.done{border-style:solid;background:#fff}
+.tqb-slot.sel{border-color:var(--gold);box-shadow:0 0 0 4px #e8b54a44;background:#fffaf0}
+.tqb-num{font-size:14px;color:#8a7a62}
+.tqb-bank{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:4px 0 6px}
+.tqb-chip{padding:10px 16px;border:2px solid var(--gold2);border-radius:999px;background:#fff;font:inherit;font-size:18px;font-weight:700;color:var(--navy);cursor:pointer}
+.tqb-chip.used{opacity:.4;border-style:dashed}
+.tqb-gap{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0 3px;padding:0 10px;border-radius:12px;font-weight:700}
+.tqb-gap.ok{background:#dff4dd;color:#287c39}
+.tqb-gap.no{background:#ffe9e2}.tqb-gap.no .tqb-val{color:#a4553e;text-decoration:line-through;font-weight:600}
+.tqb-fix{color:#2e6b58;font-weight:800}
+.tqb-hint{margin:2px 0 4px;color:#6b5d48;font-size:15px}
+</style>`);
+/* Dragging for teacher-quiz questions: press on a chip and move it onto a target (mouse,
+   finger or pen). A press without moving stays a normal tap, so tapping still works. */
+let tqDragEnd=0;
+document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-tqDragEnd<250&&e.target.closest&&e.target.closest('#tqBody')){e.stopPropagation();e.preventDefault()}},true);
+function tqDragify(srcSel,dstSel,onDrop){
+ document.querySelectorAll(srcSel).forEach(src=>{
+  if(src.disabled)return;src.classList.add('tq-draggable');
+  src.addEventListener('pointerdown',e=>{
+   if(e.button>0)return;
+   const sx=e.clientX,sy=e.clientY;let ghost=null,over=null,x=sx,y=sy,raf=0;
+   const hit=()=>{const el=document.elementFromPoint(x,y),t=el&&el.closest(dstSel);if(t!==over){if(over)over.classList.remove('tq-over');over=t;if(over)over.classList.add('tq-over')}};
+   const edge=()=>{if(!ghost)return;const d=y<70?-12:y>innerHeight-70?12:0;if(d){scrollBy(0,d);hit()}raf=requestAnimationFrame(edge)};
+   const move=ev=>{x=ev.clientX;y=ev.clientY;
+    if(!ghost){if(Math.hypot(x-sx,y-sy)<8)return;const r=src.getBoundingClientRect();ghost=src.cloneNode(true);ghost.removeAttribute('id');ghost.classList.add('tq-ghost');ghost.style.width=r.width+'px';ghost.dx=sx-r.left;ghost.dy=sy-r.top;document.body.appendChild(ghost);src.classList.add('tq-dragging');raf=requestAnimationFrame(edge)}
+    ev.preventDefault();ghost.style.transform=`translate(${x-ghost.dx}px,${y-ghost.dy}px) rotate(-2deg)`;hit()};
+   const up=ev=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    if(!ghost)return;cancelAnimationFrame(raf);ghost.remove();src.classList.remove('tq-dragging');if(over)over.classList.remove('tq-over');tqDragEnd=Date.now();
+    if(over&&ev.type==='pointerup')onDrop(src,over)};
+   document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  });
+ });
+}
+/* A drag-and-drop question from the Teacher portal (type 'sort'): 2–4 named boxes; the
+   student drags every item into its box (or taps the item, then the box). One point
+   when all are right; wrong ones then show their right box. Answer saved: 0 = all right. */
+let tqSort=null;
+function renderTeacherSort(){
+ const {quiz,index}=tqRun,q=quiz.questions[index],groups=q.groups,last=index===quiz.questions.length-1;
+ const items=groups.flatMap((g,gi)=>(g.items||[]).map(t=>({t,gi}))),n=items.length;
+ if(!tqSort||tqSort.index!==index){const order=items.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}tqSort={index,order,place:Array(n).fill(null),sel:null,checked:false,msg:'',ok:false}}
+ const m=tqSort,dots=quiz.questions.map((_,i)=>`<span class="${i<index?'done':i===index?'now':''}"></span>`).join('');
+ const chip=i=>{const ok=m.checked?m.place[i]===items[i].gi:null;return `<button type="button" class="tqs-chip${m.sel===i?' sel':''}${ok===true?' ok':ok===false?' no':''}" data-tsi="${i}" dir="auto"${m.checked?' disabled':''}>${ok===true?'✓ ':ok===false?'✗ ':''}${escapeHtml(items[i].t)}${ok===false?`<small class="tqs-fix" dir="ltr">→ <bdi>${escapeHtml(groups[items[i].gi].name)}</bdi></small>`:''}</button>`};
+ const pool=m.order.filter(i=>m.place[i]==null);
+ $('#tqBody').innerHTML=`<div class="kicker">📝 ${escapeHtml(quiz.title)}</div>${index===0&&quiz.instructions?`<p><i>${escapeHtml(quiz.instructions)}</i></p>`:''}<div class="tq-progress">${dots}</div><p class="kicker">Question ${index+1} of ${quiz.questions.length} · 🖐️ Drag and drop</p><div class="tq-q">${escapeHtml(q.q||'Drag each one into the right box.')}</div>`
+  +(m.checked?'':`<p class="tqb-hint">Drag each one into its box. You can also tap one, then tap the box.</p><div class="tqs-pool${m.sel!=null&&m.place[m.sel]!=null?' drop':''}" data-tsbox="-1">${pool.length?pool.map(chip).join(''):'<span class="tqs-empty">All sorted — press Check ✓</span>'}</div>`)
+  +`<div class="tqs-boxes">${groups.map((g,gi)=>`<div class="tqs-box${m.sel!=null&&!m.checked?' drop':''}" data-tsbox="${gi}" role="button" tabindex="${m.checked?-1:0}"><div class="tqs-name" dir="auto">${escapeHtml(g.name)}</div><div class="tqs-in">${m.order.filter(i=>m.place[i]===gi).map(chip).join('')||(m.checked?'':'<span class="tqs-empty">Drop here</span>')}</div></div>`).join('')}</div>`
+  +`<div class="feedback${m.checked?(m.ok?' good':' bad'):''}" id="tqFeedback" aria-live="polite">${escapeHtml(m.msg)}</div><div id="tqExplain">${m.checked&&q.explain?`<div class="tq-explain">💡 ${escapeHtml(q.explain)}</div>`:''}</div>`;
+ if(!m.checked){
+  const put=(i,box)=>{m.place[i]=box<0?null:box;m.sel=null;renderTeacherSort()};
+  document.querySelectorAll('[data-tsi]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.tsi;if(m.sel===i){if(m.place[i]!=null)m.place[i]=null;m.sel=null}else m.sel=i;renderTeacherSort()});
+  document.querySelectorAll('[data-tsbox]').forEach(bx=>{bx.onclick=()=>{if(m.sel!=null)put(m.sel,+bx.dataset.tsbox)};bx.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&m.sel!=null){e.preventDefault();put(m.sel,+bx.dataset.tsbox)}}});
+  tqDragify('[data-tsi]','[data-tsbox]',(src,dst)=>put(+src.dataset.tsi,+dst.dataset.tsbox));
+  $('#tqActions').innerHTML=`<button class="ghost" id="tqQuit">← Back to map</button><button class="btn green" id="tqCheck"${pool.length?' disabled':''}>Check ✓</button>`;
+  $('#tqQuit').onclick=()=>{if(confirm('Leave this quiz? Your answers so far will not be saved.')){tqRun=null;tqSort=null;renderMap();show('mapScreen')}};
+  $('#tqCheck').onclick=()=>{if(m.place.some(v=>v==null))return;const good=items.filter((x,i)=>m.place[i]===x.gi).length;m.checked=true;m.ok=good===n;m.sel=null;
+   tqRun.answers[index]=m.ok?0:-1;if(m.ok)tqRun.correct++;m.msg=m.ok?'All in the right boxes — correct! ⭐':good+' of '+n+' right — each wrong one shows its right box.';
+   if(m.ok)happySound();else tryAgainSound();renderTeacherSort()};
+ }else{
+  $('#tqActions').innerHTML=`<button class="btn green" id="tqNext">${last?'See my score →':'Next question →'}</button>`;
+  $('#tqNext').onclick=()=>{tqSort=null;if(last)finishTeacherQuiz();else{tqRun.index++;renderTeacherQuizQuestion()}};$('#tqNext').focus();
+ }
+}
+const renderTeacherQuizQuestionBeforeSort=renderTeacherQuizQuestion;
+renderTeacherQuizQuestion=function(){const q=tqRun&&tqRun.quiz.questions[tqRun.index];if(q&&q.type==='sort'&&Array.isArray(q.groups)&&q.groups.length>1){tqSort=null;renderTeacherSort();return}return renderTeacherQuizQuestionBeforeSort.apply(this,arguments)};
+document.head.insertAdjacentHTML('beforeend',`<style id="tq-sort-style">
+.tq-draggable{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.tq-dragging{opacity:.35}
+.tq-ghost{position:fixed;left:0;top:0;margin:0;z-index:9999;pointer-events:none;opacity:.95;box-shadow:0 12px 26px rgba(30,30,60,.28);cursor:grabbing}
+.tq-over{outline:3px solid var(--gold);outline-offset:2px;background:#fff6dc!important}
+.tqs-pool{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:56px;padding:10px;margin:6px 0 12px;border:2px dashed #e3d6b3;border-radius:18px;background:#fffdf6}
+.tqs-pool.drop{border-color:var(--sky)}
+.tqs-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;text-align:left}
+.tqs-box{display:flex;flex-direction:column;min-height:120px;border:3px solid var(--gold2);border-radius:18px;background:#fff;overflow:hidden;cursor:pointer}
+.tqs-box.drop{border-color:var(--sky);box-shadow:0 0 0 4px #3f9fc922}
+.tqs-name{padding:8px 10px;background:var(--paper2);font-weight:800;color:var(--navy);text-align:center;font-size:18px;overflow-wrap:anywhere}
+.tqs-in{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px;padding:9px}
+.tqs-chip{padding:9px 14px;border:2px solid var(--gold2);border-radius:999px;background:#fff;font:inherit;font-size:17px;font-weight:700;color:var(--navy);cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+.tqs-in .tqs-chip{border-color:var(--sky);background:#f3faff;font-size:16px;padding:7px 12px}
+.tqs-chip.sel{border-color:var(--gold);box-shadow:0 0 0 4px #e8b54a55;background:#fffaf0}
+.tqs-chip:disabled{cursor:default;opacity:1}
+.tqs-chip.ok{background:#dff4dd;border-color:#3e9c4a;color:#287c39}
+.tqs-chip.no{background:#ffe9e2;border-color:#d85c38;color:#a4553e}
+.tqs-fix{display:block;color:#2e6b58;font-size:13.5px;font-weight:800}
+.tqs-empty{margin:auto;color:#a99a80;font-size:14.5px}
+</style>`);
+/* Teacher quizzes for this map also show as a big yellow button in the middle of the
+   map: "Start quiz" until tried, then "Try again — you got 7/10" until the student gets
+   full marks (10/10), and gone after that. Up to two show (one on a phone); the rest are in "From your teacher". */
+function tqPassed(q){const r=tqResults()[q.id],best=r?(r.best!=null?r.best:r.score):null;return !!(r&&r.total&&best>=r.total)}
+function renderTeacherQuizMapButton(){
+ const frame=document.querySelector('#mapScreen .map-frame')||document.querySelector('.map-frame');if(!frame)return;
+ let box=$('#tqMapGo');if(!box){box=document.createElement('div');box.id='tqMapGo';box.className='tq-mapgo';frame.appendChild(box)}
+ if(!cloudUser||!Array.isArray(teacherQuizzes)){box.innerHTML='';return}
+ const note=myMapNote(viewWorld),mine=note&&note.quizId?teacherQuizzes.find(q=>q.id===note.quizId):null;
+ const shared=teacherQuizzes.filter(q=>q.published&&q.audience!=='assigned'&&forMyClass(q)&&(q.map===-1||q.map===viewWorld)&&(!mine||q.id!==mine.id));
+ const todo=(mine?[mine]:[]).concat(shared).filter(q=>Array.isArray(q.questions)&&q.questions.length&&!tqPassed(q));
+ const max=innerWidth<560?1:2;
+ box.innerHTML=todo.slice(0,max).map(q=>{const r=tqResults()[q.id],best=r?(r.best!=null?r.best:r.score):null;
+  return `<button type="button" class="tqmg-btn${r?' try':''}" data-tqgo="${escapeHtml(q.id)}"><span class="tqmg-ic" aria-hidden="true">${r?'↻':'📝'}</span><span class="tqmg-t">${r?`<b>Try again — you got ${r.score}/${r.total}</b><small>Get ${r.total}/${r.total} to finish${best>r.score?' · your best is '+best+'/'+r.total:''} · ${escapeHtml(q.title)}</small>`:`<b>Start quiz</b><small>${escapeHtml(q.title)}</small>`}</span></button>`}).join('')
+  +(todo.length>max?`<button type="button" class="tqmg-more" data-tqmore>+ ${todo.length-max} more quiz${todo.length-max===1?'':'zes'} below ↓</button>`:'');
+ box.querySelectorAll('[data-tqgo]').forEach(b=>b.onclick=()=>startTeacherQuiz(b.dataset.tqgo));
+ const more=box.querySelector('[data-tqmore]');if(more)more.onclick=()=>{const f=document.querySelector('#teacherQuizList .fold');if(f&&!f.classList.contains('open')){const h=f.querySelector('.fold-head');if(h)h.click()}const t=$('#teacherQuizList');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+}
+const renderTeacherQuizzesBeforeMapButton=renderTeacherQuizzes;
+renderTeacherQuizzes=function(){const out=renderTeacherQuizzesBeforeMapButton.apply(this,arguments);renderTeacherQuizMapButton();return out};
+document.head.insertAdjacentHTML('beforeend',`<style id="tq-mapgo-style">
+.tq-mapgo{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 124px);pointer-events:none}
+.tq-mapgo:empty{display:none}
+.tq-mapgo>*{pointer-events:auto}
+.tqmg-btn{display:flex;align-items:center;gap:10px;max-width:100%;padding:9px 20px 9px 12px;border:3px solid #fff;border-radius:999px;background:#ffc107;color:#212529;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #d39e00,0 8px 22px rgba(40,30,0,.38);animation:tqmgBob 2.4s ease-in-out infinite}
+.tqmg-btn.try{background:#ffc107}
+.tqmg-btn:hover{filter:brightness(1.06)}
+.tqmg-btn:focus-visible{outline:3px solid #ffd35a;outline-offset:3px}
+.tqmg-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6);font-size:22px;font-weight:800;color:#7a5200}
+.tqmg-t{min-width:0}
+.tqmg-t b{display:block;font:21px/1.15 Marcellus}
+.tqmg-t small{display:block;margin-top:2px;font-size:13.5px;font-weight:700;color:#4a3b00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tqmg-more{border:2px solid #fff;border-radius:999px;background:rgba(255,253,246,.94);color:var(--navy);font:700 14px Nunito,sans-serif;padding:5px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+@keyframes tqmgBob{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.tqmg-btn{animation:none}}
+@media(max-width:560px){.tq-mapgo{max-width:calc(100% - 40px)}.tqmg-t b{font-size:19px}}
+</style>`);
 const renderMapBeforeTeacherQuizzes=renderMap;renderMap=function(){renderMapBeforeTeacherQuizzes();renderTeacherQuizzes();loadTeacherQuizzes(false)};
 
 /* Announcements (with a class comment section) and private messages. */

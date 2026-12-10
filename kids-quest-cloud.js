@@ -727,6 +727,36 @@ function adminSaveQuiz(quiz){
     classId: String(q.classId || ''),
     published: !!q.published,
     questions: (Array.isArray(q.questions) ? q.questions : []).map(function(item){
+      /* drag and drop: 2–4 named boxes, each with the items that belong in it; students drag
+         every item into its box, one point when all are right */
+      if(item && item.type === 'sort') return {
+        type: 'sort',
+        q: String(item.q || '').trim(),
+        groups: (Array.isArray(item.groups) ? item.groups : []).map(function(g){ return {
+          name: String((g && g.name) || '').trim(),
+          items: (Array.isArray(g && g.items) ? g.items : []).map(function(x){ return String(x || '').trim(); }).filter(Boolean).slice(0, 16)
+        }; }).filter(function(g){ return g.name && g.items.length; }).slice(0, 4),
+        choices: [], answer: 0,
+        explain: String(item.explain || '').trim()
+      };
+      /* fill in the blank: the missing words are in [square brackets] in q ([six/6] = either);
+         bank = students tap words (the answers plus the extra wrong words) instead of typing */
+      if(item && item.type === 'blank') return {
+        type: 'blank',
+        q: String(item.q || '').trim(),
+        bank: !!item.bank,
+        extra: (Array.isArray(item.extra) ? item.extra : []).map(function(w){ return String(w || '').trim(); }).filter(Boolean).slice(0, 10),
+        choices: [], answer: 0,
+        explain: String(item.explain || '').trim()
+      };
+      /* a matching question: pairs of a left item and its match; one point when every pair is right */
+      if(item && item.type === 'match') return {
+        type: 'match',
+        q: String(item.q || '').trim(),
+        pairs: (Array.isArray(item.pairs) ? item.pairs : []).map(function(p){ return { l: String((p && p.l) || '').trim(), r: String((p && p.r) || '').trim() }; }).filter(function(p){ return p.l && p.r; }).slice(0, 8),
+        choices: [], answer: 0,
+        explain: String(item.explain || '').trim()
+      };
       return {
         q: String(item.q || '').trim(),
         choices: (Array.isArray(item.choices) ? item.choices : []).map(function(c){ return String(c || '').trim(); }),
@@ -1076,6 +1106,7 @@ function writeParentSummary(token, uid, patch){
   const data = { uid: uid, updatedAt: new Date().toISOString() };
   if(patch && patch.data != null) data.data = JSON.stringify(patch.data);
   if(patch && patch.staffData != null) data.staffData = JSON.stringify(patch.staffData);
+  if(patch && patch.p27 != null) data.p27 = JSON.stringify(patch.p27); /* Islamic Programme 2027 */
   return setDoc(doc(db, PARENT_COLLECTION, token), data, { merge:true });
 }
 
