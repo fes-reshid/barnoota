@@ -29,6 +29,33 @@ COVERS = {
                          'so pure logic is all you need.')),
 }
 
+COVERS['cities'] = dict(bg=(0.07, 0.11, 0.24), cream=(0.96, 0.94, 0.88), accent=(0.90, 0.30, 0.25), l1='CITY', l2='ROUTES',
+                        spine='CITY ROUTES', stars=False, skyline=True,
+                        head=['Three cities. One road', 'each. Can you find it?'],
+                        body=('Drive from the Brooklyn Bridge to Central Park, from the Opera House to Bondi Beach, '
+                              'and from Tower Bridge to Big Ben. Use the number clues for every row and column, plus a '
+                              'few pre-drawn pieces, to find the one road that links each pair of landmarks. '
+                              'Every puzzle has exactly one solution, so pure logic is all you need.'))
+COVERS['cities']['bullets'] = ['New York, Sydney and London: 200 puzzles in all',
+                               '100 puzzles on 6x6 grids, 100 on 8x8 grids',
+                               'Easy to hard, so you can build your skills',
+                               'Clear instructions and full solutions',
+                               'One puzzle per page, with room to pencil in']
+COVERS['cities']['badge'] = 'NEW YORK  .  SYDNEY  .  LONDON'
+
+
+def skyline(cv, x0, x1, y, color, seed=5):
+    import random
+    rng = random.Random(seed)
+    x = x0
+    cv.setFillColorRGB(*color)
+    while x < x1:
+        w = rng.uniform(0.14, 0.3) * inch; h = rng.uniform(0.2, 0.75) * inch
+        cv.rect(x, y, min(w, x1 - x), h, stroke=0, fill=1)
+        if rng.random() < 0.25:      # spire
+            cv.rect(x + w / 2 - 1, y + h, 2, 0.15 * inch, stroke=0, fill=1)
+        x += w + 0.02 * inch
+
 
 def star8(cv, cx, cy, r, fill=False):
     import math
@@ -78,11 +105,13 @@ def main():
     cv.setStrokeColorRGB(*ORANGE); cv.setLineWidth(3)
     y = bleed + 0.3 * inch
     for x0, x1 in ((0, sx), (fx, W)):          # back and front only, not the spine
+        if T.get('skyline'):
+            skyline(cv, x0, x1, y + 0.2 * inch, (T['bg'][0] + 0.07, T['bg'][1] + 0.08, T['bg'][2] + 0.12), seed=int(x0) % 7)
         cv.setStrokeColorRGB(*ORANGE); cv.setLineWidth(3)
         cv.line(x0, y, x1, y); cv.line(x0, y + 0.18 * inch, x1, y + 0.18 * inch)
         cv.setStrokeColorRGB(*CREAM); cv.setLineWidth(2)
         x = x0 + 0.1 * inch
-        while x < x1:
+        while x < x1 and not T.get('skyline'):
             if T['stars']:
                 cv.setLineWidth(1.2); star8(cv, x, y + 0.09 * inch, 0.12 * inch); x += 0.45 * inch
             else:
@@ -106,10 +135,10 @@ def main():
     draw_grid(cv, P, cx0 + 0.3 * inch, cy0 + 0.3 * inch, s, solution=True)
     # badge
     cv.setFillColorRGB(*ORANGE)
-    bw, bh = 2.3 * inch, 0.38 * inch
+    bw, bh = (3.4 if T.get('badge') else 2.3) * inch, 0.38 * inch
     cv.roundRect(cx - bw / 2, bleed + 1.08 * inch, bw, bh, 8, stroke=0, fill=1)
     cv.setFillColorRGB(1, 1, 1); cv.setFont('Helvetica-Bold', 13)
-    cv.drawCentredString(cx, bleed + 1.08 * inch + 0.12 * inch, '6x6  &  8x8 GRIDS')
+    cv.drawCentredString(cx, bleed + 1.08 * inch + 0.12 * inch, T.get('badge', '6x6  &  8x8 GRIDS'))
     # author
     cv.setFillColorRGB(*CREAM); cv.setFont('Helvetica-Bold', 13)
     cv.drawCentredString(cx, bleed + 0.7 * inch, a.author.upper())
@@ -141,7 +170,7 @@ def main():
     cv.setFillColorRGB(*ORANGE); cv.setFont('Helvetica-Bold', 12)
     cv.drawString(bxl, y, 'INSIDE THIS BOOK'); y -= 20
     cv.setFillColorRGB(*CREAM); cv.setFont('Helvetica', 11.5)
-    for b in ['100 puzzles on 6x6 grids, 100 puzzles on 8x8 grids',
+    for b in T.get('bullets') or ['100 puzzles on 6x6 grids, 100 puzzles on 8x8 grids',
               'Easy to hard, so you can build your skills',
               'Clear instructions with a worked example',
               'Full solutions at the back',

@@ -249,6 +249,25 @@ THEMES = {
         part1='Short Routes (6 x 6)', part2='Long Routes (8 x 8)'),
 }
 
+THEMES['cities'] = dict(
+    style='road', labels=None, title='CITY ROUTES',
+    subtitle='200 Logic Puzzles for Adults', sub2='New York, Sydney and London',
+    intro=['Three great cities, 200 puzzles. In each puzzle you must find the one road that links two famous landmarks, '
+           'using only the number clues and a few pre-drawn pieces of road.',
+           'In New York, drive from the Brooklyn Bridge to Central Park. In Sydney, head from the Opera House to Bondi Beach. '
+           'In London, travel from Tower Bridge to Big Ben.',
+           'The streets in the puzzles are made up for the game and do not show real roads.'],
+    rules=['Every puzzle hides one unbroken road between two landmarks.',
+           '1. The road STARTS at the stub on the LEFT edge and ENDS at the stub on the BOTTOM edge. The labels tell you which landmarks they are.',
+           '2. The numbers outside the grid tell you how many squares in that row or column are on the road.',
+           '3. The grey squares are already drawn for you. Use them as starting clues.',
+           '4. The road moves up, down, left or right. It never crosses or touches itself, and never branches.',
+           '5. Every puzzle has exactly one solution. No guessing is needed: logic is enough.'],
+    part1='', part2='', intro_title='Welcome',
+    cities=[dict(name='New York', labels=('BROOKLYN BRIDGE', 'CENTRAL PARK')),
+            dict(name='Sydney', labels=('OPERA HOUSE', 'BONDI BEACH')),
+            dict(name='London', labels=('TOWER BRIDGE', 'BIG BEN'))])
+
 
 def set_theme(name):
     global STYLE, LABELS, THEME
@@ -268,6 +287,24 @@ def tpath(cv, cx, cy, s, sides, lw, rails=True):
     import math
     a, b = sides
     cv.setLineWidth(lw)
+    if STYLE == 'road':
+        def stroke_road():
+            if OPP[a] == b:
+                (x1, y1), (x2, y2) = pt(a), pt(b)
+                cv.line(x1, y1, x2, y2)
+            else:
+                corner = {'U': {'L': (-1, 1), 'R': (1, 1)}, 'D': {'L': (-1, -1), 'R': (1, -1)}}
+                v = a if a in 'UD' else b; h = a if a in 'LR' else b
+                kx, ky = corner[v][h]
+                ox, oy = cx + kx * s / 2, cy + ky * s / 2
+                ang = {(1, 1): 180, (-1, 1): 270, (-1, -1): 0, (1, -1): 90}[(kx, ky)]
+                p = cv.beginPath(); p.arc(ox - s / 2, oy - s / 2, ox + s / 2, oy + s / 2, ang, 90)
+                cv.drawPath(p, stroke=1, fill=0)
+        cv.setLineCap(0)
+        cv.setStrokeColorRGB(0.1, 0.1, 0.1); cv.setLineWidth(lw * 3.2); stroke_road()
+        cv.setStrokeColorRGB(1, 1, 1); cv.setLineWidth(lw * 0.5); cv.setDash(lw * 1.6, lw * 1.6); stroke_road()
+        cv.setDash(); cv.setStrokeColorRGB(0.1, 0.1, 0.1); cv.setLineWidth(lw)
+        return
     if STYLE == 'trail':
         cv.setLineWidth(lw * 1.5); cv.setDash(lw * 1.3, lw * 1.5); cv.setLineCap(1)
         if OPP[a] == b:
@@ -344,11 +381,15 @@ def draw_grid(cv, P, x0, y0, size, solution=False, small=False):
                 'D': (cx, cy - s / 2 - s * 0.45, cx, cy - s / 2)}[side]
         cv.setLineWidth(lw); cv.line(*stub)
         cv.setFillColorRGB(0.1, 0.1, 0.1)
-    if LABELS and not small:
+    LB = P.get('labels') or LABELS
+    if LB and not small:
         cv.setFont('Helvetica-Bold', max(6, s * 0.17)); cv.setFillColorRGB(0.1, 0.1, 0.1)
         scx, scy = cell(*P['start']); ecx, ecy = cell(*P['goal'])
-        cv.drawRightString(scx - s / 2 - s * 0.5, scy - s * 0.06, LABELS[0])
-        cv.drawCentredString(ecx, ecy - s / 2 - s * 0.45 - s * 0.25, LABELS[1])
+        fsz = max(6, s * 0.17)
+        parts = LB[0].split(' ', 1) if len(LB[0]) > 8 else [LB[0]]
+        for k, ln in enumerate(parts):
+            cv.drawRightString(scx - s / 2 - s * 0.5, scy - s * 0.06 + (len(parts) - 1 - k) * fsz * 1.1 - (len(parts) - 1) * fsz * 0.55, ln)
+        cv.drawCentredString(ecx, ecy - s / 2 - s * 0.45 - s * 0.25, LB[1])
     path = P['path']
     if solution:
         cv.setStrokeColorRGB(0.1, 0.1, 0.1)
@@ -420,28 +461,44 @@ def build_pdf(puzzles, out, title, author):
     # intro to 6x6
     if THEME['intro']:
         # story page before the puzzles
-        centered(PAGE_H - 1.2 * inch, 'The Journey', size=22)
+        centered(PAGE_H - 1.2 * inch, THEME.get('intro_title', 'The Journey'), size=22)
         y = PAGE_H - 2.0 * inch
         for para in THEME['intro']:
             for ln in wrap(para, 'Helvetica', 12, PAGE_W - GUT - OUT):
                 cv.setFont('Helvetica', 12); cv.drawString(GUT, y, ln); y -= 17
             y -= 12
         newpage()
-    sections = [(6, 'PART 1', THEME['part1']), (8, 'PART 2', THEME['part2'])]
+    if THEME.get('cities'):
+        for n in (6, 8):
+            for i, P in enumerate([p for p in puzzles if p['n'] == n]):
+                P['city'] = i % len(THEME['cities'])
+        sections = []
+        for ci, C in enumerate(THEME['cities']):
+            sections.append((ci, f'PART {ci + 1}', C['name'], C['labels']))
+    else:
+        sections = [(6, 'PART 1', THEME['part1'], None), (8, 'PART 2', THEME['part2'], None)]
     num = 0
-    for n, tag, name in sections:
-        centered(PAGE_H / 2 + 0.3 * inch, tag, size=16)
-        centered(PAGE_H / 2 - 0.2 * inch, name, size=30)
+    for key, tag, name, lab in sections:
+        centered(PAGE_H / 2 + 0.7 * inch, tag, size=16)
+        centered(PAGE_H / 2 + 0.1 * inch, name.upper() if lab else name, size=30)
+        if lab:
+            centered(PAGE_H / 2 - 0.4 * inch, f'{lab[0].title()} to {lab[1].title()}', 'Helvetica', 14)
         newpage()
-        for P in [p for p in puzzles if p['n'] == n]:
+        if lab:
+            group = sorted([p for p in puzzles if p['city'] == key], key=lambda p: (p['n'], puzzles.index(p)))
+        else:
+            group = [p for p in puzzles if p['n'] == key]
+        for P in group:
+            n = P['n']
             num += 1
             P['num'] = num
+            if lab: P['labels'] = lab
             centered(PAGE_H - 1.0 * inch, f'Puzzle {num}', size=20)
             size = 0.62 * inch if n == 6 else 0.5 * inch
             x0 = (PAGE_W - n * size) / 2 - 0.15 * inch
             y0 = (PAGE_H - n * size) / 2 - 0.4 * inch
             draw_grid(cv, P, x0, y0, size)
-            footer(cv, f'{name}', page)
+            footer(cv, f'{name}' + (f' - {n} x {n}' if lab else ''), page)
             newpage()
     # solutions
     centered(PAGE_H / 2, 'SOLUTIONS', size=30)
@@ -449,7 +506,7 @@ def build_pdf(puzzles, out, title, author):
     per_page = 6
     sz = 0.2 * inch
     cols_ = 2
-    allp = puzzles
+    allp = sorted(puzzles, key=lambda p: p['num'])
     for i in range(0, len(allp), per_page):
         chunk = allp[i:i + per_page]
         for k, P in enumerate(chunk):
@@ -462,7 +519,7 @@ def build_pdf(puzzles, out, title, author):
             draw_grid(cv, P, x0, y0, sz, solution=True, small=True)
         footer(cv, 'Solutions', page)
         newpage()
-    if THEME['intro']:          # keeps the page count even for printing
+    if (cv.getPageNumber() - 1) % 2 == 1:      # keep the page count even for printing
         centered(PAGE_H - 1.2 * inch, 'Notes', size=22)
         for i in range(14):
             cv.setStrokeColorRGB(0.7, 0.7, 0.7)
