@@ -180,7 +180,7 @@ footer a{color:var(--gold);font-weight:700}
 <footer>
   <p>Tajweed is learned by listening and reciting to a qualified teacher. Use this book with your teacher.</p>
   <p>The printed colour book is coming to Amazon. · <a href="/books/">More books by Feysel Reshid</a></p>
-  <p>Arabic Qur'an text: Khaled Hosny's Quran data, in the Amiri Quran font. Recordings: Diin Islaam Tajweed Quest.</p>
+  <p>Arabic Qur'an text: Khaled Hosny's Quran data, in the Amiri Quran font. Recordings: Diin Islaam Tajweed Quest. Whole ayahs and extra examples: quran.com text and tajweed marks. Ayah recitation: everyayah.com.</p>
 </footer>
 <button class="toTop" id="toTop" aria-label="Back to top">↑</button>
 <script>
@@ -280,5 +280,6 @@ fetch('data.json').then(r=>r.json()).then(D=>{
 const tt=document.getElementById('toTop');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>900));tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 })();
 </script>
+<script src="extra.js" defer></script>
 </body>
 </html>
