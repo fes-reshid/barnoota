@@ -9,7 +9,7 @@ BEFORE YOU START (read once)
 - AI disclosure: KDP asks whether the book contains AI-generated content (text, images, translations). The covers' artwork and the English translation were produced with AI help, so answer "Yes" for those parts and say which (the English translation / cover artwork). Answer honestly.
 - Language list: KDP's language list may not include Oromo. If it does not, choose the closest available option in the dashboard (the files themselves are fine). English is available.
 - Category codes below are suggestions: confirm the exact names in the KDP category picker.
-- Spine widths assume WHITE paper (0.002252 in per page). If you choose cream paper, tell me and I will recalculate the wraps.
+- Spine widths assume CREAM paper (0.0025 in per page). If you change the paper type or page count, the wraps must be recalculated.
 
 ================================================================
 1) OROMO EDITION  -  files in folder 1_Oromo_Soommana_Ramadaanaa
@@ -66,13 +66,13 @@ CATEGORIES (choose 3; confirm names in picker)
 PAPERBACK CONTENT
 Print ISBN .......... Use KDP's free ISBN (or your own)
 Publication date .... leave blank (publish now)
-Print options ....... Interior: Black & white, WHITE paper
+Print options ....... Interior: Black & white, CREAM paper
                       Trim size: 6 x 9 in (15.24 x 22.86 cm)
                       Bleed: No bleed (interior)
                       Cover finish: Matte (recommended) or glossy
 Manuscript .......... Paperback_Interior_6x9.pdf (96 pages)
 Cover ............... "Upload a print-ready PDF cover": Paperback_Cover_Wrap.pdf
-                      (12.466 x 9.25 in, 300 dpi, spine 0.216 in for 96 pages)
+                      (12.49 x 9.25 in, 300 dpi, spine 0.24 in for 96 pages)
                       Leave the back cover's bottom-right area empty: KDP puts its barcode there.
 Previewer ........... Check every page in KDP Previewer before publishing (especially the Arabic text).
 Pricing ............. You decide. KDP shows the minimum print cost for 96 pages B&W.
@@ -138,9 +138,9 @@ CATEGORIES (choose 3; confirm names in picker)
 
 PAPERBACK CONTENT
 Print ISBN .......... KDP free ISBN (or your own)
-Print options ....... Black & white interior, WHITE paper, 6 x 9 in, no bleed, matte cover
+Print options ....... Black & white interior, CREAM paper, 6 x 9 in, no bleed, matte cover
 Manuscript .......... Paperback_Interior_6x9.pdf (96 pages)
-Cover ............... Paperback_Cover_Wrap.pdf (12.466 x 9.25 in, spine 0.216 in for 96 pages)
+Cover ............... Paperback_Cover_Wrap.pdf (12.49 x 9.25 in, spine 0.24 in for 96 pages)
 Pricing ............. You decide.
 
 EBOOK CONTENT
@@ -153,9 +153,9 @@ DRM / KDP Select .... Your choice.
 ================================================================
 Title ............... Ramadan Daily Planner
 Subtitle ............ A 30-day planner for prayer, Qur'an, fasting and good deeds
-Format .............. Paperback only, 6 x 9 in, black & white, white paper, no bleed
+Format .............. Paperback only, 6 x 9 in, black & white, cream paper, no bleed
 Interior ............ Planner_Interior_6x9.pdf (48 pages)
-Cover ............... Planner_Cover_Wrap.pdf (spine 0.108 in for 48 pages)
+Cover ............... Planner_Cover_Wrap.pdf (spine 0.12 in for 48 pages)
 Note ................ Planner labels were written by me in Oromo; have a translator review before publishing.
 Keywords ............ Ramadan planner; Ramadan journal; Muslim daily planner; Ramadan checklist; Quran tracker; fasting log; Ramadan 30 days
 Description ......... A simple 30-day Ramadan planner to track your prayers, Qur'an reading, fasting, du'as and good deeds, based on the book "Soommana Ramadaanaa".

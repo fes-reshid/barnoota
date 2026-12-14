@@ -1,16 +1,16 @@
 KDP UPLOAD NOTES
-Paperback settings (all books): Trim 6 x 9 in, black & white interior, WHITE paper, no bleed on interior, cover with bleed.
-Spine width = pages x 0.002252 in (white paper). If you pick cream paper (0.0025 in/page) the spine must be recalculated.
+Paperback settings (all books): Trim 6 x 9 in, black & white interior, CREAM paper, no bleed on interior, cover with bleed.
+Spine width = pages x 0.0025 in (CREAM paper). If you pick white paper (0.002252 in/page) the spine must be recalculated.
 Leave the back-cover bottom-right area empty: KDP places its barcode there.
 
 1_Oromo_Soommana_Ramadaanaa
   Paperback_Interior_6x9.pdf  (96 pages, fonts embedded)
-  Paperback_Cover_Wrap.pdf    (12.466 x 9.25 in, 300 dpi, spine 0.216 in) - JPG copy included
+  Paperback_Cover_Wrap.pdf    (12.49 x 9.25 in, 300 dpi, spine 0.24 in) - JPG copy included
   Ebook_Soommana_Ramadaanaa.epub + Ebook_Cover.jpg (1600 x 2400)
   Language: Oromo is set in the EPUB; if KDP's list lacks Oromo, choose the closest option in the dashboard.
 2_English_Fasting_in_Ramadan
   Paperback_Interior_6x9.pdf  (96 pages)
-  Paperback_Cover_Wrap.pdf    (96 pages, spine 0.216 in) - JPG copy included
+  Paperback_Cover_Wrap.pdf    (96 pages, spine 0.24 in) - JPG copy included
   Ebook_Fasting_in_Ramadan.epub + Ebook_Cover.jpg (1600 x 2400)
 3_Ramadan_Planner
-  Planner_Interior_6x9.pdf (48 pages), Planner_Cover_Wrap.pdf (48 pages, spine 0.108 in), Planner_Cover_Front.png
+  Planner_Interior_6x9.pdf (48 pages), Planner_Cover_Wrap.pdf (48 pages, spine 0.12 in), Planner_Cover_Front.png
