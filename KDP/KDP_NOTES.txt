@@ -11,6 +11,6 @@ Leave the back-cover bottom-right area empty: KDP places its barcode there.
 2_English_Fasting_in_Ramadan
   Paperback_Interior_6x9.pdf  (96 pages)
   Paperback_Cover_Wrap.pdf    (96 pages, spine 0.216 in) - JPG copy included
-  Ebook_Cover.jpg  (EPUB for English not built yet)
+  Ebook_Fasting_in_Ramadan.epub + Ebook_Cover.jpg (1600 x 2400)
 3_Ramadan_Planner
   Planner_Interior_6x9.pdf (48 pages), Planner_Cover_Wrap.pdf (48 pages, spine 0.108 in), Planner_Cover_Front.png
