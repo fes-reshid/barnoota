@@ -1,0 +1,161 @@
+KDP LISTING DETAILS  (copy and paste into the KDP dashboard)
+Prepared for: 1) Oromo edition  2) English edition      Planner details at the end.
+Drafts of titles, descriptions and keywords were written by me: please read them (the Oromo one needs your/translator review) before publishing.
+
+================================================================
+BEFORE YOU START (read once)
+================================================================
+- Rights: KDP asks you to confirm you hold the rights to publish. This is a translation of "Siyam Ramadan" by Muhammad bin Jamil Zino (Arabic original). Make sure you have permission from the author/publisher to publish the Oromo and English translations. If you do not, do not publish.
+- AI disclosure: KDP asks whether the book contains AI-generated content (text, images, translations). The covers' artwork and the English translation were produced with AI help, so answer "Yes" for those parts and say which (the English translation / cover artwork). Answer honestly.
+- Language list: KDP's language list may not include Oromo. If it does not, choose the closest available option in the dashboard (the files themselves are fine). English is available.
+- Category codes below are suggestions: confirm the exact names in the KDP category picker.
+- Spine widths assume WHITE paper (0.002252 in per page). If you choose cream paper, tell me and I will recalculate the wraps.
+
+================================================================
+1) OROMO EDITION  -  files in folder 1_Oromo_Soommana_Ramadaanaa
+================================================================
+BOOK DETAILS
+Language ............ Oromo (closest option if not listed)
+Book title .......... Soommana Ramadaanaa
+Subtitle ............ Sadarkaa isaa, naamusa isaa, seera isaa fi salaata halkanii
+Series .............. (none)
+Edition number ...... 1
+Author .............. Muhammad bin Jamiil Ziinoo
+Contributor (1) ..... Feeysal Rashiid  - role: Translator
+Contributor (2) ..... Salaahaddiin Ukkaash - role: Translator
+Publisher (optional)  (leave blank or your own imprint)
+Is this a public domain work? .... No
+Adult content ....... No
+Primary audience .... Not specifically for children (age range: leave default / 18+ )
+
+DESCRIPTION (paste into the KDP description box; plain text works)
+Ji'a Ramadaanaa ji'a Qur'aanni itti buufame; ji'a araaraa, rahmataa fi bu'aa guddaati.
+
+Khitaabni khun soommana fi ji'a Ramadaanaa haala salphaa fi ifa ta'een ibsa; Qur'aanaa fi Sunnaa sahiiha irratti hundaa'uun. Obboleessa fi obboleettii Muslimaa hundaaf, ji'a kana beekumsaan fi ibaadaa sirrii ta'een akka simatan isaan gargaara.
+
+Khitaaba khana keessatti:
+- Aayaata soommanaa fi bu'aa isaanii
+- Sadarkaa Ramadaanaa fi soommanaa
+- Naamusa soommanaa (suhuura, ifxaaraa fi du'aa'ii)
+- Guyyoota soommanuun dhoorkamaa fi jibbamaa tahan
+- Namoota soommana furuuf hayyamamaniif
+- Wantoota soommana balleeysan fi hin balleessine
+- Soommana sunnaa fi bu'aa isaa
+- Salaata halkanii (Taraawiih) fi I'itikaafa
+- Zakaatul Fixrii fi salaata Iidaa
+- Du'aa'iiwwan Qur'aanaa fi Sunnaa irraa filataman
+
+Aayaanni Qur'aanaa, hadiisonnii fi du'aa'iin afaan Arabiffaatiin dhiyaatanii, hiikkaan isaanii Afaan Oromootiin isaan jalatti kaa'ame. Hiikkaan khun Qur'aana Arabiffaa bakka hin bu'u.
+
+Barreessaa: Muhammad bin Jamiil Ziinoo. Hiikkaa Afaan Oromoo: Feeysal Rashiid fi Salaahaddiin Ukkaash.
+
+KEYWORDS (7 boxes, one per line)
+1. soommana Ramadaanaa
+2. kitaaba Islaamaa Afaan Oromoo
+3. Ramadan fasting book Oromo
+4. salaata Taraawiih fi Qiyaamul Layl
+5. Zakaatul Fitr fi salaata Iidaa
+6. du'aa'ii Qur'aanaa fi Sunnaa
+7. Afaan Oromoo Islaamummaa
+
+CATEGORIES (choose 3; confirm names in picker)
+- Religion > Islam > Rituals / Prayer & Fasting-type subcategory (BISAC family REL037xxx, Islam)
+- Religion > Islam > General (REL037000)
+- Religion > Islam > Sacred Texts / Hadith-type subcategory if available
+
+PAPERBACK CONTENT
+Print ISBN .......... Use KDP's free ISBN (or your own)
+Publication date .... leave blank (publish now)
+Print options ....... Interior: Black & white, WHITE paper
+                      Trim size: 6 x 9 in (15.24 x 22.86 cm)
+                      Bleed: No bleed (interior)
+                      Cover finish: Matte (recommended) or glossy
+Manuscript .......... Paperback_Interior_6x9.pdf (96 pages)
+Cover ............... "Upload a print-ready PDF cover": Paperback_Cover_Wrap.pdf
+                      (12.466 x 9.25 in, 300 dpi, spine 0.216 in for 96 pages)
+                      Leave the back cover's bottom-right area empty: KDP puts its barcode there.
+Previewer ........... Check every page in KDP Previewer before publishing (especially the Arabic text).
+Pricing ............. You decide. KDP shows the minimum print cost for 96 pages B&W.
+
+EBOOK CONTENT (Kindle)
+Manuscript .......... Ebook_Soommana_Ramadaanaa.epub
+Cover ............... Ebook_Cover.jpg (1600 x 2400)
+DRM ................. Your choice (usually "No DRM" for a religious book)
+KDP Select .......... Your choice (exclusive 90 days) - not required
+Note: reflowable ebook; chapters link from the Contents page.
+
+================================================================
+2) ENGLISH EDITION  -  files in folder 2_English_Fasting_in_Ramadan
+================================================================
+BOOK DETAILS
+Language ............ English
+Book title .......... Fasting in Ramadan
+Subtitle ............ Its Virtues, Etiquette, Rulings and the Night Prayer
+Series .............. (none)
+Edition number ...... 1  (English edition)
+Author .............. Muhammad bin Jamil Zino
+Contributor (1) ..... Feysel Reshid - role: Translator
+Contributor (2) ..... Salahadin Ukkaash - role: Translator
+Is this a public domain work? .... No
+Adult content ....... No
+
+DESCRIPTION
+Ramadan is the month in which the Qur'an was revealed: a month of forgiveness, mercy and great reward.
+
+<b>Fasting in Ramadan</b> explains fasting in a clear and simple way, based on the Qur'an and the authentic Sunnah, to help every Muslim welcome the month with sound knowledge and correct worship.
+
+<b>Inside this book:</b>
+<ul>
+<li>The verses on fasting and the lessons drawn from them</li>
+<li>The virtue of Ramadan and of fasting</li>
+<li>What every Muslim must do in Ramadan, and the etiquette of fasting</li>
+<li>The benefits of fasting</li>
+<li>Days on which fasting is forbidden or disliked</li>
+<li>Who is permitted not to fast</li>
+<li>What invalidates the fast, and what does not</li>
+<li>Voluntary fasting and its virtue</li>
+<li>The night prayer (Taraweeh), Laylat al-Qadr and I'tikaf</li>
+<li>Zakat al-Fitr and the two Eid prayers</li>
+<li>Selected du'as from the Qur'an and the Sunnah, including du'as for the Taraweeh and Tahajjud prayers</li>
+</ul>
+Qur'anic verses, hadiths and du'as are given in Arabic with their meaning in English beneath. The English translation does not replace the Arabic Qur'an.
+
+Author: Muhammad bin Jamil Zino. Translated by Feysel Reshid and Salahadin Ukkaash.
+
+KEYWORDS (7)
+1. Ramadan fasting guide
+2. how to fast in Ramadan
+3. Islamic fasting rulings
+4. Taraweeh and Tahajjud prayer
+5. Zakat al-Fitr and Eid prayer
+6. Ramadan du'as Qur'an and Sunnah
+7. Muslim Ramadan book English
+
+CATEGORIES (choose 3; confirm names in picker)
+- Religion > Islam > Rituals / Practice-type subcategory (BISAC family REL037xxx)
+- Religion > Islam > General (REL037000)
+- Religion > Islam > Prayer / Devotional-type subcategory if available
+
+PAPERBACK CONTENT
+Print ISBN .......... KDP free ISBN (or your own)
+Print options ....... Black & white interior, WHITE paper, 6 x 9 in, no bleed, matte cover
+Manuscript .......... Paperback_Interior_6x9.pdf (96 pages)
+Cover ............... Paperback_Cover_Wrap.pdf (12.466 x 9.25 in, spine 0.216 in for 96 pages)
+Pricing ............. You decide.
+
+EBOOK CONTENT
+Manuscript .......... Ebook_Fasting_in_Ramadan.epub
+Cover ............... Ebook_Cover.jpg (1600 x 2400)
+DRM / KDP Select .... Your choice.
+
+================================================================
+3) RAMADAN PLANNER (optional)  -  folder 3_Ramadan_Planner
+================================================================
+Title ............... Ramadan Daily Planner
+Subtitle ............ A 30-day planner for prayer, Qur'an, fasting and good deeds
+Format .............. Paperback only, 6 x 9 in, black & white, white paper, no bleed
+Interior ............ Planner_Interior_6x9.pdf (48 pages)
+Cover ............... Planner_Cover_Wrap.pdf (spine 0.108 in for 48 pages)
+Note ................ Planner labels were written by me in Oromo; have a translator review before publishing.
+Keywords ............ Ramadan planner; Ramadan journal; Muslim daily planner; Ramadan checklist; Quran tracker; fasting log; Ramadan 30 days
+Description ......... A simple 30-day Ramadan planner to track your prayers, Qur'an reading, fasting, du'as and good deeds, based on the book "Soommana Ramadaanaa".
