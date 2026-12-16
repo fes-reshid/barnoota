@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/quran-hafs-v1/fontfaces.css">
 <link rel="stylesheet" href="/fonts/quran-hafs-v4/fontfaces.css">
 <style>
   :root{
@@ -124,34 +125,6 @@
   /* ---------- the mus'haf page itself ---------- */
   .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; }
 
-  .mushaf-wrap{
-    position:relative; background:var(--parchment); border-radius:6px;
-    box-shadow:0 10px 32px rgba(60,45,20,.18);
-    padding:34px clamp(18px,5vw,54px) 30px;
-    border:2px solid var(--gold);
-  }
-  .mushaf-wrap::before, .mushaf-wrap::after{
-    content:''; position:absolute; left:14px; right:14px; height:9px;
-    background:repeating-linear-gradient(135deg, var(--teal) 0 6px, var(--gold-soft) 6px 12px, var(--green) 12px 18px);
-    opacity:.75;
-  }
-  .mushaf-wrap::before{ top:14px; }
-  .mushaf-wrap::after{ bottom:14px; }
-  .mushaf-inner{ border:1px solid var(--gold-soft); border-radius:3px; padding:26px clamp(10px,4vw,30px) 20px; }
-
-  .corner{ position:absolute; width:26px; height:26px; opacity:.85; color:var(--gold); }
-  .corner svg{ width:100%; height:100%; display:block; }
-  .corner.tl{ top:4px; left:4px; }
-  .corner.tr{ top:4px; right:4px; transform:scaleX(-1); }
-  .corner.bl{ bottom:4px; left:4px; transform:scaleY(-1); }
-  .corner.br{ bottom:4px; right:4px; transform:scale(-1,-1); }
-
-  .mushaf-runner{
-    display:flex; justify-content:space-between; align-items:center; font-family:'Marcellus';
-    font-size:13px; color:var(--gold); letter-spacing:.03em; margin-bottom:18px; padding-bottom:10px;
-    border-bottom:1px dashed var(--gold-soft);
-  }
-
   .surah-box{
     text-align:center; margin:4px 0 14px; padding:10px 16px; border:1.5px solid var(--gold);
     border-radius:10px; background:linear-gradient(180deg, var(--green-bg), #fff);
@@ -174,15 +147,73 @@
     margin:0 2px; vertical-align:middle; font-family:'Amiri';
   }
 
-  /* exact mus'haf-line layout (same line/page breaks as the printed Madani mus'haf) */
-  .mushaf-lines{ margin:0 0 20px; }
-  .mushaf-line{
-    direction:rtl; white-space:nowrap; overflow-x:auto; overflow-y:hidden;
-    text-align:center; color:#241c12; line-height:1.9;
-    font-size:clamp(24px,4.3vw,36px);
-    scrollbar-width:none;
+  /* ---------- old Madinah (1405) mus'haf page ---------- */
+  .om-page{
+    max-width:660px; margin:0 auto; background:#fdf9ea; direction:rtl;
+    padding:clamp(12px,3.6vw,30px) clamp(8px,3vw,28px) clamp(8px,2.4vw,18px);
+    box-shadow:0 8px 28px rgba(60,45,20,.22); border-radius:3px;
   }
-  .mushaf-line::-webkit-scrollbar{ display:none; }
+  .om-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    padding:0 4px clamp(4px,1.4vw,10px); color:#1d1a14; line-height:1;
+  }
+  .om-head .juz{ font-family:'Amiri'; font-weight:700; font-size:clamp(13px,2.7vw,20px); }
+  .om-head .sname{ font-family:'surahnames'; font-size:clamp(20px,4.6vw,34px); direction:ltr; white-space:nowrap; }
+  .om-frame{
+    border-style:solid; border-width:clamp(11px,3.4vw,24px);
+    border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' fill='%23f4f0d8'/%3E%3Cpath d='M30 1L39 10L30 19L21 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M30 5.2L34.8 10L30 14.8L25.2 10Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='30' cy='10' r='1.5' fill='%232f6340'/%3E%3Cpath d='M20 0h2.4L20 2.4Z M40 0h-2.4L40 2.4Z M20 20h2.4L20 17.6Z M40 20h-2.4L40 17.6Z' fill='%233c6b45'/%3E%3Cpath d='M10 21L19 30L10 39L1 30Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M10 25.2L14.8 30L10 34.8L5.2 30Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='10' cy='30' r='1.5' fill='%232f6340'/%3E%3Cpath d='M0 20h2.4L0 22.4Z M20 20h-2.4L20 22.4Z M0 40h2.4L0 37.6Z M20 40h-2.4L20 37.6Z' fill='%233c6b45'/%3E%3Cpath d='M50 21L59 30L50 39L41 30Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M50 25.2L54.8 30L50 34.8L45.2 30Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='50' cy='30' r='1.5' fill='%232f6340'/%3E%3Cpath d='M40 20h2.4L40 22.4Z M60 20h-2.4L60 22.4Z M40 40h2.4L40 37.6Z M60 40h-2.4L60 37.6Z' fill='%233c6b45'/%3E%3Cpath d='M30 41L39 50L30 59L21 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M30 45.2L34.8 50L30 54.8L25.2 50Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='30' cy='50' r='1.5' fill='%232f6340'/%3E%3Cpath d='M20 40h2.4L20 42.4Z M40 40h-2.4L40 42.4Z M20 60h2.4L20 57.6Z M40 60h-2.4L40 57.6Z' fill='%233c6b45'/%3E%3Crect x='1' y='1' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M10 3L17 10L10 17L3 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%232f6340'/%3E%3Crect x='41' y='1' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M50 3L57 10L50 17L43 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='50' cy='10' r='2.6' fill='%232f6340'/%3E%3Crect x='1' y='41' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M10 43L17 50L10 57L3 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='10' cy='50' r='2.6' fill='%232f6340'/%3E%3Crect x='41' y='41' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M50 43L57 50L50 57L43 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='2.6' fill='%232f6340'/%3E%3C/svg%3E") 20 round;
+    box-shadow:0 0 0 1.5px #5e4a1d;
+  }
+  .om-inner{
+    background:#fdf9ea; border:2.5px solid #6b5520;
+    box-shadow:inset 0 0 0 2px #fdf9ea, inset 0 0 0 3.2px #b0913f;
+    padding:clamp(6px,1.8vw,16px) clamp(6px,2.2vw,18px);
+  }
+  .om-lines{ font-size:24px; color:#16130e; }
+  .om-line{
+    display:flex; justify-content:space-between; align-items:center; gap:.08em;
+    direction:rtl; white-space:nowrap; height:1.62em;
+  }
+  .om-line.centered{ justify-content:center; gap:.3em; }
+  .om-line.measuring{ width:max-content; justify-content:flex-start; }
+  .om-line .w{ display:inline-block; line-height:1; }
+  .om-line .end svg{ display:block; width:1.02em; height:1.18em; }
+  .om-surah{
+    height:1.6em; margin:.18em 0; display:flex; align-items:center; justify-content:center;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23f4f0d8'/%3E%3Cpath d='M10 1L19 10L10 19L1 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M10 5.2L14.8 10L10 14.8L5.2 10Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='10' cy='10' r='1.5' fill='%232f6340'/%3E%3Cpath d='M0 0h2.4L0 2.4Z M20 0h-2.4L20 2.4Z M0 20h2.4L0 17.6Z M20 20h-2.4L20 17.6Z' fill='%233c6b45'/%3E%3C/svg%3E") repeat; background-size:.62em .62em;
+    border:2px solid #5e4a1d; box-shadow:inset 0 0 0 2px #fdf9ea, inset 0 0 0 3px #b0913f;
+  }
+  .om-surah .cart{
+    background:#fdf9ea; border:1.5px solid #6b5520; border-radius:40% / 50%;
+    padding:0 1.1em; height:1.25em; display:flex; align-items:center;
+    font-family:'surahnames'; font-size:1.05em; color:#1f5a35; direction:ltr; line-height:1;
+  }
+  .om-basmala{ justify-content:center !important; gap:.18em; }
+  .om-basmala .w{ font-size:1.3em; }
+  .om-foot{ text-align:center; font-family:'Amiri'; font-weight:700; font-size:clamp(16px,3.4vw,24px); color:#1d1a14; padding-top:clamp(4px,1.4vw,10px); }
+  .om-flow{ font-family:'Amiri', serif; direction:rtl; text-align:justify; font-size:clamp(20px,3.2vw,27px); line-height:2.2; color:#16130e; }
+  .om-flow .surah-box{ background:#fdf9ea; }
+  .om-flow.plain span:not(.ayah-end){ color:inherit !important; font-weight:inherit !important; }
+
+  /* opening pages (Al-Fātiḥah & start of Al-Baqarah): illuminated frame */
+  .om-illum{
+    position:relative; padding:clamp(26px,8vw,64px) clamp(14px,4.5vw,40px);
+    background:#1f4f93 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231f4f93'/%3E%3Ccircle cx='20' cy='13' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='27' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='27' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='13' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='40' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%232f7d46'/%3E%3Cpath d='M20 -5L25 0L20 5L15 0Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='0' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M0 15L5 20L0 25L-5 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='0' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M40 15L45 20L40 25L35 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='40' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M20 35L25 40L20 45L15 40Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='40' r='1.4' fill='%23fff8e6'/%3E%3C/svg%3E") repeat; background-size:clamp(26px,6vw,44px);
+    border:3px solid #a8823a; box-shadow:0 0 0 1.5px #3a2c10, inset 0 0 0 1.5px #3a2c10;
+    border-radius:44% 44% 44% 44% / 10% 10% 10% 10%;
+  }
+  .om-illum-box{ border:3px double #a8823a; padding:clamp(10px,3vw,22px); background:rgba(20,50,90,.25); box-shadow:inset 0 0 0 1px #3a2c10; }
+  .om-illum .om-surah{ width:62%; margin:0 auto .5em; height:1.7em; border-radius:50% 50% 12px 12px / 90% 90% 12px 12px; background:#fdf9ea; border:2px solid #a8823a; }
+  .om-illum .om-surah .cart{ border:none; }
+  .om-medallion{
+    background:#fdf9ea; border:2.5px solid #a8823a; box-shadow:0 0 0 3px #2b9a9c, 0 0 0 4.5px #3a2c10;
+    border-radius:50% / 46%; padding:1.1em 1.6em 1.2em;
+  }
+
+  /* ḥifẓ on the exact-line page: words of each āyah are blurred until tapped */
+  .om-lines.hifz-on .w:not(.end):not(.shown){ filter:blur(.28em); cursor:pointer; }
+  .om-lines.hifz-on .w:not(.end):not(.shown):hover{ filter:blur(.17em); }
+  .om-lines.hifz-on .w{ transition:filter .2s ease; }
 
   /* tajweed colours — extends the /t1presentation palette with every distinct rule */
   .t-ghunnah{ color:#2e7d32; }
@@ -221,7 +252,7 @@
   .harf-popup .hp-chips{ display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 6px; }
   .harf-popup .hp-chip{ font-size:12.5px; background:var(--green-bg); color:var(--green-dark); padding:3px 9px; border-radius:12px; }
 
-  .studyBtn.active, .hifzBtn.active{ background:var(--gold); }
+  .studyBtn.active, .hifzBtn.active, .colourBtn.active{ background:var(--gold); }
   .hifz-ayah{
     filter:blur(7px); cursor:pointer; border-radius:5px; padding:0 2px;
     box-shadow:inset 0 0 0 1px rgba(169,124,37,.3);
@@ -288,7 +319,7 @@
 <div class="page-head">
   <p class="eyebrow">Qur'ān Studies</p>
   <h1>Mus'haf Reader</h1>
-  <p>Read all 604 pages of the Qur'ān, mus'haf-style, with each tajwīd rule shown in its own colour — just like our <a href="/t1presentation/" style="color:var(--green); text-decoration:underline;">Tuhfatul Aṭfāl presentation</a>.</p>
+  <p>All 604 pages of the old Madinah mus'haf (1405 print) — same calligraphy, same lines and same page breaks as the printed copy used for ḥifẓ. Switch on <b>Tajwīd colours</b> for the colour-coded edition, as in our <a href="/t1presentation/" style="color:var(--green); text-decoration:underline;">Tuhfatul Aṭfāl presentation</a>.</p>
 </div>
 
 <div class="toolbar">
@@ -306,6 +337,7 @@
     <select class="tb-select" id="juzSelect" aria-label="Jump to juz'"></select>
   </div>
   <div class="tb-group">
+    <button class="tb-btn colourBtn" id="colourBtn" type="button">🎨 Tajwīd colours</button>
     <button class="tb-btn studyBtn" id="studyBtn" type="button">🎓 Study mode</button>
     <button class="tb-btn hifzBtn" id="hifzBtn" type="button">🙈 Hide ayah</button>
     <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
@@ -521,16 +553,25 @@ const params = new URLSearchParams(location.search);
 const qp = parseInt(params.get('page'), 10);
 if (qp && qp >= 1 && qp <= TOTAL_PAGES) currentPage = qp;
 
-function cacheKey(n){ return `qreader_page_${n}`; }
+// 'classic' = old Madinah (1405) print in black, like the printed mus'haf; 'tajweed' = colour-coded tajwīd font
+let viewStyle = 'classic';
+try { if (localStorage.getItem('qreader_style') === 'tajweed') viewStyle = 'tajweed'; } catch (e) {}
 
-async function fetchPage(n){
-  const cached = sessionStorage.getItem(cacheKey(n));
+function cacheKey(n, style){ return `qreader2_${style}_${n}`; }
+
+async function fetchPage(n, style = viewStyle){
+  let cached = null;
+  try { cached = sessionStorage.getItem(cacheKey(n, style)); } catch (e) {}
   if (cached) return JSON.parse(cached);
-  const res = await fetch(`${API_BASE}/verses/by_page/${n}?fields=text_uthmani_tajweed&words=true&word_fields=line_number,code_v2,char_type_name`);
+  // mushaf=2 is the QCF v1 (1405 old Madinah) line layout; the default is the newer print used by the tajwīd font
+  const q = style === 'classic'
+    ? 'words=true&word_fields=line_number,code_v1,char_type_name&mushaf=2'
+    : 'words=true&word_fields=line_number,code_v2,char_type_name';
+  const res = await fetch(`${API_BASE}/verses/by_page/${n}?fields=text_uthmani_tajweed&per_page=50&${q}`);
   if (!res.ok) throw new Error(`API responded ${res.status}`);
   const data = await res.json();
   const verses = data.verses || [];
-  try { sessionStorage.setItem(cacheKey(n), JSON.stringify(verses)); } catch (e) {}
+  try { sessionStorage.setItem(cacheKey(n, style), JSON.stringify(verses)); } catch (e) {}
   return verses;
 }
 
@@ -538,30 +579,117 @@ function escapeHtml(str){
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// group a sūrah-group's words into the mus'haf's own line breaks (line_number),
-// giving the exact same line-for-line layout as the printed Madani mus'haf.
-function linesForGroup(g){
-  const byLine = new Map();
-  for (const v of g.verses){
-    for (const w of (v.words || [])){
-      if (!byLine.has(w.line_number)) byLine.set(w.line_number, []);
-      byLine.get(w.line_number).push(w.code_v2 || '');
-    }
-  }
-  return [...byLine.entries()].sort((a, b) => a[0] - b[0]).map(([, glyphs]) => glyphs.join(' '));
-}
+function pageFontFamily(n, style = viewStyle){ return (style === 'classic' ? 'qcf1-p' : 'qcf4-p') + n; }
 
-const loadedFontPages = new Set();
-function loadPageFont(n){
-  if (loadedFontPages.has(n)) return Promise.resolve(true);
-  return document.fonts.load(`16px "qcf4-p${n}"`)
-    .then(faces => {
-      const ok = !!(faces && faces.length);
-      if (ok) loadedFontPages.add(n);
-      return ok;
-    })
+function loadFont(family){
+  return document.fonts.load(`16px "${family}"`)
+    .then(faces => !!(faces && faces.length))
     .catch(() => false);
 }
+
+function loadPageFonts(n, style = viewStyle){
+  // qcf1-p1 carries the old-Madinah basmala glyphs; surahnames draws the sūrah titles
+  return Promise.all([loadFont(pageFontFamily(n, style)), loadFont('qcf1-p1'), loadFont('surahnames')])
+    .then(([pageOk]) => pageOk);
+}
+
+const JUZ_NAMES_AR = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر',
+  'الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون',
+  'الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+
+// old-Madinah basmala: the four word glyphs of 1:1 from page 1's font
+const BASMALA_V1 = ['ﭑ', 'ﭒ', 'ﭓ', 'ﭔ'];
+
+function surahNameGlyphs(chapterId){
+  // ligatures in the surahnames font: "surah" → سورة, "002" → البقرة (rendered left-to-right)
+  return `<span>${String(chapterId).padStart(3, '0')}</span><span>surah</span>`;
+}
+
+function ayahRosette(num){
+  const digits = toArabicNumeral(num);
+  const fs = digits.length >= 3 ? 10.5 : 14;
+  return `<svg viewBox="0 0 40 46" aria-label="Āyah ${num}"><path d="M20 1L31 7L38 16L38 30L31 39L20 45L9 39L2 30L2 16L9 7Z" fill="#c9a24b" stroke="#4a3812" stroke-width="1.6"/><circle cx="20" cy="23" r="14" fill="#74b083" stroke="#4a3812" stroke-width="1"/><circle cx="20" cy="23" r="10.6" fill="#fbf7e6" stroke="#4a3812" stroke-width=".8"/><text x="20" y="24" text-anchor="middle" dominant-baseline="middle" font-family="Amiri, serif" font-weight="700" font-size="${fs}" fill="#1d1a14">${digits}</text></svg>`;
+}
+
+// Build every line slot (15 per page, 8 on the two opening pages) exactly as printed:
+// word lines from line_number, and the empty slots just before a verse 1 become
+// the sūrah frame and basmala.
+function buildLineSlots(verses, n, style){
+  const codeField = style === 'classic' ? 'code_v1' : 'code_v2';
+  const total = n <= 2 ? 8 : 15;
+  const slots = Array.from({ length: total + 1 }, () => null);
+  for (const v of verses){
+    for (const w of (v.words || [])){
+      const ln = w.line_number;
+      if (!ln || ln > total) continue;
+      if (!slots[ln] || slots[ln].type !== 'words') slots[ln] = { type:'words', words:[] };
+      slots[ln].words.push({ glyph: w[codeField] || '', end: w.char_type_name === 'end', verseKey: v.verse_key, verseNum: v.verse_number });
+    }
+  }
+  for (const v of verses){
+    if (v.verse_number !== 1) continue;
+    const ch = Number(v.verse_key.split(':')[0]);
+    const lines = (v.words || []).map(w => w.line_number).filter(Boolean);
+    if (!lines.length) continue;
+    const first = Math.min(...lines);
+    let headerLine = first - 1;
+    if (!NO_LEADING_BASMALAH.has(ch)){
+      if (first - 1 >= 1 && !slots[first - 1]) slots[first - 1] = { type:'basmala' };
+      headerLine = first - 2;
+    }
+    if (headerLine >= 1 && !slots[headerLine]) slots[headerLine] = { type:'surah', chapterId: ch };
+  }
+  return slots.slice(1);
+}
+
+function renderLines(verses, n, style){
+  const slots = buildLineSlots(verses, n, style);
+  const fam = pageFontFamily(n, style);
+  const centered = n <= 2;
+  return slots.map(s => {
+    if (!s) return `<div class="om-line"></div>`;
+    if (s.type === 'surah') return `<div class="om-surah"><span class="cart">${surahNameGlyphs(s.chapterId)}</span></div>`;
+    if (s.type === 'basmala'){
+      return `<div class="om-line om-basmala" style="font-family:'qcf1-p1'">${BASMALA_V1.map(g => `<span class="w">${g}</span>`).join('')}</div>`;
+    }
+    const words = s.words.map(w => w.end
+      ? `<span class="w end" data-v="${w.verseKey}">${ayahRosette(w.verseNum)}</span>`
+      : `<span class="w" data-v="${w.verseKey}">${escapeHtml(w.glyph)}</span>`).join('');
+    return `<div class="om-line${centered ? ' centered' : ''}" style="font-family:'${fam}'">${words}</div>`;
+  }).join('');
+}
+
+// size the glyph text so the longest printed line exactly fills the page width
+function fitMushafLines(){
+  const box = reader.querySelector('.om-lines');
+  if (!box) return;
+  const avail = box.clientWidth;
+  if (!avail) return;
+  const probe = 40;
+  box.style.fontSize = probe + 'px';
+  let maxW = 0;
+  box.querySelectorAll('.om-line').forEach(l => {
+    if (!l.children.length) return;
+    l.classList.add('measuring');
+    maxW = Math.max(maxW, l.scrollWidth);
+    l.classList.remove('measuring');
+  });
+  if (!maxW) return;
+  const target = (box.closest('.om-medallion') ? 0.9 : 0.985) * avail;
+  box.style.fontSize = Math.min(46, probe * target / maxW).toFixed(2) + 'px';
+  // short lines (e.g. a sūrah's last line) are centred in the print rather than stretched
+  if (box.closest('.om-medallion')) return;
+  box.querySelectorAll('.om-line:not(.om-basmala)').forEach(l => {
+    if (!l.children.length) return;
+    l.classList.remove('centered');
+    l.classList.add('measuring');
+    const w = l.scrollWidth;
+    l.classList.remove('measuring');
+    if (w < 0.8 * avail) l.classList.add('centered');
+  });
+}
+let fitRaf = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitMushafLines); });
 
 function groupByChapter(verses){
   const groups = [];
@@ -605,20 +733,6 @@ function renderGroup(g){
   return surahHeaderHtml(g) + `<p class="mushaf-text">${body}</p>`;
 }
 
-// upgrade: exact mus'haf line-for-line layout, using the page's own tajwīd glyph font
-function renderGroupGlyph(g, pageNumber){
-  const lines = linesForGroup(g);
-  const linesHtml = lines.map(text => `<div class="mushaf-line">${escapeHtml(text)}</div>`).join('');
-  return surahHeaderHtml(g) +
-    `<div class="mushaf-lines" style="font-family:'qcf4-p${pageNumber}', serif;">${linesHtml}</div>`;
-}
-
-function cornerSvg(){
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-    <path d="M2 2 Q2 14 14 14 Q2 14 2 22"/>
-    <circle cx="4" cy="4" r="1.6" fill="currentColor" stroke="none"/>
-  </svg>`;
-}
 
 // ===== Study mode: break text_uthmani_tajweed into individual clickable letters =====
 // Each "letter" token groups a base Arabic consonant/vowel-letter with any diacritics
@@ -667,7 +781,47 @@ function renderGroupInteractive(g){
 }
 
 let studyMode = false;
-let currentGroups = null; // cached groups for the page on screen, so toggling study mode needs no refetch
+let currentGroups = null; // cached groups for the page on screen, so toggling a mode needs no refetch
+let currentVerses = null;
+let renderToken = 0;
+
+// Draw the page on screen from the cached verses. The printed-page layout needs the page's
+// glyph font, so flowing text is shown first and swapped for the exact lines once it loads.
+function renderCurrent(){
+  if (!currentVerses) return;
+  const n = currentPage, style = viewStyle, verses = currentVerses, groups = currentGroups;
+  const token = ++renderToken;
+  const first = verses[0];
+  const juz = first.juz_number || 1;
+  const opening = n <= 2;
+  const flowHtml = `<div class="om-flow${style === 'classic' && !studyMode ? ' plain' : ''}">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>`;
+
+  const body = opening
+    ? `<div class="om-illum"><div class="om-illum-box"><div class="om-medallion"><div class="om-body">${flowHtml}</div></div></div></div>`
+    : `<div class="om-frame"><div class="om-inner"><div class="om-body">${flowHtml}</div></div></div>`;
+
+  reader.innerHTML = `
+    <div class="om-page${style === 'tajweed' ? ' tajweed' : ''}">
+      <div class="om-head">
+        <span class="juz">الجُزْءُ ${JUZ_NAMES_AR[juz - 1]}</span>
+        <span class="sname">${surahNameGlyphs(groups[0].chapterId)}</span>
+      </div>
+      ${body}
+      <div class="om-foot">${toArabicNumeral(n)}</div>
+    </div>
+    <p class="attribution">Qur'ān text and line data via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API, set in the King Fahd Complex's page-accurate mus'haf fonts (old Madinah 1405 print${style === 'tajweed' ? ', tajwīd colour edition' : ''}) — every page has the same lines as the printed mus'haf.</p>
+  `;
+
+  // Study mode needs individually clickable letters, so it stays on the flowing text.
+  if (studyMode) return;
+  loadPageFonts(n, style).then(ok => {
+    if (!ok || token !== renderToken) return;
+    const bodyEl = reader.querySelector('.om-body');
+    if (!bodyEl) return;
+    bodyEl.innerHTML = `<div class="om-lines${hifzMode ? ' hifz-on' : ''}">${renderLines(verses, n, style)}</div>`;
+    fitMushafLines();
+  });
+}
 
 async function loadPage(n){
   n = Math.min(TOTAL_PAGES, Math.max(1, n));
@@ -682,49 +836,19 @@ async function loadPage(n){
   reader.innerHTML = `<div class="state-box"><h3>Loading page ${n}…</h3><p>Fetching from Quran.com.</p></div>`;
 
   try {
-    const verses = await fetchPage(n);
+    const style = viewStyle;
+    const verses = await fetchPage(n, style);
+    if (currentPage !== n || viewStyle !== style) return;
     if (!verses.length) throw new Error('No verses returned for this page.');
-    const groups = groupByChapter(verses);
-    currentGroups = groups;
-    const first = verses[0];
-    const firstChapter = CHAPTERS_BY_ID[groups[0].chapterId];
+    currentVerses = verses;
+    currentGroups = groupByChapter(verses);
 
     surahSelect.value = String(CHAPTERS.find(c => n >= c[4] && n <= c[5])?.[4] || '');
     const juzIdx = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
     juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
 
-    reader.innerHTML = `
-      <div class="mushaf-wrap">
-        <span class="corner tl">${cornerSvg()}</span>
-        <span class="corner tr">${cornerSvg()}</span>
-        <span class="corner bl">${cornerSvg()}</span>
-        <span class="corner br">${cornerSvg()}</span>
-        <div class="mushaf-inner">
-          <div class="mushaf-runner">
-            <span>Juz' ${first.juz_number}</span>
-            <span>${firstChapter ? firstChapter[1] : ''}</span>
-          </div>
-          <div class="mushaf-content">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>
-          <div class="mushaf-footer-num">
-            <span class="big arabic">${toArabicNumeral(n)}</span>
-            <small>Page ${n} of ${TOTAL_PAGES}</small>
-          </div>
-        </div>
-      </div>
-      <p class="attribution">Qur'ān text via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API. Exact mus'haf line layout and tajwīd colours use the same page-accurate font as Quran.com's own Mus'haf view; falls back to our <a href="/t1presentation/">Tuhfatul Aṭfāl presentation</a>'s colour scheme on flowing text if that font can't load.</p>
-    `;
+    renderCurrent();
     window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
-
-    // Upgrade to the exact line-for-line mus'haf layout once this page's glyph font loads.
-    // Study mode and Hide-ayah mode both need per-verse flowing text, so they stay off the glyph layout.
-    if (!studyMode && !hifzMode){
-      loadPageFont(n).then(ok => {
-        if (!ok || currentPage !== n || studyMode || hifzMode) return;
-        const contentEl = reader.querySelector('.mushaf-content');
-        if (!contentEl) return;
-        contentEl.innerHTML = groups.map(g => renderGroupGlyph(g, n)).join('');
-      });
-    }
   } catch (err) {
     reader.innerHTML = `
       <div class="state-box error">
@@ -751,20 +875,18 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- re-render the current page from cache (no refetch) after a mode toggle ---------- */
-function rerenderCurrentPage(){
-  if (!currentGroups) return;
-  const groups = currentGroups;
-  const pageAtToggle = currentPage;
-  const contentEl = reader.querySelector('.mushaf-content');
-  if (contentEl) contentEl.innerHTML = groups.map(studyMode ? renderGroupInteractive : renderGroup).join('');
-  if (!studyMode && !hifzMode){
-    loadPageFont(pageAtToggle).then(ok => {
-      if (!ok || currentPage !== pageAtToggle || studyMode || hifzMode) return;
-      const el = reader.querySelector('.mushaf-content');
-      if (el) el.innerHTML = groups.map(g => renderGroupGlyph(g, pageAtToggle)).join('');
-    });
-  }
-}
+function rerenderCurrentPage(){ renderCurrent(); }
+
+/* ---------- classic black print vs tajwīd colours ---------- */
+const colourBtn = document.getElementById('colourBtn');
+colourBtn.classList.toggle('active', viewStyle === 'tajweed');
+colourBtn.addEventListener('click', () => {
+  viewStyle = viewStyle === 'classic' ? 'tajweed' : 'classic';
+  try { localStorage.setItem('qreader_style', viewStyle); } catch (e) {}
+  colourBtn.classList.toggle('active', viewStyle === 'tajweed');
+  hideHarfPopup();
+  loadPage(currentPage);
+});
 
 /* ---------- study mode toggle ---------- */
 const studyBtn = document.getElementById('studyBtn');
@@ -787,6 +909,7 @@ hifzBtn.addEventListener('click', () => {
 });
 hideAllBtn.addEventListener('click', () => {
   reader.querySelectorAll('.hifz-ayah.revealed').forEach(el => el.classList.remove('revealed'));
+  reader.querySelectorAll('.om-lines .w.shown').forEach(el => el.classList.remove('shown'));
 });
 
 /* ---------- harf popup (click any letter in study mode) ---------- */
@@ -858,6 +981,11 @@ function getComputedColor(cls){
 }
 
 reader.addEventListener('click', e => {
+  const word = e.target.closest('.om-lines.hifz-on .w[data-v]');
+  if (word && !word.classList.contains('shown')){
+    reader.querySelectorAll(`.om-lines .w[data-v="${word.dataset.v}"]`).forEach(w => w.classList.add('shown'));
+    return;
+  }
   const hifzAyah = e.target.closest('.hifz-ayah');
   if (hifzAyah && !hifzAyah.classList.contains('revealed')){
     hifzAyah.classList.add('revealed');
