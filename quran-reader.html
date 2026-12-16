@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/quran-hafs-v4/fontfaces.css">
 <style>
   :root{
     --ink-navy:#1c2b46; --ink-brown:#3c2f26;
@@ -165,6 +166,16 @@
     border:1px solid var(--gold); border-radius:50%; font-size:.62em; color:var(--green-dark);
     margin:0 2px; vertical-align:middle; font-family:'Amiri';
   }
+
+  /* exact mus'haf-line layout (same line/page breaks as the printed Madani mus'haf) */
+  .mushaf-lines{ margin:0 0 20px; }
+  .mushaf-line{
+    direction:rtl; white-space:nowrap; overflow-x:auto; overflow-y:hidden;
+    text-align:center; color:#241c12; line-height:1.9;
+    font-size:clamp(24px,4.3vw,36px);
+    scrollbar-width:none;
+  }
+  .mushaf-line::-webkit-scrollbar{ display:none; }
 
   /* tajweed colours — same palette as /t1presentation */
   .t-ghunnah{ color:#2e7d32; }
@@ -371,12 +382,41 @@ function cacheKey(n){ return `qreader_page_${n}`; }
 async function fetchPage(n){
   const cached = sessionStorage.getItem(cacheKey(n));
   if (cached) return JSON.parse(cached);
-  const res = await fetch(`${API_BASE}/verses/by_page/${n}?fields=text_uthmani_tajweed`);
+  const res = await fetch(`${API_BASE}/verses/by_page/${n}?fields=text_uthmani_tajweed&words=true&word_fields=line_number,code_v2,char_type_name`);
   if (!res.ok) throw new Error(`API responded ${res.status}`);
   const data = await res.json();
   const verses = data.verses || [];
   try { sessionStorage.setItem(cacheKey(n), JSON.stringify(verses)); } catch (e) {}
   return verses;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// group a sūrah-group's words into the mus'haf's own line breaks (line_number),
+// giving the exact same line-for-line layout as the printed Madani mus'haf.
+function linesForGroup(g){
+  const byLine = new Map();
+  for (const v of g.verses){
+    for (const w of (v.words || [])){
+      if (!byLine.has(w.line_number)) byLine.set(w.line_number, []);
+      byLine.get(w.line_number).push(w.code_v2 || '');
+    }
+  }
+  return [...byLine.entries()].sort((a, b) => a[0] - b[0]).map(([, glyphs]) => glyphs.join(' '));
+}
+
+const loadedFontPages = new Set();
+function loadPageFont(n){
+  if (loadedFontPages.has(n)) return Promise.resolve(true);
+  return document.fonts.load(`16px "qcf4-p${n}"`)
+    .then(faces => {
+      const ok = !!(faces && faces.length);
+      if (ok) loadedFontPages.add(n);
+      return ok;
+    })
+    .catch(() => false);
 }
 
 function groupByChapter(verses){
@@ -393,23 +433,33 @@ function groupByChapter(verses){
   return groups;
 }
 
-function renderGroup(g){
+function surahHeaderHtml(g){
   const ch = CHAPTERS_BY_ID[g.chapterId];
   const startsHere = g.verses[0].verse_number === 1;
-  let html = '';
-  if (startsHere && ch){
-    html += `
-      <div class="surah-box">
-        <p class="name-ar arabic">سُورَةُ ${ch[2]}</p>
-        <p class="name-en">${ch[1]} — ${ch[3]}</p>
-      </div>`;
-    if (!NO_LEADING_BASMALAH.has(ch[0])){
-      html += `<p class="mushaf-basmala">${convertTajweed(BASMALAH_TAJWEED)}</p>`;
-    }
+  if (!(startsHere && ch)) return '';
+  let html = `
+    <div class="surah-box">
+      <p class="name-ar arabic">سُورَةُ ${ch[2]}</p>
+      <p class="name-en">${ch[1]} — ${ch[3]}</p>
+    </div>`;
+  if (!NO_LEADING_BASMALAH.has(ch[0])){
+    html += `<p class="mushaf-basmala">${convertTajweed(BASMALAH_TAJWEED)}</p>`;
   }
-  const body = g.verses.map(v => convertTajweed(v.text_uthmani_tajweed)).join(' ');
-  html += `<p class="mushaf-text">${body}</p>`;
   return html;
+}
+
+// fallback: flowing, reflowable text — shown instantly while the exact-line glyph font loads
+function renderGroup(g){
+  const body = g.verses.map(v => convertTajweed(v.text_uthmani_tajweed)).join(' ');
+  return surahHeaderHtml(g) + `<p class="mushaf-text">${body}</p>`;
+}
+
+// upgrade: exact mus'haf line-for-line layout, using the page's own tajwīd glyph font
+function renderGroupGlyph(g, pageNumber){
+  const lines = linesForGroup(g);
+  const linesHtml = lines.map(text => `<div class="mushaf-line">${escapeHtml(text)}</div>`).join('');
+  return surahHeaderHtml(g) +
+    `<div class="mushaf-lines" style="font-family:'qcf4-p${pageNumber}', serif;">${linesHtml}</div>`;
 }
 
 function cornerSvg(){
@@ -453,16 +503,25 @@ async function loadPage(n){
             <span>Juz' ${first.juz_number}</span>
             <span>${firstChapter ? firstChapter[1] : ''}</span>
           </div>
-          ${groups.map(renderGroup).join('')}
+          <div class="mushaf-content">${groups.map(renderGroup).join('')}</div>
           <div class="mushaf-footer-num">
             <span class="big arabic">${toArabicNumeral(n)}</span>
             <small>Page ${n} of ${TOTAL_PAGES}</small>
           </div>
         </div>
       </div>
-      <p class="attribution">Qur'ān text via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API, coloured using the same tajwīd scheme as our <a href="/t1presentation/">Tuhfatul Aṭfāl presentation</a>.</p>
+      <p class="attribution">Qur'ān text via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API. Exact mus'haf line layout and tajwīd colours use the same page-accurate font as Quran.com's own Mus'haf view; falls back to our <a href="/t1presentation/">Tuhfatul Aṭfāl presentation</a>'s colour scheme on flowing text if that font can't load.</p>
     `;
     window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
+
+    // Upgrade to the exact line-for-line mus'haf layout once this page's glyph font loads.
+    // If it fails (unsupported browser, network issue), the flowing fallback above stays as-is.
+    loadPageFont(n).then(ok => {
+      if (!ok || currentPage !== n) return;
+      const contentEl = reader.querySelector('.mushaf-content');
+      if (!contentEl) return;
+      contentEl.innerHTML = groups.map(g => renderGroupGlyph(g, n)).join('');
+    });
   } catch (err) {
     reader.innerHTML = `
       <div class="state-box error">
