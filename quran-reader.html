@@ -123,7 +123,17 @@
   .guide-letters{ font-family:'Amiri'; font-size:17px; color:var(--ink-navy); }
 
   /* ---------- the mus'haf page itself ---------- */
-  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; }
+  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; position:relative; }
+  .reader.busy .om-page{ opacity:.9; }
+  .om-page{ position:relative; }
+  .turn-holder{ position:absolute; perspective:2200px; pointer-events:none; z-index:5; }
+  .turn-holder .om-page{ max-width:none; box-shadow:0 14px 40px rgba(40,25,5,.35); backface-visibility:hidden; will-change:transform; }
+  .turn-shade{ position:absolute; inset:0; pointer-events:none; opacity:0; border-radius:3px; }
+  .page-nav{
+    max-width:660px; margin:16px auto 0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .page-nav span{ font-family:'Marcellus'; color:var(--gold); font-size:15px; }
+  .page-nav .tb-btn{ padding:11px 18px; font-size:15px; }
 
   .surah-box{
     text-align:center; margin:4px 0 14px; padding:10px 16px; border:1.5px solid var(--gold);
@@ -239,6 +249,14 @@
     border:1.5px solid var(--gold); border-radius:14px; padding:16px 18px;
     box-shadow:0 14px 34px rgba(40,30,10,.28); font-family:'Cormorant Garamond';
   }
+  .harf.picked{ background:rgba(169,124,37,.28); }
+  .harf-popup{ max-height:80vh; overflow-y:auto; }
+  @media (max-width:639px){
+    .harf-popup{
+      left:8px; right:8px; bottom:8px; top:auto; max-width:none; max-height:58vh;
+      border-radius:16px; padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    }
+  }
   .harf-popup .hp-close{
     position:absolute; top:8px; right:10px; border:none; background:none; cursor:pointer;
     font-size:18px; color:#9c8a66; line-height:1; padding:4px;
@@ -324,11 +342,11 @@
 
 <div class="toolbar">
   <div class="tb-group">
-    <button class="tb-btn" id="prevBtn" type="button">▶ Previous</button>
+    <button class="tb-btn" id="nextBtn" type="button">◀ Next</button>
     <input class="tb-input" id="pageInput" type="number" min="1" max="604" value="1" aria-label="Go to page">
     <span class="tb-sep">/ 604</span>
     <button class="tb-btn" id="goBtn" type="button">Go</button>
-    <button class="tb-btn" id="nextBtn" type="button">Next ◀</button>
+    <button class="tb-btn" id="prevBtn" type="button">Previous ▶</button>
   </div>
   <div class="tb-group">
     <select class="tb-select" id="surahSelect" aria-label="Jump to sūrah"></select>
@@ -342,7 +360,7 @@
     <button class="tb-btn hifzBtn" id="hifzBtn" type="button">🙈 Hide ayah</button>
     <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
   </div>
-  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
+  <p class="tb-hint">Tip: turn the page with the ◀ ▶ buttons (top or bottom), the ← → arrow keys, or swipe the page on a phone. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
 </div>
 
 <div class="legend" id="guideRoot"></div>
@@ -581,10 +599,15 @@ function escapeHtml(str){
 
 function pageFontFamily(n, style = viewStyle){ return (style === 'classic' ? 'qcf1-p' : 'qcf4-p') + n; }
 
+const loadedFamilies = new Set();
 function loadFont(family){
+  if (loadedFamilies.has(family)) return Promise.resolve(true);
   return document.fonts.load(`16px "${family}"`)
-    .then(faces => !!(faces && faces.length))
+    .then(faces => { const ok = !!(faces && faces.length); if (ok) loadedFamilies.add(family); return ok; })
     .catch(() => false);
+}
+function pageFontsReady(n, style = viewStyle){
+  return loadedFamilies.has(pageFontFamily(n, style)) && loadedFamilies.has('qcf1-p1') && loadedFamilies.has('surahnames');
 }
 
 function loadPageFonts(n, style = viewStyle){
@@ -794,7 +817,10 @@ function renderCurrent(){
   const first = verses[0];
   const juz = first.juz_number || 1;
   const opening = n <= 2;
-  const flowHtml = `<div class="om-flow${style === 'classic' && !studyMode ? ' plain' : ''}">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>`;
+  const linesNow = !studyMode && pageFontsReady(n, style);
+  const flowHtml = linesNow
+    ? `<div class="om-lines${hifzMode ? ' hifz-on' : ''}">${renderLines(verses, n, style)}</div>`
+    : `<div class="om-flow${style === 'classic' && !studyMode ? ' plain' : ''}">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>`;
 
   const body = opening
     ? `<div class="om-illum"><div class="om-illum-box"><div class="om-medallion"><div class="om-body">${flowHtml}</div></div></div></div>`
@@ -809,10 +835,16 @@ function renderCurrent(){
       ${body}
       <div class="om-foot">${toArabicNumeral(n)}</div>
     </div>
+    <div class="page-nav">
+      <button class="tb-btn" type="button" data-nav="next" ${n >= TOTAL_PAGES ? 'disabled' : ''}>◀ Next page</button>
+      <span>${n} / ${TOTAL_PAGES}</span>
+      <button class="tb-btn" type="button" data-nav="prev" ${n <= 1 ? 'disabled' : ''}>Previous page ▶</button>
+    </div>
     <p class="attribution">Qur'ān text and line data via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API, set in the King Fahd Complex's page-accurate mus'haf fonts (old Madinah 1405 print${style === 'tajweed' ? ', tajwīd colour edition' : ''}) — every page has the same lines as the printed mus'haf.</p>
   `;
 
   // Study mode needs individually clickable letters, so it stays on the flowing text.
+  if (linesNow){ fitMushafLines(); return; }
   if (studyMode) return;
   loadPageFonts(n, style).then(ok => {
     if (!ok || token !== renderToken) return;
@@ -823,8 +855,49 @@ function renderCurrent(){
   });
 }
 
+// Turn the old page away like a sheet of paper, revealing the new page underneath.
+// "next" lifts the page's left edge and swings it over to the right, as in an Arabic mus'haf.
+function playPageTurn(oldEl, dir){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const newEl = reader.querySelector('.om-page');
+  if (!newEl || !oldEl.animate) return;
+  const holder = document.createElement('div');
+  holder.className = 'turn-holder';
+  holder.style.left = newEl.offsetLeft + 'px';
+  holder.style.top = newEl.offsetTop + 'px';
+  holder.style.width = newEl.offsetWidth + 'px';
+  const shade = document.createElement('div');
+  shade.className = 'turn-shade';
+  shade.style.background = dir === 'next'
+    ? 'linear-gradient(to left, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))'
+    : 'linear-gradient(to right, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))';
+  oldEl.appendChild(shade);
+  holder.appendChild(oldEl);
+  reader.appendChild(holder);
+  oldEl.style.transformOrigin = dir === 'next' ? 'right center' : 'left center';
+  const end = dir === 'next' ? 118 : -118;
+  const opts = { duration: 750, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'forwards' };
+  oldEl.animate([
+    { transform: 'rotateY(0deg)', opacity: 1 },
+    { transform: `rotateY(${end * 0.7}deg)`, opacity: 1, offset: 0.7 },
+    { transform: `rotateY(${end}deg)`, opacity: 0 },
+  ], opts).onfinish = () => holder.remove();
+  shade.animate([{ opacity: 0 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], opts);
+  newEl.animate([{ filter: 'brightness(.88)' }, { filter: 'brightness(1)' }], { duration: 750, easing: 'ease-out' });
+}
+
+function prefetchAround(n){
+  const style = viewStyle;
+  for (const p of [n + 1, n - 1]){
+    if (p < 1 || p > TOTAL_PAGES) continue;
+    fetchPage(p, style).catch(() => {});
+    loadFont(pageFontFamily(p, style));
+  }
+}
+
 async function loadPage(n){
   n = Math.min(TOTAL_PAGES, Math.max(1, n));
+  const fromPage = currentPage;
   currentPage = n;
   pageInput.value = n;
   prevBtn.disabled = n <= 1;
@@ -833,13 +906,20 @@ async function loadPage(n){
   url.searchParams.set('page', n);
   history.replaceState(null, '', url);
 
-  reader.innerHTML = `<div class="state-box"><h3>Loading page ${n}…</h3><p>Fetching from Quran.com.</p></div>`;
+  hideHarfPopup();
+  // keep the current page on screen while the next one loads, so it can be turned like paper
+  const oldPage = reader.querySelector('.om-page');
+  const turn = oldPage && fromPage !== n ? (n > fromPage ? 'next' : 'prev') : null;
+  if (oldPage) reader.classList.add('busy');
+  else reader.innerHTML = `<div class="state-box"><h3>Loading page ${n}…</h3><p>Fetching from Quran.com.</p></div>`;
 
   try {
     const style = viewStyle;
     const verses = await fetchPage(n, style);
     if (currentPage !== n || viewStyle !== style) return;
     if (!verses.length) throw new Error('No verses returned for this page.');
+    if (!studyMode) await Promise.race([loadPageFonts(n, style), new Promise(r => setTimeout(r, 1500))]);
+    if (currentPage !== n || viewStyle !== style) return;
     currentVerses = verses;
     currentGroups = groupByChapter(verses);
 
@@ -848,8 +928,12 @@ async function loadPage(n){
     juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
 
     renderCurrent();
+    reader.classList.remove('busy');
+    if (turn) playPageTurn(oldPage, turn);
     window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
+    prefetchAround(n);
   } catch (err) {
+    reader.classList.remove('busy');
     reader.innerHTML = `
       <div class="state-box error">
         <h3>Couldn't load page ${n}</h3>
@@ -873,6 +957,19 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') loadPage(currentPage - 1);
   if (e.key === 'ArrowLeft') loadPage(currentPage + 1);
 });
+
+/* ---------- swipe to turn pages (swipe right = next page, like an Arabic mus'haf) ---------- */
+let touchStart = null;
+reader.addEventListener('touchstart', e => {
+  touchStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+}, { passive: true });
+reader.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y, dt = Date.now() - touchStart.t;
+  touchStart = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 800) loadPage(currentPage + (dx > 0 ? 1 : -1));
+}, { passive: true });
 
 /* ---------- re-render the current page from cache (no refetch) after a mode toggle ---------- */
 function rerenderCurrentPage(){ renderCurrent(); }
@@ -915,7 +1012,23 @@ hideAllBtn.addEventListener('click', () => {
 /* ---------- harf popup (click any letter in study mode) ---------- */
 const harfPopup = document.getElementById('harfPopup');
 
-function hideHarfPopup(){ harfPopup.hidden = true; }
+function hideHarfPopup(){
+  harfPopup.hidden = true;
+  reader.querySelectorAll('.harf.picked').forEach(h => h.classList.remove('picked'));
+}
+
+// a tap that lands in the gap between letters picks the closest letter instead of doing nothing
+function nearestHarf(x, y, maxDist = 36){
+  let best = null, bestD = maxDist;
+  for (const h of reader.querySelectorAll('.harf')){
+    const r = h.getBoundingClientRect();
+    if (r.bottom < y - maxDist || r.top > y + maxDist) continue;
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    const d = Math.hypot(dx, dy);
+    if (d < bestD){ bestD = d; best = h; }
+  }
+  return best;
+}
 
 function sifatChips(keys){
   return (keys || []).map(k => {
@@ -929,7 +1042,6 @@ function showHarfPopup(target){
   const ruleKey = target.dataset.rule;
   const letter = LETTER_INFO[base];
   const rule = ruleKey ? RULE_INFO[ruleKey] : null;
-  if (!letter && !rule) return;
 
   let html = '<button class="hp-close" type="button" aria-label="Close">✕</button>';
   if (letter){
@@ -945,7 +1057,11 @@ function showHarfPopup(target){
       ${letter.note ? `<p style="font-size:13px;color:#8a7a5c;">${escapeHtml(letter.note)}</p>` : ''}
     `;
   } else {
-    html += `<p class="hp-letter arabic">${escapeHtml(base || '')}</p>`;
+    html += `
+      <p class="hp-letter arabic">${escapeHtml(target.textContent || base || '')}</p>
+      <p class="hp-name">Vowel or recitation mark</p>
+      <p>This is a ḥarakah or a small pause/recitation sign. Tap the letter it sits on to see that letter's makhraj &amp; ṣifāt.</p>
+    `;
   }
   if (rule){
     html += `
@@ -957,15 +1073,23 @@ function showHarfPopup(target){
   }
   harfPopup.innerHTML = html;
   harfPopup.hidden = false;
+  harfPopup.scrollTop = 0;
+  reader.querySelectorAll('.harf.picked').forEach(h => h.classList.remove('picked'));
+  target.classList.add('picked');
 
-  const rect = target.getBoundingClientRect();
-  const popW = 320;
-  let left = rect.left - popW / 2 + rect.width / 2;
-  left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
-  let top = rect.bottom + 10;
-  if (top + 220 > window.innerHeight) top = Math.max(12, rect.top - 230);
-  harfPopup.style.left = `${left}px`;
-  harfPopup.style.top = `${top}px`;
+  // phones: the CSS turns the popup into a bottom sheet, so no positioning needed
+  if (window.innerWidth < 640){ harfPopup.style.left = ''; harfPopup.style.top = ''; }
+  else {
+    const rect = target.getBoundingClientRect();
+    const popW = harfPopup.offsetWidth, popH = harfPopup.offsetHeight;
+    let left = rect.left - popW / 2 + rect.width / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+    let top = rect.bottom + 10;
+    if (top + popH > window.innerHeight - 12) top = rect.top - popH - 10;
+    top = Math.max(12, Math.min(top, window.innerHeight - popH - 12));
+    harfPopup.style.left = `${left}px`;
+    harfPopup.style.top = `${top}px`;
+  }
 
   harfPopup.querySelector('.hp-close').addEventListener('click', hideHarfPopup);
 }
@@ -981,6 +1105,8 @@ function getComputedColor(cls){
 }
 
 reader.addEventListener('click', e => {
+  const navBtn = e.target.closest('[data-nav]');
+  if (navBtn){ loadPage(currentPage + (navBtn.dataset.nav === 'next' ? 1 : -1)); return; }
   const word = e.target.closest('.om-lines.hifz-on .w[data-v]');
   if (word && !word.classList.contains('shown')){
     reader.querySelectorAll(`.om-lines .w[data-v="${word.dataset.v}"]`).forEach(w => w.classList.add('shown'));
@@ -991,7 +1117,7 @@ reader.addEventListener('click', e => {
     hifzAyah.classList.add('revealed');
     return; // first tap on a hidden āyah just reveals it
   }
-  const harf = e.target.closest('.harf');
+  const harf = e.target.closest('.harf') || (studyMode && e.target.closest('.om-flow') ? nearestHarf(e.clientX, e.clientY) : null);
   if (harf) showHarfPopup(harf);
 });
 reader.addEventListener('keydown', e => {
@@ -1006,7 +1132,7 @@ reader.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('click', e => {
-  if (!harfPopup.hidden && !harfPopup.contains(e.target) && !e.target.closest('.harf')) hideHarfPopup();
+  if (!harfPopup.hidden && !harfPopup.contains(e.target) && !e.target.closest('.harf') && !e.target.closest('.om-flow')) hideHarfPopup();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideHarfPopup(); });
 
