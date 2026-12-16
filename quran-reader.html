@@ -140,7 +140,8 @@
   }
   .book.single::before{ background:linear-gradient(90deg, #4a2f17, #6e4824 90%, #3b2410); }
   .book .om-page{ border-radius:2px; }
-  .book.spread .om-page{ flex:1 1 0; min-width:0; max-width:660px; margin:0; }
+  .book.single .om-page{ padding:min(4.5%,30px) min(4.2%,28px) min(2.7%,18px); }
+  .book.spread .om-page{ flex:1 1 0; min-width:0; max-width:660px; margin:0; padding:min(2.25%,30px) min(2.1%,28px) min(1.35%,18px); }
   /* page edges of the stacked leaves on the outer side */
   .book .om-page.side-left, .book .om-page.side-single{
     border-radius:4px 0 0 4px;
@@ -175,8 +176,9 @@
   body.focus-mode .legend, body.focus-mode footer, body.focus-mode .attribution{ display:none !important; }
   body.focus-mode{ background:#e3dbc4; }
   body.focus-mode .reader{ max-width:none; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
-  body.focus-mode .book.single{ max-width:min(100%, calc((100dvh - 16px) * 0.585)); }
-  body.focus-mode .book.spread{ width:min(100% - 20px, calc((100dvh - 24px) * 1.17)); }
+  body.focus-mode .book.single{ max-width:min(100%, max(calc((100dvh - 16px) * 0.585), 340px)); }
+  /* fit the open book to the screen height, but on a short (phone landscape) screen keep the pages readable and scroll */
+  body.focus-mode .book.spread{ width:min(100% - 20px, max(calc((100dvh - 24px) * 1.17), 780px)); }
   body.focus-mode .book .om-page{ max-width:none; }
   body.focus-mode .fs-exit{
     display:block; position:fixed; z-index:60; bottom:calc(14px + env(safe-area-inset-bottom)); right:14px;
@@ -211,23 +213,24 @@
   .om-page{
     max-width:660px; margin:0 auto; background:#fdf9ea; direction:rtl;
     padding:clamp(12px,3.6vw,30px) clamp(8px,3vw,28px) clamp(8px,2.4vw,18px);
+    container-type:inline-size;
     box-shadow:0 8px 28px rgba(60,45,20,.22); border-radius:3px;
   }
   .om-head{
     display:flex; justify-content:space-between; align-items:flex-end;
     padding:0 4px clamp(4px,1.4vw,10px); color:#1d1a14; line-height:1;
   }
-  .om-head .juz{ font-family:'Amiri'; font-weight:700; font-size:clamp(13px,2.7vw,20px); }
-  .om-head .sname{ font-family:'surahnames'; font-size:clamp(20px,4.6vw,34px); direction:ltr; white-space:nowrap; }
+  .om-head .juz{ font-family:'Amiri'; font-weight:700; white-space:nowrap; font-size:clamp(13px,2.7vw,20px); font-size:clamp(7.2px,2.84cqw,20px); }
+  .om-head .sname{ font-family:'surahnames'; font-size:clamp(20px,4.6vw,34px); font-size:clamp(11px,4.83cqw,34px); direction:ltr; white-space:nowrap; }
   .om-frame{
-    border-style:solid; border-width:clamp(11px,3.4vw,24px);
+    border-style:solid; border-width:clamp(11px,3.4vw,24px); border-width:clamp(6.1px,3.57cqw,24px);
     border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' fill='%23f4f0d8'/%3E%3Cpath d='M30 1L39 10L30 19L21 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M30 5.2L34.8 10L30 14.8L25.2 10Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='30' cy='10' r='1.5' fill='%232f6340'/%3E%3Cpath d='M20 0h2.4L20 2.4Z M40 0h-2.4L40 2.4Z M20 20h2.4L20 17.6Z M40 20h-2.4L40 17.6Z' fill='%233c6b45'/%3E%3Cpath d='M10 21L19 30L10 39L1 30Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M10 25.2L14.8 30L10 34.8L5.2 30Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='10' cy='30' r='1.5' fill='%232f6340'/%3E%3Cpath d='M0 20h2.4L0 22.4Z M20 20h-2.4L20 22.4Z M0 40h2.4L0 37.6Z M20 40h-2.4L20 37.6Z' fill='%233c6b45'/%3E%3Cpath d='M50 21L59 30L50 39L41 30Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M50 25.2L54.8 30L50 34.8L45.2 30Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='50' cy='30' r='1.5' fill='%232f6340'/%3E%3Cpath d='M40 20h2.4L40 22.4Z M60 20h-2.4L60 22.4Z M40 40h2.4L40 37.6Z M60 40h-2.4L60 37.6Z' fill='%233c6b45'/%3E%3Cpath d='M30 41L39 50L30 59L21 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.9'/%3E%3Cpath d='M30 45.2L34.8 50L30 54.8L25.2 50Z' fill='%23c89d47' stroke='%235a4316' stroke-width='.7'/%3E%3Ccircle cx='30' cy='50' r='1.5' fill='%232f6340'/%3E%3Cpath d='M20 40h2.4L20 42.4Z M40 40h-2.4L40 42.4Z M20 60h2.4L20 57.6Z M40 60h-2.4L40 57.6Z' fill='%233c6b45'/%3E%3Crect x='1' y='1' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M10 3L17 10L10 17L3 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%232f6340'/%3E%3Crect x='41' y='1' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M50 3L57 10L50 17L43 10Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='50' cy='10' r='2.6' fill='%232f6340'/%3E%3Crect x='1' y='41' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M10 43L17 50L10 57L3 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='10' cy='50' r='2.6' fill='%232f6340'/%3E%3Crect x='41' y='41' width='18' height='18' fill='%23c89d47' stroke='%235a4316' stroke-width='.9'/%3E%3Cpath d='M50 43L57 50L50 57L43 50Z' fill='%23a8cfa6' stroke='%233c6b45' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='2.6' fill='%232f6340'/%3E%3C/svg%3E") 20 round;
     box-shadow:0 0 0 1.5px #5e4a1d;
   }
   .om-inner{
     background:#fdf9ea; border:2.5px solid #6b5520;
     box-shadow:inset 0 0 0 2px #fdf9ea, inset 0 0 0 3.2px #b0913f;
-    padding:clamp(6px,1.8vw,16px) clamp(6px,2.2vw,18px);
+    padding:clamp(6px,1.8vw,16px) clamp(6px,2.2vw,18px); padding:clamp(3.3px,1.89cqw,16px) clamp(3.3px,2.31cqw,18px);
   }
   .om-lines{ font-size:24px; color:#16130e; }
   .om-line{
@@ -250,19 +253,19 @@
   }
   .om-basmala{ justify-content:center !important; gap:.18em; }
   .om-basmala .w{ font-size:1.3em; }
-  .om-foot{ text-align:center; font-family:'Amiri'; font-weight:700; font-size:clamp(16px,3.4vw,24px); color:#1d1a14; padding-top:clamp(4px,1.4vw,10px); }
-  .om-flow{ font-family:'Amiri', serif; direction:rtl; text-align:justify; font-size:clamp(20px,3.2vw,27px); line-height:2.2; color:#16130e; }
+  .om-foot{ text-align:center; font-family:'Amiri'; font-weight:700; font-size:clamp(16px,3.4vw,24px); font-size:clamp(8.8px,3.57cqw,24px); color:#1d1a14; padding-top:clamp(4px,1.4vw,10px); padding-top:clamp(2.2px,1.47cqw,10px); }
+  .om-flow{ font-family:'Amiri', serif; direction:rtl; text-align:justify; font-size:clamp(20px,3.2vw,27px); font-size:clamp(11px,3.36cqw,27px); line-height:2.2; color:#16130e; }
   .om-flow .surah-box{ background:#fdf9ea; }
   .om-flow.plain span:not(.ayah-end){ color:inherit !important; font-weight:inherit !important; }
 
   /* opening pages (Al-Fātiḥah & start of Al-Baqarah): illuminated frame */
   .om-illum{
-    position:relative; padding:clamp(26px,8vw,64px) clamp(14px,4.5vw,40px);
-    background:#1f4f93 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231f4f93'/%3E%3Ccircle cx='20' cy='13' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='27' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='27' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='13' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='40' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%232f7d46'/%3E%3Cpath d='M20 -5L25 0L20 5L15 0Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='0' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M0 15L5 20L0 25L-5 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='0' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M40 15L45 20L40 25L35 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='40' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M20 35L25 40L20 45L15 40Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='40' r='1.4' fill='%23fff8e6'/%3E%3C/svg%3E") repeat; background-size:clamp(26px,6vw,44px);
+    position:relative; padding:clamp(26px,8vw,64px) clamp(14px,4.5vw,40px); padding:clamp(14.3px,8.4cqw,64px) clamp(7.7px,4.73cqw,40px);
+    background:#1f4f93 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231f4f93'/%3E%3Ccircle cx='20' cy='13' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='27' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='27' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='13' cy='20' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='-7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='7' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='0' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='0' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='0' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='0' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='-7' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='0' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='0' cy='40' r='1.6' fill='%232f7d46'/%3E%3Ccircle cx='40' cy='33' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='47' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='47' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='33' cy='40' r='6.2' fill='%232b9a9c' stroke='%23a8823a' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f3ead0' stroke='%23a8823a' stroke-width='.9'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%232f7d46'/%3E%3Cpath d='M20 -5L25 0L20 5L15 0Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='0' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M0 15L5 20L0 25L-5 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='0' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M40 15L45 20L40 25L35 20Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='40' cy='20' r='1.4' fill='%23fff8e6'/%3E%3Cpath d='M20 35L25 40L20 45L15 40Z' fill='%233e9a55' stroke='%23a8823a' stroke-width='.8'/%3E%3Ccircle cx='20' cy='40' r='1.4' fill='%23fff8e6'/%3E%3C/svg%3E") repeat; background-size:clamp(26px,6vw,44px); background-size:clamp(14.3px,6.3cqw,44px);
     border:3px solid #a8823a; box-shadow:0 0 0 1.5px #3a2c10, inset 0 0 0 1.5px #3a2c10;
     border-radius:44% 44% 44% 44% / 10% 10% 10% 10%;
   }
-  .om-illum-box{ border:3px double #a8823a; padding:clamp(10px,3vw,22px); background:rgba(20,50,90,.25); box-shadow:inset 0 0 0 1px #3a2c10; }
+  .om-illum-box{ border:3px double #a8823a; padding:clamp(10px,3vw,22px); padding:clamp(5.5px,3.15cqw,22px); background:rgba(20,50,90,.25); box-shadow:inset 0 0 0 1px #3a2c10; }
   .om-illum .om-surah{ width:62%; margin:0 auto .5em; height:1.7em; border-radius:50% 50% 12px 12px / 90% 90% 12px 12px; background:#fdf9ea; border:2px solid #a8823a; }
   .om-illum .om-surah .cart{ border:none; }
   .om-medallion{
@@ -862,7 +865,8 @@ let renderToken = 0;
    on the left. Narrow screens show one page. Verses already fetched are kept in memory by style and page. */
 const pageMem = new Map();
 const memKey = (n, style = viewStyle) => `${style}_${n}`;
-const spreadQuery = window.matchMedia('(min-width: 900px) and (orientation: landscape)');
+// any landscape screen wide enough for two readable pages (a phone turned sideways too) opens as a spread
+const spreadQuery = window.matchMedia('(min-width: 560px) and (orientation: landscape)');
 const isSpread = () => spreadQuery.matches;
 const spreadRight = n => (n % 2 ? n : n - 1);
 // the pages on screen when page n is open, in visual order left → right
@@ -954,6 +958,8 @@ function pageClone(el, width){
   const c = el.cloneNode(true);
   c.classList.add('turn-clone');
   c.style.width = width + 'px';
+  // padding is a percentage of the book, so freeze the page's real padding before it moves into the overlay
+  if (el.isConnected) c.style.padding = getComputedStyle(el).padding;
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   c.querySelectorAll('[tabindex]').forEach(x => x.removeAttribute('tabindex'));
   return c;
@@ -967,6 +973,7 @@ function beginTurn(dir, target){
   const rr = reader.getBoundingClientRect();
   const rectOf = el => { const r = el.getBoundingClientRect(); return { x: r.left - rr.left, y: r.top - rr.top, w: r.width, h: r.height }; };
   const oldRects = oldEls.map(rectOf);
+  oldEls.forEach(e => { e.style.padding = getComputedStyle(e).padding; });
   const bookRect = rectOf(book);
   const prev = { page: currentPage, key: renderedKey, spread: renderedSpread };
 
@@ -1111,6 +1118,7 @@ function finishTurn(t, commit, duration){
     if (!commit){
       const book = reader.querySelector('.book');
       if (book) book.replaceChildren(...t.oldEls);
+      t.oldEls.forEach(e => { e.style.padding = ''; });
       currentPage = t.prev.page;
       renderedKey = t.prev.key;
       renderedSpread = t.prev.spread;
