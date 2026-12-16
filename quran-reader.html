@@ -221,7 +221,16 @@
   .harf-popup .hp-chips{ display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 6px; }
   .harf-popup .hp-chip{ font-size:12.5px; background:var(--green-bg); color:var(--green-dark); padding:3px 9px; border-radius:12px; }
 
-  .studyBtn.active{ background:var(--gold); }
+  .studyBtn.active, .hifzBtn.active{ background:var(--gold); }
+  .hifz-ayah{
+    filter:blur(7px); cursor:pointer; border-radius:5px; padding:0 2px;
+    box-shadow:inset 0 0 0 1px rgba(169,124,37,.3);
+    transition:filter .2s ease, background .15s ease;
+  }
+  .hifz-ayah:hover{ filter:blur(3.5px); }
+  .hifz-ayah.revealed{ filter:none; box-shadow:none; }
+  .hifz-ayah.revealed:hover{ background:rgba(169,124,37,.08); }
+  .hideAllBtn{ display:none; }
 
   .mushaf-footer-num{ text-align:center; margin-top:6px; }
   .mushaf-footer-num .big{ font-family:'Amiri'; font-size:22px; color:var(--gold); display:block; }
@@ -298,8 +307,10 @@
   </div>
   <div class="tb-group">
     <button class="tb-btn studyBtn" id="studyBtn" type="button">🎓 Study mode</button>
+    <button class="tb-btn hifzBtn" id="hifzBtn" type="button">🙈 Hide ayah</button>
+    <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
   </div>
-  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj.</p>
+  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
 </div>
 
 <div class="legend" id="guideRoot"></div>
@@ -581,9 +592,16 @@ function surahHeaderHtml(g){
   return html;
 }
 
+// Hide-ayah (ḥifẓ) mode: wraps a verse's rendered HTML so it can be blurred and tapped to reveal.
+let hifzMode = false;
+function hifzWrap(g, v, inner){
+  if (!hifzMode) return inner;
+  return `<span class="hifz-ayah" data-key="${g.chapterId}:${v.verse_number}" tabindex="0" role="button" aria-label="Hidden āyah — tap to reveal">${inner}</span>`;
+}
+
 // fallback: flowing, reflowable text — shown instantly while the exact-line glyph font loads
 function renderGroup(g){
-  const body = g.verses.map(v => convertTajweed(v.text_uthmani_tajweed)).join(' ');
+  const body = g.verses.map(v => hifzWrap(g, v, convertTajweed(v.text_uthmani_tajweed))).join(' ');
   return surahHeaderHtml(g) + `<p class="mushaf-text">${body}</p>`;
 }
 
@@ -644,7 +662,7 @@ function tokensToHtml(tokens){
 
 // study mode: flowing text with every letter individually clickable
 function renderGroupInteractive(g){
-  const body = g.verses.map(v => tokensToHtml(tokenizeTajweed(v.text_uthmani_tajweed))).join(' ');
+  const body = g.verses.map(v => hifzWrap(g, v, tokensToHtml(tokenizeTajweed(v.text_uthmani_tajweed)))).join(' ');
   return surahHeaderHtml(g) + `<p class="mushaf-text">${body}</p>`;
 }
 
@@ -698,10 +716,10 @@ async function loadPage(n){
     window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
 
     // Upgrade to the exact line-for-line mus'haf layout once this page's glyph font loads.
-    // Study mode needs individually clickable letters, so it stays on the flowing text instead.
-    if (!studyMode){
+    // Study mode and Hide-ayah mode both need per-verse flowing text, so they stay off the glyph layout.
+    if (!studyMode && !hifzMode){
       loadPageFont(n).then(ok => {
-        if (!ok || currentPage !== n || studyMode) return;
+        if (!ok || currentPage !== n || studyMode || hifzMode) return;
         const contentEl = reader.querySelector('.mushaf-content');
         if (!contentEl) return;
         contentEl.innerHTML = groups.map(g => renderGroupGlyph(g, n)).join('');
@@ -732,23 +750,43 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') loadPage(currentPage + 1);
 });
 
+/* ---------- re-render the current page from cache (no refetch) after a mode toggle ---------- */
+function rerenderCurrentPage(){
+  if (!currentGroups) return;
+  const groups = currentGroups;
+  const pageAtToggle = currentPage;
+  const contentEl = reader.querySelector('.mushaf-content');
+  if (contentEl) contentEl.innerHTML = groups.map(studyMode ? renderGroupInteractive : renderGroup).join('');
+  if (!studyMode && !hifzMode){
+    loadPageFont(pageAtToggle).then(ok => {
+      if (!ok || currentPage !== pageAtToggle || studyMode || hifzMode) return;
+      const el = reader.querySelector('.mushaf-content');
+      if (el) el.innerHTML = groups.map(g => renderGroupGlyph(g, pageAtToggle)).join('');
+    });
+  }
+}
+
 /* ---------- study mode toggle ---------- */
 const studyBtn = document.getElementById('studyBtn');
 studyBtn.addEventListener('click', () => {
   studyMode = !studyMode;
   studyBtn.classList.toggle('active', studyMode);
   hideHarfPopup();
-  if (currentGroups){
-    const groups = currentGroups;
-    const pageAtToggle = currentPage;
-    const contentEl = reader.querySelector('.mushaf-content');
-    if (contentEl) contentEl.innerHTML = groups.map(studyMode ? renderGroupInteractive : renderGroup).join('');
-    if (!studyMode) loadPageFont(pageAtToggle).then(ok => {
-      if (!ok || currentPage !== pageAtToggle || studyMode) return;
-      const el = reader.querySelector('.mushaf-content');
-      if (el) el.innerHTML = groups.map(g => renderGroupGlyph(g, pageAtToggle)).join('');
-    });
-  }
+  rerenderCurrentPage();
+});
+
+/* ---------- hide-ayah (ḥifẓ) mode toggle ---------- */
+const hifzBtn = document.getElementById('hifzBtn');
+const hideAllBtn = document.getElementById('hideAllBtn');
+hifzBtn.addEventListener('click', () => {
+  hifzMode = !hifzMode;
+  hifzBtn.classList.toggle('active', hifzMode);
+  hideAllBtn.style.display = hifzMode ? 'inline-block' : 'none';
+  hideHarfPopup();
+  rerenderCurrentPage();
+});
+hideAllBtn.addEventListener('click', () => {
+  reader.querySelectorAll('.hifz-ayah.revealed').forEach(el => el.classList.remove('revealed'));
 });
 
 /* ---------- harf popup (click any letter in study mode) ---------- */
@@ -820,10 +858,20 @@ function getComputedColor(cls){
 }
 
 reader.addEventListener('click', e => {
+  const hifzAyah = e.target.closest('.hifz-ayah');
+  if (hifzAyah && !hifzAyah.classList.contains('revealed')){
+    hifzAyah.classList.add('revealed');
+    return; // first tap on a hidden āyah just reveals it
+  }
   const harf = e.target.closest('.harf');
   if (harf) showHarfPopup(harf);
 });
 reader.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('hifz-ayah') && !e.target.classList.contains('revealed')){
+    e.preventDefault();
+    e.target.classList.add('revealed');
+    return;
+  }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('harf')){
     e.preventDefault();
     showHarfPopup(e.target);
