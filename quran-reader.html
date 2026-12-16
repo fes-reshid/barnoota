@@ -123,22 +123,61 @@
   .guide-letters{ font-family:'Amiri'; font-size:17px; color:var(--ink-navy); }
 
   /* ---------- the mus'haf page itself ---------- */
-  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; position:relative; }
+  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; position:relative; overflow-x:clip; }
+  .reader.spread-mode{ max-width:1400px; }
   .reader.busy .om-page{ opacity:.9; }
-  .om-page{ position:relative; }
-  .turn-holder{ position:absolute; perspective:2200px; pointer-events:none; z-index:5; }
-  .turn-holder .om-page{ max-width:none; box-shadow:0 14px 40px rgba(40,25,5,.35); backface-visibility:hidden; will-change:transform; }
-  .turn-shade{ position:absolute; inset:0; pointer-events:none; opacity:0; border-radius:3px; }
-  .om-page{ touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-  .turn-holder .om-page.dragging{ backface-visibility:visible; }
+  .om-page{ position:relative; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+
+  /* ---------- the open book ---------- */
+  .book{ position:relative; isolation:isolate; }
+  .book.single{ max-width:660px; margin:0 auto; }
+  .book.spread{ display:flex; direction:ltr; justify-content:center; align-items:stretch; width:min(100%, 1320px); margin:0 auto; }
+  /* the cover board peeking out round the pages */
+  .book::before{
+    content:''; position:absolute; z-index:-1; inset:-7px -9px -9px; border-radius:7px;
+    background:linear-gradient(90deg, #4a2f17, #6e4824 49.4%, #3b2410 50%, #6e4824 50.6%, #4a2f17);
+    box-shadow:0 14px 34px rgba(40,25,8,.35);
+  }
+  .book.single::before{ background:linear-gradient(90deg, #4a2f17, #6e4824 90%, #3b2410); }
+  .book .om-page{ border-radius:2px; }
+  .book.spread .om-page{ flex:1 1 0; min-width:0; max-width:660px; margin:0; }
+  /* page edges of the stacked leaves on the outer side */
+  .book .om-page.side-left, .book .om-page.side-single{
+    border-radius:4px 0 0 4px;
+    box-shadow:-1px 0 0 #f3ecd6, -2px 1px 0 #d6c9a3, -3px 1px 0 #f1e8cf, -4px 2px 0 #cfc19a, -5px 2px 0 #ede3c7, -6px 3px 0 #c8b98f, 0 6px 16px rgba(40,25,8,.25);
+  }
+  .book .om-page.side-right{
+    border-radius:0 4px 4px 0;
+    box-shadow:1px 0 0 #f3ecd6, 2px 1px 0 #d6c9a3, 3px 1px 0 #f1e8cf, 4px 2px 0 #cfc19a, 5px 2px 0 #ede3c7, 6px 3px 0 #c8b98f, 0 6px 16px rgba(40,25,8,.25);
+  }
+  /* the paper curving down into the spine */
+  .om-page.side-left::after, .om-page.side-right::after, .om-page.side-single::after{
+    content:''; position:absolute; top:0; bottom:0; width:11%; pointer-events:none;
+  }
+  .om-page.side-left::after, .om-page.side-single::after{ right:0; background:linear-gradient(to left, rgba(70,48,14,.30), rgba(70,48,14,.10) 30%, rgba(255,255,255,.10) 70%, rgba(255,255,255,0)); }
+  .om-page.side-right::after{ left:0; background:linear-gradient(to right, rgba(70,48,14,.30), rgba(70,48,14,.10) 30%, rgba(255,255,255,.10) 70%, rgba(255,255,255,0)); }
+  .om-page.side-single::after{ width:7%; }
+
+  /* ---------- a leaf being turned: cut into thin strips so it can bend ---------- */
+  .turn-holder{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+  .turn-clone{ position:absolute; top:0; margin:0 !important; max-width:none !important; flex:none !important; }
+  .turn-cast{ position:absolute; }
+  .turn-leaf{ position:absolute; }
+  .leaf-strip{ position:absolute; top:0; transform-style:preserve-3d; will-change:transform; }
+  .leaf-face{ position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#fdf9ea; }
+  .leaf-face.back{ transform:rotateY(180deg); }
+  .leaf-face.paper{ background:linear-gradient(90deg, #f6efd9, #fbf6e6 40%, #f3ead1); }
+  .leaf-shade{ position:absolute; inset:0; }
 
   /* full-screen reading */
   .fs-exit{ display:none; }
   body.focus-mode header.site, body.focus-mode .page-head, body.focus-mode .toolbar,
   body.focus-mode .legend, body.focus-mode footer, body.focus-mode .attribution{ display:none !important; }
   body.focus-mode{ background:#e3dbc4; }
-  body.focus-mode .reader{ max-width:none; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  body.focus-mode .om-page{ max-width:min(100%, calc((100dvh - 16px) * 0.585)); }
+  body.focus-mode .reader{ max-width:none; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
+  body.focus-mode .book.single{ max-width:min(100%, calc((100dvh - 16px) * 0.585)); }
+  body.focus-mode .book.spread{ width:min(100% - 20px, calc((100dvh - 24px) * 1.17)); }
+  body.focus-mode .book .om-page{ max-width:none; }
   body.focus-mode .fs-exit{
     display:block; position:fixed; z-index:60; bottom:calc(14px + env(safe-area-inset-bottom)); right:14px;
     font-family:'Marcellus'; font-size:12px; background:rgba(31,79,64,.82); color:#faf3e0; border:none;
@@ -372,7 +411,7 @@
     <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
     <button class="tb-btn fsBtn" id="fsBtn" type="button">⛶ Full screen</button>
   </div>
-  <p class="tb-hint">Tip: turn the page by sliding it with your finger (or mouse) like a real page — slide right for the next page, left for the previous one. The ← → arrow keys work too. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
+  <p class="tb-hint">Tip: the mus'haf opens like a real book — two pages side by side on a wide screen, one page on a phone. Turn a page by sliding it with your finger (or mouse): slide right for the next page, left for the previous one, and the page bends over the spine. The ← → arrow keys work too. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
 </div>
 
 <div class="legend" id="guideRoot"></div>
@@ -695,10 +734,8 @@ function renderLines(verses, n, style){
   }).join('');
 }
 
-// size the glyph text so the longest printed line exactly fills the page width
-function fitMushafLines(){
-  const box = reader.querySelector('.om-lines');
-  if (!box) return;
+// size the glyph text so the longest printed line exactly fills the page width (every page on screen)
+function fitLinesBox(box){
   const avail = box.clientWidth;
   if (!avail) return;
   const probe = 40;
@@ -724,8 +761,9 @@ function fitMushafLines(){
     if (w < 0.8 * avail) l.classList.add('centered');
   });
 }
+function fitMushafLines(root = reader){ root.querySelectorAll('.om-lines').forEach(fitLinesBox); }
 let fitRaf = 0;
-window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitMushafLines); });
+window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(onBookResize); });
 
 function groupByChapter(verses){
   const groups = [];
@@ -817,107 +855,297 @@ function renderGroupInteractive(g){
 }
 
 let studyMode = false;
-let currentGroups = null; // cached groups for the page on screen, so toggling a mode needs no refetch
-let currentVerses = null;
 let renderToken = 0;
 
-// Draw the page on screen from the cached verses. The printed-page layout needs the page's
-// glyph font, so flowing text is shown first and swapped for the exact lines once it loads.
-function renderCurrent(){
-  if (!currentVerses) return;
-  const n = currentPage, style = viewStyle, verses = currentVerses, groups = currentGroups;
-  const token = ++renderToken;
-  const first = verses[0];
-  const juz = first.juz_number || 1;
-  const opening = n <= 2;
-  const linesNow = !studyMode && pageFontsReady(n, style);
-  const flowHtml = linesNow
-    ? `<div class="om-lines${hifzMode ? ' hifz-on' : ''}">${renderLines(verses, n, style)}</div>`
-    : `<div class="om-flow${style === 'classic' && !studyMode ? ' plain' : ''}">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>`;
+/* ---------- the open book ----------
+   Wide screens show a two-page spread like the printed mus'haf: the odd page on the right, the even page
+   on the left. Narrow screens show one page. Verses already fetched are kept in memory by style and page. */
+const pageMem = new Map();
+const memKey = (n, style = viewStyle) => `${style}_${n}`;
+const spreadQuery = window.matchMedia('(min-width: 900px) and (orientation: landscape)');
+const isSpread = () => spreadQuery.matches;
+const spreadRight = n => (n % 2 ? n : n - 1);
+// the pages on screen when page n is open, in visual order left → right
+function bookPages(n, spread = isSpread()){
+  if (!spread) return [n];
+  const r = spreadRight(n);
+  return r + 1 <= TOTAL_PAGES ? [r + 1, r] : [r];
+}
+// the page a "next"/"previous" turn opens
+function stepPage(dir, from = currentPage){
+  if (!isSpread()) return from + (dir === 'next' ? 1 : -1);
+  const r = spreadRight(from);
+  return dir === 'next' ? r + 2 : r - 2;
+}
+function viewReady(pages, style = viewStyle){
+  return pages.every(p => pageMem.has(memKey(p, style)) && (studyMode || pageFontsReady(p, style)));
+}
 
-  const body = opening
+function linesHtml(n, style){
+  return `<div class="om-lines${hifzMode ? ' hifz-on' : ''}">${renderLines(pageMem.get(memKey(n, style)), n, style)}</div>`;
+}
+
+function pageHtml(n, style, linesNow, side){
+  const verses = pageMem.get(memKey(n, style));
+  const groups = groupByChapter(verses);
+  const juz = verses[0].juz_number || 1;
+  const flowHtml = linesNow
+    ? linesHtml(n, style)
+    : `<div class="om-flow${style === 'classic' && !studyMode ? ' plain' : ''}">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>`;
+  const body = n <= 2
     ? `<div class="om-illum"><div class="om-illum-box"><div class="om-medallion"><div class="om-body">${flowHtml}</div></div></div></div>`
     : `<div class="om-frame"><div class="om-inner"><div class="om-body">${flowHtml}</div></div></div>`;
-
-  reader.innerHTML = `
-    <div class="om-page${style === 'tajweed' ? ' tajweed' : ''}">
+  return `
+    <div class="om-page side-${side}${style === 'tajweed' ? ' tajweed' : ''}" data-page="${n}">
       <div class="om-head">
         <span class="juz">الجُزْءُ ${JUZ_NAMES_AR[juz - 1]}</span>
         <span class="sname">${surahNameGlyphs(groups[0].chapterId)}</span>
       </div>
       ${body}
       <div class="om-foot">${toArabicNumeral(n)}</div>
-    </div>
+    </div>`;
+}
+
+let renderedKey = '';   // style|pages of the book on screen
+let renderedSpread = null;
+
+// Draw the open book for currentPage from memory. The printed-page layout needs each page's glyph font,
+// so a page whose font isn't loaded yet shows flowing text first and is swapped for the exact lines.
+function renderBook(){
+  const style = viewStyle, spread = isSpread();
+  const pages = bookPages(currentPage, spread);
+  if (!pages.every(p => pageMem.has(memKey(p, style)))) return false;
+  const token = ++renderToken;
+  const sides = pages.length === 2 ? ['left', 'right'] : [spread ? 'right' : 'single'];
+  const waiting = [];
+  const html = pages.map((p, i) => {
+    // Study mode needs individually clickable letters, so it stays on the flowing text.
+    const linesNow = !studyMode && pageFontsReady(p, style);
+    if (!linesNow && !studyMode) waiting.push(p);
+    return pageHtml(p, style, linesNow, sides[i]);
+  }).join('');
+  reader.classList.toggle('spread-mode', spread);
+  reader.innerHTML = `
+    <div class="book ${spread ? 'spread' : 'single'}">${html}</div>
     <p class="attribution">Qur'ān text and line data via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API, set in the King Fahd Complex's page-accurate mus'haf fonts (old Madinah 1405 print${style === 'tajweed' ? ', tajwīd colour edition' : ''}) — every page has the same lines as the printed mus'haf.</p>
   `;
-
-  // Study mode needs individually clickable letters, so it stays on the flowing text.
-  if (linesNow){ fitMushafLines(); return; }
-  if (studyMode) return;
-  loadPageFonts(n, style).then(ok => {
+  renderedKey = `${style}|${pages.join()}`;
+  renderedSpread = spread;
+  fitMushafLines();
+  waiting.forEach(p => loadPageFonts(p, style).then(ok => {
     if (!ok || token !== renderToken) return;
-    const bodyEl = reader.querySelector('.om-body');
+    const pageEl = reader.querySelector(`.book > .om-page[data-page="${p}"]`);
+    const bodyEl = pageEl && pageEl.querySelector('.om-body');
     if (!bodyEl) return;
-    bodyEl.innerHTML = `<div class="om-lines${hifzMode ? ' hifz-on' : ''}">${renderLines(verses, n, style)}</div>`;
-    fitMushafLines();
+    bodyEl.innerHTML = linesHtml(p, style);
+    fitMushafLines(pageEl);
+  }));
+  return true;
+}
+
+/* ---------- turning a leaf ----------
+   The turning leaf is cut into thin vertical strips. Each strip is hinged to the one before it and tilted
+   a little more, so the paper bends and curls like a real page instead of swinging as a flat board.
+   Each strip carries the matching slice of the leaf's front and of its back (the page printed behind it). */
+const LEAF_STRIPS = 10;
+let turn = null;
+
+function pageClone(el, width){
+  const c = el.cloneNode(true);
+  c.classList.add('turn-clone');
+  c.style.width = width + 'px';
+  c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  c.querySelectorAll('[tabindex]').forEach(x => x.removeAttribute('tabindex'));
+  return c;
+}
+
+// Show the book for `target` and lay a bending leaf over it that starts where the old book was.
+function beginTurn(dir, target){
+  const book = reader.querySelector('.book');
+  if (!book || turn) return null;
+  const oldEls = [...book.querySelectorAll(':scope > .om-page')];
+  const rr = reader.getBoundingClientRect();
+  const rectOf = el => { const r = el.getBoundingClientRect(); return { x: r.left - rr.left, y: r.top - rr.top, w: r.width, h: r.height }; };
+  const oldRects = oldEls.map(rectOf);
+  const bookRect = rectOf(book);
+  const prev = { page: currentPage, key: renderedKey, spread: renderedSpread };
+
+  currentPage = target;
+  if (!renderBook()){ currentPage = prev.page; return null; }
+  setPageChrome(target);
+  const newEls = [...reader.querySelectorAll('.book > .om-page')];
+
+  // which leaf turns, what is printed on its back, and which old pages stay visible underneath until covered
+  let spec;
+  if (renderedSpread && oldEls.length === 2 && newEls.length === 2){
+    const [L0, R0] = oldEls, [L1, R1] = newEls;
+    spec = dir === 'next'
+      // next: the left page lifts at its outer edge and folds over the spine onto the right
+      ? { hinge: 'right', rect: oldRects[0], front: L0, back: R1, still: [[R0, oldRects[1]]], from: 0, to: 180 }
+      // previous: the right page folds back over the spine onto the left
+      : { hinge: 'left', rect: oldRects[1], front: R0, back: L1, still: [[L0, oldRects[0]]], from: 0, to: 180 };
+  } else if (!renderedSpread && oldEls.length === 1 && newEls.length === 1){
+    const rect = oldRects[0];
+    spec = dir === 'next'
+      // one page at a time, bound on the right like an Arabic book: the page lifts and turns over to the right
+      ? { hinge: 'right', rect, front: oldEls[0], back: null, still: [], from: 0, to: 180 }
+      // …and the previous page comes back from the right and lies down over it
+      : { hinge: 'right', rect, front: newEls[0], back: null, still: [[oldEls[0], rect]], from: 180, to: 0 };
+  } else return null;
+
+  const holder = document.createElement('div');
+  holder.className = 'turn-holder';
+  for (const [el, r] of spec.still){
+    const c = pageClone(el, r.w);
+    c.style.left = r.x + 'px';
+    c.style.top = r.y + 'px';
+    holder.appendChild(c);
+  }
+  // the shadow the curling leaf casts on the pages under it
+  const cast = document.createElement('div');
+  cast.className = 'turn-cast';
+  Object.assign(cast.style, { left: bookRect.x + 'px', top: bookRect.y + 'px', width: bookRect.w + 'px', height: bookRect.h + 'px' });
+  holder.appendChild(cast);
+
+  const W = spec.rect.w, H = Math.max(spec.rect.h, ...newEls.map(e => e.offsetHeight));
+  const leaf = document.createElement('div');
+  leaf.className = 'turn-leaf';
+  Object.assign(leaf.style, {
+    left: spec.rect.x + 'px', top: spec.rect.y + 'px', width: W + 'px', height: H + 'px',
+    perspective: Math.round(Math.max(1600, W * 3.4)) + 'px',
+    perspectiveOrigin: `${spec.hinge === 'right' ? W : 0}px 50%`,
+  });
+  const right = spec.hinge === 'right';
+  const s = W / LEAF_STRIPS;
+  const strips = [];
+  for (let i = 0; i < LEAF_STRIPS; i++){
+    // strip i counts out from the hinge; each is 1px wider on its free side so no seam shows
+    const fx = right ? W - (i + 1) * s - 1 : i * s;
+    const strip = document.createElement('div');
+    strip.className = 'leaf-strip';
+    Object.assign(strip.style, { left: fx + 'px', width: (s + 1) + 'px', height: H + 'px', transformOrigin: right ? 'right center' : 'left center' });
+    const front = document.createElement('div');
+    front.className = 'leaf-face front';
+    const fc = pageClone(spec.front, W);
+    fc.style.left = -fx + 'px';
+    const fShade = document.createElement('div');
+    fShade.className = 'leaf-shade';
+    front.append(fc, fShade);
+    const back = document.createElement('div');
+    back.className = 'leaf-face back' + (spec.back ? '' : ' paper');
+    if (spec.back){
+      const bx = right ? i * s : W - (i + 1) * s - 1;
+      const bc = pageClone(spec.back, W);
+      bc.style.left = -bx + 'px';
+      back.appendChild(bc);
+    }
+    const bShade = document.createElement('div');
+    bShade.className = 'leaf-shade';
+    back.appendChild(bShade);
+    strip.append(front, back);
+    leaf.appendChild(strip);
+    strips.push({ el: strip, fShade, bShade });
+  }
+  holder.appendChild(leaf);
+  reader.appendChild(holder);
+
+  turn = {
+    ...spec, dir, target, prev, oldEls, holder, cast, strips, W, s, bookRect,
+    hingeX: rr.left + spec.rect.x + (right ? W : 0), angle: spec.from, raf: 0,
+  };
+  setLeafAngle(turn, spec.from);
+  return turn;
+}
+
+// θ = how far the leaf has turned (0 = lying on its own side, 180 = lying over on the other side).
+function setLeafAngle(t, theta){
+  t.angle = theta;
+  const right = t.hinge === 'right';
+  const n = t.strips.length, s = t.s, rad = Math.PI / 180;
+  // the free edge bends further than the spine, and the bend relaxes as the leaf lands
+  const bend = 62 * Math.sin(theta * rad);
+  const phis = [];
+  for (let i = 0; i <= n; i++) phis.push(Math.max(0, Math.min(180, theta + bend * Math.pow(i / n, 1.35))));
+  const dark = phi => {
+    const c = Math.cos(phi * rad);
+    return phi <= 90 ? (1 - c) * 0.42 : (1 + c) * 0.42;
+  };
+  let px = right ? t.W : 0, pz = 0;
+  for (let i = 0; i < n; i++){
+    const phi = (phis[i] + phis[i + 1]) / 2;
+    const rest = right ? t.W - i * s : i * s;
+    t.strips[i].el.style.transform = `translate3d(${(px - rest).toFixed(2)}px,0,${pz.toFixed(2)}px) rotateY(${(right ? phi : -phi).toFixed(2)}deg)`;
+    const a0 = dark(phis[i]).toFixed(3), a1 = dark(phis[i + 1]).toFixed(3);
+    // light falls on the face that is towards the reader; the far edge of each strip continues the shading
+    t.strips[i].fShade.style.background = `linear-gradient(to ${right ? 'left' : 'right'}, rgba(60,40,10,${a0}), rgba(60,40,10,${a1}))`;
+    t.strips[i].bShade.style.background = `linear-gradient(to ${right ? 'right' : 'left'}, rgba(60,40,10,${a0}), rgba(60,40,10,${a1}))`;
+    const c = Math.cos(phi * rad), sn = Math.sin(phi * rad);
+    px += right ? -s * c : s * c;
+    pz += s * sn;
+  }
+  // soft shadow on the paper below, under the leaf's free edge
+  const edge = t.rect.x + px - t.bookRect.x;
+  const k = (0.32 * Math.sin(theta * rad)).toFixed(3);
+  t.cast.style.background = `linear-gradient(to right, rgba(40,25,5,0) ${(edge - 70).toFixed(0)}px, rgba(40,25,5,${k}) ${edge.toFixed(0)}px, rgba(40,25,5,0) ${(edge + 70).toFixed(0)}px)`;
+}
+
+function animateLeaf(t, to, duration, done){
+  cancelAnimationFrame(t.raf);
+  const from = t.angle, t0 = performance.now();
+  const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / duration);
+    setLeafAngle(t, from + (to - from) * ease(k));
+    if (k < 1) t.raf = requestAnimationFrame(step);
+    else done();
+  };
+  t.raf = requestAnimationFrame(step);
+}
+
+// commit: the leaf lands and the new book stays. Otherwise it falls back and the old pages come back.
+function finishTurn(t, commit, duration){
+  const end = commit ? t.to : t.from;
+  const ms = duration || Math.max(180, Math.abs(end - t.angle) * 3.4);
+  animateLeaf(t, end, ms, () => {
+    if (turn === t) turn = null;
+    if (!commit){
+      const book = reader.querySelector('.book');
+      if (book) book.replaceChildren(...t.oldEls);
+      currentPage = t.prev.page;
+      renderedKey = t.prev.key;
+      renderedSpread = t.prev.spread;
+      renderToken++;
+      setPageChrome(currentPage);
+      fitMushafLines();
+    } else prefetchAround(t.target);
+    t.holder.remove();
   });
 }
 
-// Turn the old page away like a sheet of paper, revealing the new page underneath.
-// "next" lifts the page's left edge and swings it over to the right, as in an Arabic mus'haf.
-function playPageTurn(oldEl, dir){
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t = makeTurnSheet(oldEl, dir);
-  if (!t) return;
-  const { holder, shade, newEl } = t;
-  const end = dir === 'next' ? 118 : -118;
-  const opts = { duration: 750, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'forwards' };
-  oldEl.animate([
-    { transform: 'rotateY(0deg)', opacity: 1 },
-    { transform: `rotateY(${end * 0.7}deg)`, opacity: 1, offset: 0.7 },
-    { transform: `rotateY(${end}deg)`, opacity: 0 },
-  ], opts).onfinish = () => holder.remove();
-  shade.animate([{ opacity: 0 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], opts);
-  newEl.animate([{ filter: 'brightness(.88)' }, { filter: 'brightness(1)' }], { duration: 750, easing: 'ease-out' });
+function dropTurn(){
+  if (!turn) return;
+  cancelAnimationFrame(turn.raf);
+  turn.holder.remove();
+  turn = null;
 }
 
-// Put the old page on top of the newly rendered one, hinged on the side it turns around.
-function makeTurnSheet(oldEl, dir){
-  const newEl = reader.querySelector('.om-page');
-  if (!newEl || !oldEl.animate) return null;
-  const holder = document.createElement('div');
-  holder.className = 'turn-holder';
-  holder.style.left = newEl.offsetLeft + 'px';
-  holder.style.top = newEl.offsetTop + 'px';
-  holder.style.width = newEl.offsetWidth + 'px';
-  const shade = document.createElement('div');
-  shade.className = 'turn-shade';
-  shade.style.background = dir === 'next'
-    ? 'linear-gradient(to left, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))'
-    : 'linear-gradient(to right, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))';
-  oldEl.appendChild(shade);
-  holder.appendChild(oldEl);
-  reader.appendChild(holder);
-  oldEl.style.transformOrigin = dir === 'next' ? 'right center' : 'left center';
-  return { holder, shade, newEl };
-}
-
-// neighbouring pages whose verses and fonts are already loaded, so a finger can turn to them instantly
-const readyPages = new Map();
+// neighbouring pages are fetched (with their fonts) ahead of time, so a finger can turn to them instantly
 function prefetchAround(n){
   const style = viewStyle;
-  for (const p of [n + 1, n - 1]){
-    if (p < 1 || p > TOTAL_PAGES || readyPages.has(`${style}_${p}`)) continue;
-    Promise.all([fetchPage(p, style), loadPageFonts(p, style)])
-      .then(([verses]) => { if (verses.length) readyPages.set(`${style}_${p}`, verses); })
-      .catch(() => {});
+  const pages = [...bookPages(stepPage('next', n)), ...bookPages(stepPage('prev', n))];
+  for (const p of pages){
+    if (p < 1 || p > TOTAL_PAGES || pageMem.has(memKey(p, style))) continue;
+    fetchPage(p, style).then(verses => {
+      if (verses.length) pageMem.set(memKey(p, style), verses);
+      return loadPageFonts(p, style);
+    }).catch(() => {});
   }
 }
 
 function setPageChrome(n){
   pageInput.value = n;
-  prevBtn.disabled = n <= 1;
-  nextBtn.disabled = n >= TOTAL_PAGES;
+  prevBtn.disabled = stepPage('prev', n) < 1;
+  nextBtn.disabled = stepPage('next', n) > TOTAL_PAGES;
   const url = new URL(location.href);
   url.searchParams.set('page', n);
   history.replaceState(null, '', url);
@@ -926,41 +1154,53 @@ function setPageChrome(n){
   juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
 }
 
-function applyPage(n, verses){
-  currentPage = n;
-  currentVerses = verses;
-  currentGroups = groupByChapter(verses);
-  setPageChrome(n);
-  renderCurrent();
-}
-
-async function loadPage(n){
+async function loadPage(n, opts = {}){
   n = Math.min(TOTAL_PAGES, Math.max(1, n));
+  const style = viewStyle, spread = isSpread();
+  const want = bookPages(n, spread);
+  const key = `${style}|${want.join()}`;
+  if (!opts.force && key === renderedKey && renderedSpread === spread && reader.querySelector('.book')){
+    currentPage = n;
+    setPageChrome(n);
+    return;
+  }
+  dropTurn();
   const fromPage = currentPage;
+  const oldPages = renderedKey.startsWith(style + '|') && renderedSpread === spread ? renderedKey.split('|')[1].split(',').map(Number) : null;
+  const animate = opts.animate !== false && oldPages && reader.querySelector('.book') &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dir = oldPages && Math.max(...want) > Math.max(...oldPages) ? 'next' : 'prev';
   currentPage = n;
   setPageChrome(n);
-
   hideHarfPopup();
-  // keep the current page on screen while the next one loads, so it can be turned like paper
-  const oldPage = reader.querySelector('.om-page');
-  const turn = oldPage && fromPage !== n ? (n > fromPage ? 'next' : 'prev') : null;
-  if (oldPage) reader.classList.add('busy');
+
+  // keep the current pages on screen while the new ones load, so they can be turned like a book
+  if (reader.querySelector('.book')) reader.classList.add('busy');
   else reader.innerHTML = `<div class="state-box"><h3>Loading page ${n}…</h3><p>Fetching from Quran.com.</p></div>`;
 
   try {
-    const style = viewStyle;
-    const verses = await fetchPage(n, style);
+    const lists = await Promise.all(want.map(p => fetchPage(p, style)));
     if (currentPage !== n || viewStyle !== style) return;
-    if (!verses.length) throw new Error('No verses returned for this page.');
-    if (!studyMode) await Promise.race([loadPageFonts(n, style), new Promise(r => setTimeout(r, 1500))]);
-    if (currentPage !== n || viewStyle !== style) return;
-    applyPage(n, verses);
+    lists.forEach((verses, i) => {
+      if (!verses.length) throw new Error(`No verses returned for page ${want[i]}.`);
+      pageMem.set(memKey(want[i], style), verses);
+    });
+    if (!studyMode) await Promise.race([Promise.all(want.map(p => loadPageFonts(p, style))), new Promise(r => setTimeout(r, 1500))]);
+    if (currentPage !== n || viewStyle !== style || turn) return;
     reader.classList.remove('busy');
-    if (turn) playPageTurn(oldPage, turn);
-    window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
+    let t = null;
+    if (animate){
+      currentPage = fromPage;
+      t = beginTurn(dir, n);
+      if (!t) currentPage = n;
+    }
+    if (t) finishTurn(t, true, 1000);
+    else renderBook();
+    if (!document.body.classList.contains('focus-mode')) window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
     prefetchAround(n);
   } catch (err) {
     reader.classList.remove('busy');
+    renderedKey = '';
     reader.innerHTML = `
       <div class="state-box error">
         <h3>Couldn't load page ${n}</h3>
@@ -973,78 +1213,58 @@ async function loadPage(n){
   }
 }
 
-prevBtn.addEventListener('click', () => loadPage(currentPage - 1));
-nextBtn.addEventListener('click', () => loadPage(currentPage + 1));
+// switching between one page and the two-page spread (rotating a tablet, resizing a window)
+function onBookResize(){
+  if (turn || !reader.querySelector('.book')) return fitMushafLines();
+  if (isSpread() !== renderedSpread){
+    if (!renderBook()) loadPage(currentPage, { animate: false, force: true });
+    setPageChrome(currentPage);
+    prefetchAround(currentPage);
+  } else fitMushafLines();
+}
+spreadQuery.addEventListener?.('change', onBookResize);
+
+function turnBy(dir){
+  const target = stepPage(dir);
+  if (target < 1 || target > TOTAL_PAGES) return;
+  loadPage(target);
+}
+prevBtn.addEventListener('click', () => turnBy('prev'));
+nextBtn.addEventListener('click', () => turnBy('next'));
 goBtn.addEventListener('click', () => loadPage(parseInt(pageInput.value, 10) || 1));
 pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadPage(parseInt(pageInput.value, 10) || 1); });
 surahSelect.addEventListener('change', () => { if (surahSelect.value) loadPage(parseInt(surahSelect.value, 10)); });
 juzSelect.addEventListener('change', () => { if (juzSelect.value) loadPage(parseInt(juzSelect.value, 10)); });
 document.addEventListener('keydown', e => {
-  if (document.activeElement === pageInput) return;
-  if (e.key === 'ArrowRight') loadPage(currentPage - 1);
-  if (e.key === 'ArrowLeft') loadPage(currentPage + 1);
+  if (document.activeElement === pageInput || drag) return;
+  if (e.key === 'ArrowRight') turnBy('prev');
+  if (e.key === 'ArrowLeft') turnBy('next');
 });
 
-/* ---------- turn the page by sliding it, like paper ----------
-   Slide right = next page (the left edge lifts and folds over to the right, as in an Arabic mus'haf),
-   slide left = previous page. The sheet follows the finger; let go past ~30% (or flick) to turn. */
+/* ---------- turn the page by sliding it, like a book ----------
+   Slide right = next page (the left edge lifts and the leaf folds over to the right, as in an Arabic mus'haf),
+   slide left = previous page. The leaf follows the finger; let go once it is well lifted (or flick) to turn. */
 let drag = null;
-let dragTurn = null;
 let suppressClick = false;
 
-function startDragTurn(dir, target){
-  const verses = readyPages.get(`${viewStyle}_${target}`);
-  const oldEl = reader.querySelector('.om-page');
-  if (!verses || !oldEl || dragTurn) return false;
-  const oldState = { page: currentPage, verses: currentVerses };
-  hideHarfPopup();
-  applyPage(target, verses);
-  const t = makeTurnSheet(oldEl, dir);
-  if (!t){ applyPage(oldState.page, oldState.verses); return false; }
-  oldEl.classList.add('dragging');
-  const r = t.newEl.getBoundingClientRect();
-  dragTurn = { ...t, oldEl, dir, oldState, target, width: r.width, hingeX: dir === 'next' ? r.right : r.left, angle: 0 };
-  return true;
-}
-
-function setTurnAngle(t, angle){
-  t.angle = angle;
-  t.oldEl.style.transform = `rotateY(${angle}deg)`;
-  const a = Math.abs(angle);
-  if (a > 90){
-    // past upright we are looking at the back of the sheet: plain paper, lit from the spine
-    t.shade.style.background = t.dir === 'next'
-      ? 'linear-gradient(to right, #e9dfc2, #fbf6e6)'
-      : 'linear-gradient(to left, #e9dfc2, #fbf6e6)';
-    t.shade.style.opacity = 1;
-  } else {
-    t.shade.style.background = t.dir === 'next'
-      ? 'linear-gradient(to left, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))'
-      : 'linear-gradient(to right, rgba(0,0,0,0) 35%, rgba(60,40,10,.45))';
-    t.shade.style.opacity = Math.min(1, a / 75);
+function angleFromFinger(t, x){
+  const deg = c => Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+  if (t.from === 180){
+    // the previous page comes back from the right: its edge travels from far right to the page's left edge
+    const left = t.hingeX - t.W;
+    const span = Math.max(60, drag.x0 - left);
+    const edge = t.hingeX + t.W - (drag.x0 - x) * (2 * t.W / span);
+    return deg((t.hingeX - edge) / t.W);
   }
-}
-
-function endDragTurn(commit){
-  const t = dragTurn;
-  dragTurn = null;
-  const sign = t.dir === 'next' ? 1 : -1;
-  const to = commit ? 178 * sign : 0;
-  const duration = Math.max(160, Math.abs(to - t.angle) * 2.6);
-  const frames = commit
-    ? [{ transform: `rotateY(${t.angle}deg)`, opacity: 1 }, { transform: `rotateY(${to}deg)`, opacity: 0 }]
-    : [{ transform: `rotateY(${t.angle}deg)` }, { transform: 'rotateY(0deg)' }];
-  if (!commit) setTurnAngle(t, Math.min(Math.abs(t.angle), 89) * sign);
-  const anim = t.oldEl.animate(frames, { duration, easing: 'cubic-bezier(.3,.6,.35,1)', fill: 'forwards' });
-  anim.onfinish = () => {
-    if (commit){ t.holder.remove(); prefetchAround(t.target); }
-    else { applyPage(t.oldState.page, t.oldState.verses); t.holder.remove(); }
-  };
+  // keep the leaf's lifted edge under the finger: projected edge = hinge ∓ width·cos θ
+  const sign = t.hinge === 'right' ? 1 : -1;
+  const span = Math.max(40, Math.abs(t.hingeX - drag.x0));
+  return deg((t.hingeX - x) * sign / span);
 }
 
 reader.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if (!e.target.closest('.om-page') || e.target.closest('.turn-holder') || dragTurn) return;
+  if (!e.target.closest('.book .om-page') || e.target.closest('.turn-holder') || turn) return;
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), active: false };
 });
 reader.addEventListener('pointermove', e => {
@@ -1054,20 +1274,15 @@ reader.addEventListener('pointermove', e => {
     if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)){ drag = null; return; }
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     drag.dir = dx > 0 ? 'next' : 'prev';
-    drag.target = currentPage + (drag.dir === 'next' ? 1 : -1);
+    drag.target = stepPage(drag.dir);
     if (drag.target < 1 || drag.target > TOTAL_PAGES){ drag = null; return; }
-    // if the page isn't preloaded yet, still honour the gesture and turn when the finger lifts
-    drag.active = startDragTurn(drag.dir, drag.target) ? 'live' : 'pending';
+    hideHarfPopup();
+    // if the pages aren't preloaded yet, still honour the gesture and turn when the finger lifts
+    drag.active = viewReady(bookPages(drag.target)) && beginTurn(drag.dir, drag.target) ? 'live' : 'pending';
     try { reader.setPointerCapture(e.pointerId); } catch (err) {}
   }
   e.preventDefault();
-  if (drag.active === 'live' && dragTurn){
-    // keep the sheet's lifted edge under the finger: projected edge = hinge − width·cos(angle)
-    const sign = drag.dir === 'next' ? 1 : -1;
-    const span = Math.max(40, Math.abs(dragTurn.hingeX - drag.x0));
-    const f = Math.max(-1, Math.min(1, (dragTurn.hingeX - e.clientX) * sign / span));
-    setTurnAngle(dragTurn, Math.acos(f) * 180 / Math.PI * sign);
-  }
+  if (drag.active === 'live' && turn) setLeafAngle(turn, angleFromFinger(turn, e.clientX));
 });
 function finishPointer(e){
   if (!drag || e.pointerId !== drag.id) return;
@@ -1079,10 +1294,10 @@ function finishPointer(e){
   const sign = d.dir === 'next' ? 1 : -1;
   const dx = (e.clientX - d.x0) * sign;
   const speed = dx / Math.max(1, performance.now() - d.t0);
-  const lifted = dragTurn ? Math.abs(dragTurn.angle) > 55 : dx > reader.clientWidth * 0.28;
+  const lifted = d.active === 'live' && turn ? Math.abs(turn.angle - turn.from) > 55 : dx > reader.clientWidth * 0.28;
   const commit = e.type === 'pointerup' && (lifted || (speed > 0.45 && dx > 40));
   if (d.active === 'pending'){ if (commit) loadPage(d.target); return; }
-  if (dragTurn) endDragTurn(commit);
+  if (turn) finishTurn(turn, commit);
 }
 reader.addEventListener('pointerup', finishPointer);
 reader.addEventListener('pointercancel', finishPointer);
@@ -1099,7 +1314,7 @@ function setFocusMode(on){
   if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
   if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (on) window.scrollTo(0, 0);
-  requestAnimationFrame(fitMushafLines);
+  requestAnimationFrame(onBookResize);
 }
 fsBtn.addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
 document.getElementById('fsExit').addEventListener('click', () => setFocusMode(false));
@@ -1111,7 +1326,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- re-render the current page from cache (no refetch) after a mode toggle ---------- */
-function rerenderCurrentPage(){ renderCurrent(); }
+function rerenderCurrentPage(){ dropTurn(); if (!renderBook()) loadPage(currentPage, { animate: false, force: true }); }
 
 /* ---------- classic black print vs tajwīd colours ---------- */
 const colourBtn = document.getElementById('colourBtn');
@@ -1121,7 +1336,7 @@ colourBtn.addEventListener('click', () => {
   try { localStorage.setItem('qreader_style', viewStyle); } catch (e) {}
   colourBtn.classList.toggle('active', viewStyle === 'tajweed');
   hideHarfPopup();
-  loadPage(currentPage);
+  loadPage(currentPage, { animate: false, force: true });
 });
 
 /* ---------- study mode toggle ---------- */
