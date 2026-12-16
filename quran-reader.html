@@ -112,7 +112,14 @@
     font-size:13.5px; font-family:'Cormorant Garamond';
   }
   .legend-grid span{ display:inline-flex; align-items:center; gap:6px; }
-  .legend-grid i{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .legend-grid i{ width:12px; height:12px; border-radius:50%; display:inline-block; flex:none; }
+  .legend-section{ background:#fff; border:1px solid var(--gold-soft); border-radius:12px; padding:10px 16px; margin:8px 0; text-align:start; }
+  .legend-section summary{ text-align:center; }
+  .guide-table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  .guide-table th{ font-family:'Marcellus'; font-size:12px; color:var(--gold); text-transform:uppercase; letter-spacing:.03em; text-align:start; padding:4px 8px; border-bottom:1.5px solid var(--gold-soft); }
+  .guide-table td{ padding:6px 8px; border-bottom:1px solid rgba(169,124,37,.12); vertical-align:top; }
+  .guide-table .ar{ font-family:'Amiri'; font-size:19px; }
+  .guide-letters{ font-family:'Amiri'; font-size:17px; color:var(--ink-navy); }
 
   /* ---------- the mus'haf page itself ---------- */
   .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; }
@@ -177,10 +184,14 @@
   }
   .mushaf-line::-webkit-scrollbar{ display:none; }
 
-  /* tajweed colours — same palette as /t1presentation */
+  /* tajweed colours — extends the /t1presentation palette with every distinct rule */
   .t-ghunnah{ color:#2e7d32; }
-  .t-idgham{ color:#00897b; }
+  .t-idgham-gh{ color:#00897b; }
+  .t-idgham-nogh{ color:#558b2f; }
+  .t-idgham-shafawi{ color:#00695c; }
+  .t-idgham-mutaj{ color:#37474f; }
   .t-ikhfa{ color:#ef6c00; }
+  .t-ikhfa-shafawi{ color:#f9a825; }
   .t-iqlab{ color:#8e24aa; }
   .t-shams{ color:#c2185b; }
   .t-silent{ color:#b0b0b0; }
@@ -188,6 +199,29 @@
   .t-maddl{ color:#6a1b9a; }
   .t-maddx{ color:#b71c1c; }
   .t-qalqalah{ color:#6d4c00; font-weight:700; }
+
+  /* clickable harf (study mode) */
+  .harf{ cursor:pointer; border-radius:4px; transition:background .1s; }
+  .harf:hover, .harf:focus-visible{ background:rgba(169,124,37,.18); outline:none; }
+  .harf-popup{
+    position:fixed; z-index:200; max-width:320px; background:#fffdf7;
+    border:1.5px solid var(--gold); border-radius:14px; padding:16px 18px;
+    box-shadow:0 14px 34px rgba(40,30,10,.28); font-family:'Cormorant Garamond';
+  }
+  .harf-popup .hp-close{
+    position:absolute; top:8px; right:10px; border:none; background:none; cursor:pointer;
+    font-size:18px; color:#9c8a66; line-height:1; padding:4px;
+  }
+  .harf-popup .hp-letter{ font-family:'Amiri'; font-size:34px; text-align:center; margin:0 0 4px; color:var(--ink-navy); }
+  .harf-popup .hp-name{ text-align:center; font-family:'Marcellus'; font-size:14px; color:var(--gold); margin:0 0 10px; }
+  .harf-popup h4{ font-family:'Marcellus'; font-size:13px; color:var(--green); margin:10px 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+  .harf-popup p{ font-size:15px; margin:0 0 2px; line-height:1.45; }
+  .harf-popup .hp-rule{ border-top:1px dashed var(--gold-soft); margin-top:10px; padding-top:8px; }
+  .harf-popup .hp-rule .swatch{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:6px; }
+  .harf-popup .hp-chips{ display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 6px; }
+  .harf-popup .hp-chip{ font-size:12.5px; background:var(--green-bg); color:var(--green-dark); padding:3px 9px; border-radius:12px; }
+
+  .studyBtn.active{ background:var(--gold); }
 
   .mushaf-footer-num{ text-align:center; margin-top:6px; }
   .mushaf-footer-num .big{ font-family:'Amiri'; font-size:22px; color:var(--gold); display:block; }
@@ -262,26 +296,16 @@
   <div class="tb-group">
     <select class="tb-select" id="juzSelect" aria-label="Jump to juz'"></select>
   </div>
-  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page.</p>
+  <div class="tb-group">
+    <button class="tb-btn studyBtn" id="studyBtn" type="button">🎓 Study mode</button>
+  </div>
+  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj.</p>
 </div>
 
-<details class="legend">
-  <summary>Tajwīd colour legend</summary>
-  <div class="legend-grid">
-    <span><i style="background:#2e7d32"></i> Ghunnah</span>
-    <span><i style="background:#00897b"></i> Idghām</span>
-    <span><i style="background:#ef6c00"></i> Ikhfā'</span>
-    <span><i style="background:#8e24aa"></i> Iqlāb</span>
-    <span><i style="background:#c2185b"></i> Shamsiyyah lām</span>
-    <span><i style="background:#b0b0b0"></i> Silent / hamzat waṣl</span>
-    <span><i style="background:#e53935"></i> Madd (2 counts)</span>
-    <span><i style="background:#6a1b9a"></i> Madd jā'iz (4–5 counts)</span>
-    <span><i style="background:#b71c1c"></i> Madd lāzim/wājib (6 counts)</span>
-    <span><i style="background:#6d4c00"></i> Qalqalah</span>
-  </div>
-</details>
+<div class="legend" id="guideRoot"></div>
 
 <div class="reader" id="reader"></div>
+<div class="harf-popup" id="harfPopup" hidden></div>
 
 <footer>
   <div class="flinks">
@@ -338,9 +362,12 @@ const BASMALAH_TAJWEED = 'بِسْمِ <tajweed class=ham_wasl>ٱ</tajweed>لل�
 
 const TAJWEED_CLASS_MAP = {
   ghunnah:'t-ghunnah',
-  idgham_ghunnah:'t-idgham', idgham_wo_ghunnah:'t-idgham', idgham_shafawi:'t-idgham',
-  idgham_mutajanisayn:'t-idgham', idgham_mutaqaribi:'t-idgham',
-  ikhafa:'t-ikhfa', ikhafa_shafawi:'t-ikhfa',
+  idgham_ghunnah:'t-idgham-gh',
+  idgham_wo_ghunnah:'t-idgham-nogh',
+  idgham_shafawi:'t-idgham-shafawi',
+  idgham_mutajanisayn:'t-idgham-mutaj', idgham_mutaqaribi:'t-idgham-mutaj',
+  ikhafa:'t-ikhfa',
+  ikhafa_shafawi:'t-ikhfa-shafawi',
   iqlab:'t-iqlab',
   laam_shamsiyah:'t-shams',
   ham_wasl:'t-silent', slnt:'t-silent',
@@ -348,6 +375,112 @@ const TAJWEED_CLASS_MAP = {
   madda_necessary:'t-maddx', madda_obligatory:'t-maddx',
   qalaqah:'t-qalqalah',
 };
+
+// Full description of every rule the API tags, used by the top guide and the harf popup.
+const RULE_INFO = {
+  ghunnah:        { ar:'الغُنَّة (مُشَدَّدة)', en:"Ghunnah (mushaddad nūn/mīm)", cls:'t-ghunnah', desc:"A doubled (mushaddad) ن or م is held with a 2-count nasal hum through the nose." },
+  idgham_ghunnah: { ar:'إدغام بغُنَّة', en:"Idghām ma'al-ghunnah", cls:'t-idgham-gh', desc:"Nūn sākinah/tanwīn merges into a following ي ن م و with a 2-count nasal hum." },
+  idgham_wo_ghunnah:{ ar:'إدغام بِلا غُنَّة', en:"Idghām bilā ghunnah", cls:'t-idgham-nogh', desc:"Nūn sākinah/tanwīn merges fully into a following ل or ر — no nasal hum." },
+  idgham_shafawi: { ar:'إدغام شَفَوي', en:"Idghām shafawī", cls:'t-idgham-shafawi', desc:"Mīm sākinah merges into a following م, held 2 counts with a nasal hum (lips)." },
+  idgham_mutajanisayn:{ ar:'إدغام مُتَجانِسَين', en:"Idghām mutajānisayn", cls:'t-idgham-mutaj', desc:"Two letters that share a makhraj but differ in ṣifah merge into one (e.g. ت into ط)." },
+  idgham_mutaqaribi:{ ar:'إدغام مُتَقارِبَين', en:"Idghām mutaqāribayn", cls:'t-idgham-mutaj', desc:"Two letters with close (but not identical) makhraj and ṣifāt merge into one (e.g. ق into ك)." },
+  ikhafa:         { ar:'إخفاء حَقيقي', en:"Ikhfā' ḥaqīqī", cls:'t-ikhfa', desc:"Nūn sākinah/tanwīn is hidden — pronounced neither fully clear nor merged — with a 2-count nasal hum, before one of 15 letters." },
+  ikhafa_shafawi: { ar:'إخفاء شَفَوي', en:"Ikhfā' shafawī", cls:'t-ikhfa-shafawi', desc:"Mīm sākinah is hidden (lips lightly closed) before a following ب, with a nasal hum." },
+  iqlab:          { ar:'إقلاب', en:"Iqlāb", cls:'t-iqlab', desc:"Nūn sākinah/tanwīn is converted to a hidden م sound before ب, with a nasal hum and a small م mark written above." },
+  laam_shamsiyah: { ar:'لام شَمسِيّة', en:"Lām shamsiyyah", cls:'t-shams', desc:"The ل of ال is not pronounced — it assimilates into one of the 14 'sun' letters that follow, which is then doubled." },
+  ham_wasl:       { ar:'هَمزة الوَصل', en:"Hamzat al-waṣl", cls:'t-silent', desc:"A connecting hamza, pronounced only when starting recitation here; silent and dropped when continuing from the previous word." },
+  slnt:           { ar:'حرف ساكن صامت', en:"Silent letter", cls:'t-silent', desc:"Written but not pronounced in this position (e.g. the extra alif after the wāw of the plural)." },
+  madda_normal:   { ar:'مَدّ طبيعي', en:"Madd ṭabī'ī (natural)", cls:'t-madd', desc:"A plain vowel-extension letter (ا و ي) held for 2 counts, with nothing after it that would lengthen it further." },
+  madda_permissible:{ ar:"مَدّ جائز", en:"Madd jā'iz / munfaṣil / badal", cls:'t-maddl', desc:"A madd that may be held 2, 4 or 5 counts — typically because a hamzah follows in the next word, or precedes the madd letter." },
+  madda_necessary:{ ar:'مَدّ لازِم', en:"Madd lāzim", cls:'t-maddx', desc:"A madd followed by a sukūn or shaddah in the same word — always held the full 6 counts." },
+  madda_obligatory:{ ar:'مَدّ واجِب مُتَّصِل', en:"Madd wājib muttaṣil", cls:'t-maddx', desc:"A madd letter followed by a hamzah within the very same word — held 4–5 counts, never shortened." },
+  qalaqah:        { ar:'قَلقَلة', en:"Qalqalah", cls:'t-qalqalah', desc:"One of ق ط ب ج د with a sukūn produces a small echoing 'bounce' of sound at the point of articulation." },
+};
+
+// ===== Letters: makhraj (point of articulation) + sifāt (characteristics) =====
+const MAKHRAJ_INFO = {
+  jawf:        { ar:'الجَوف', en:"Al-Jawf — the oral cavity", desc:"No fixed contact point; air passes freely through the open mouth/throat. Home of the three madd (vowel-extension) letters." },
+  halq_aqsa:   { ar:'أقصى الحلق', en:"Aqṣal-ḥalq — deepest throat", desc:"The farthest part of the throat, nearest the chest." },
+  halq_wasat:  { ar:'وسط الحلق', en:"Wasaṭ al-ḥalq — middle throat", desc:"The middle of the throat." },
+  halq_adna:   { ar:'أدنى الحلق', en:"Adnal-ḥalq — nearest throat", desc:"The part of the throat closest to the mouth." },
+  lisan_qaf:   { ar:'أقصى اللسان', en:"Aqṣal-lisān (with the soft palate)", desc:"The very back of the tongue, raised to meet the soft palate." },
+  lisan_kaf:   { ar:'أقصى اللسان (أسفل قليلاً)', en:"Aqṣal-lisān, slightly forward", desc:"The back of the tongue, just forward of qāf's point, meeting the hard palate." },
+  lisan_wasat: { ar:'وسط اللسان', en:"Wasaṭ al-lisān — middle of the tongue", desc:"The middle of the tongue against the middle of the palate." },
+  lisan_dad:   { ar:'حافة اللسان', en:"Edge of the tongue (with the molars)", desc:"One edge of the tongue (usually the left) against the upper molars — the most distinctive Arabic sound." },
+  lisan_lam:   { ar:'حافة اللسان (أمام ذلك)', en:"Edge of the tongue, further forward", desc:"The edge of the tongue, forward of ḍād's point, against the gum ridge." },
+  lisan_noon:  { ar:'طرف اللسان', en:"Tip of the tongue", desc:"The very tip of the tongue, just below lām's point, against the gum ridge." },
+  lisan_ra:    { ar:'طرف اللسان (بانحراف)', en:"Tip of the tongue, with a slight curl", desc:"Close to nūn's point, but with the tongue curled slightly and a light trill." },
+  lisan_tad:   { ar:'طرف اللسان مع أصول الثنايا', en:"Tip of the tongue + base of the upper front teeth", desc:"The tongue-tip meets the base/root of the upper incisors." },
+  lisan_sas:   { ar:'طرف اللسان مع أطراف الثنايا', en:"Tip of the tongue + edges of the upper front teeth", desc:"A narrow whistling channel between the tongue-tip and the edge of the upper incisors." },
+  lisan_thdh:  { ar:'طرف اللسان بين الثنايا', en:"Tip of the tongue between the front teeth", desc:"The tongue-tip protrudes slightly between the upper and lower front teeth." },
+  shafah_fa:   { ar:'باطن الشفة السفلى', en:"Inner lower lip + upper front teeth", desc:"The inside of the lower lip touches the edge of the upper incisors." },
+  shafah_both: { ar:'الشفتان', en:"Ash-shafatān — both lips", desc:"The two lips meet (ب م) or round (و)." },
+  khayshum:    { ar:'الخَيشوم', en:"Al-khayshūm — the nasal cavity", desc:"Not a letter's own point — this is where the nasal hum (ghunnah) resonates whenever one is required." },
+};
+
+const SIFAT_INFO = {
+  hams:     { ar:'هَمس', en:'Hams — whispered', pair:'jahr', desc:"Breath flows freely with the sound; the vocal cords do not vibrate." },
+  jahr:     { ar:'جَهر', en:'Jahr — voiced', pair:'hams', desc:"The vocal cords vibrate and breath is withheld as the letter is pronounced." },
+  shidda:   { ar:'شِدّة', en:'Shiddah — complete stop', pair:'rakhawah', desc:"Sound is fully blocked at the point of articulation, then released sharply." },
+  tawassut: { ar:'تَوَسُّط', en:'Tawassuṭ — intermediate', pair:'rakhawah', desc:"Neither a full stop nor a full flow — the sound is partially blocked." },
+  rakhawah: { ar:'رَخاوة', en:'Rakhāwah — complete flow', pair:'shidda', desc:"Sound flows freely and continuously at the point of articulation." },
+  istila:   { ar:'اِستِعلاء', en:"Isti'lā' — raised (heavy)", pair:'istifal', desc:"The back of the tongue rises toward the palate, giving the letter a heavy, full sound." },
+  istifal:  { ar:'اِستِفال', en:"Istifāl — lowered (light)", pair:'istila', desc:"The tongue stays low in the mouth, giving the letter a light sound." },
+  itbaq:    { ar:'إطباق', en:'Iṭbāq — enclosure', pair:'infitah', desc:"The tongue presses flat up against the palate, trapping the sound between tongue and palate." },
+  infitah:  { ar:'انفِتاح', en:'Infitāḥ — openness', pair:'itbaq', desc:"The tongue separates from the palate, leaving an open channel for air." },
+  idhlaq:   { ar:'إذلاق', en:"Idhlāq — fluent/sharp", pair:'ismat', desc:"Pronounced with the very tip of the tongue or the lips, so it comes out swiftly and easily." },
+  ismat:    { ar:'إصمات', en:'Iṣmāt — restrained', pair:'idhlaq', desc:"Heavier on the tongue, so these letters rarely cluster alone in a four-letter Arabic root." },
+  safeer:   { ar:'صَفير', en:'Ṣafīr — whistling', desc:"A sharp whistling sound as air is forced through a narrow channel — unique to ص ز س." },
+  qalqalah: { ar:'قَلقَلة', en:'Qalqalah — echoing bounce', desc:"When this letter carries a sukūn, the point of articulation produces a small bounce of sound — unique to ق ط ب ج د." },
+  leen:     { ar:'لين', en:'Līn — softness', desc:"و or ي, sākin and preceded by a fatḥah, produced with ease, without pressure in the mouth." },
+  inhiraf:  { ar:'انحِراف', en:'Inḥirāf — deviation', desc:"The sound is deflected toward the tip or edge of the tongue, toward the point of a neighbouring letter — unique to ل ر." },
+  takrir:   { ar:'تَكرير', en:'Takrīr — trilling', desc:"The tip of the tongue vibrates — present in ر, but deliberately minimised, never rolled heavily." },
+  tafashi:  { ar:'تَفَشّي', en:'Tafashshī — spreading', desc:"Breath spreads widely across the mouth as it is pronounced — unique to ش." },
+  istitala: { ar:'استِطالة', en:'Istiṭālah — elongation', desc:"The sound is drawn along the full edge of the tongue to its tip — unique to ض." },
+  ghunnah:  { ar:'غُنَّة ذاتية', en:'Inherent ghunnah', desc:"A light nasal resonance present in every ن and م, intensified in specific tajwīd rules (see Ghunnah, Idghām, Ikhfā', Iqlāb)." },
+};
+
+// [char, name, makhrajKey, [sifatKeys...]]
+const LETTER_TABLE = [
+  ['ء', "Hamzah", 'halq_aqsa', ['jahr','shidda','istifal','infitah','ismat']],
+  ['ٱ', "Hamzat al-waṣl", 'halq_aqsa', ['jahr','shidda','istifal','infitah','ismat']],
+  ['ا', "Alif (madd letter)", 'jawf', ['jahr','rakhawah','istifal','infitah','ismat']],
+  ['ب', "Bā'", 'shafah_both', ['jahr','shidda','istifal','infitah','idhlaq','qalqalah']],
+  ['ت', "Tā'", 'lisan_tad', ['hams','shidda','istifal','infitah','ismat']],
+  ['ث', "Thā'", 'lisan_thdh', ['hams','rakhawah','istifal','infitah','ismat']],
+  ['ج', "Jīm", 'lisan_wasat', ['jahr','shidda','istifal','infitah','ismat','qalqalah']],
+  ['ح', "Ḥā'", 'halq_wasat', ['hams','rakhawah','istifal','infitah','ismat']],
+  ['خ', "Khā'", 'halq_adna', ['hams','rakhawah','istila','infitah','ismat']],
+  ['د', "Dāl", 'lisan_tad', ['jahr','shidda','istifal','infitah','ismat','qalqalah']],
+  ['ذ', "Dhāl", 'lisan_thdh', ['jahr','rakhawah','istifal','infitah','ismat']],
+  ['ر', "Rā'", 'lisan_ra', ['jahr','tawassut','istifal','infitah','idhlaq','inhiraf','takrir']],
+  ['ز', "Zāy", 'lisan_sas', ['jahr','rakhawah','istifal','infitah','ismat','safeer']],
+  ['س', "Sīn", 'lisan_sas', ['hams','rakhawah','istifal','infitah','ismat','safeer']],
+  ['ش', "Shīn", 'lisan_wasat', ['hams','rakhawah','istifal','infitah','ismat','tafashi']],
+  ['ص', "Ṣād", 'lisan_sas', ['hams','rakhawah','istila','itbaq','ismat','safeer']],
+  ['ض', "Ḍād", 'lisan_dad', ['jahr','rakhawah','istila','itbaq','ismat','istitala']],
+  ['ط', "Ṭā'", 'lisan_tad', ['jahr','shidda','istila','itbaq','ismat','qalqalah']],
+  ['ظ', "Ẓā'", 'lisan_thdh', ['jahr','rakhawah','istila','itbaq','ismat']],
+  ['ع', "'Ayn", 'halq_wasat', ['jahr','tawassut','istifal','infitah','ismat']],
+  ['غ', "Ghayn", 'halq_adna', ['jahr','rakhawah','istila','infitah','ismat']],
+  ['ف', "Fā'", 'shafah_fa', ['hams','rakhawah','istifal','infitah','idhlaq']],
+  ['ق', "Qāf", 'lisan_qaf', ['jahr','shidda','istila','infitah','ismat','qalqalah']],
+  ['ك', "Kāf", 'lisan_kaf', ['hams','shidda','istifal','infitah','ismat']],
+  ['ل', "Lām", 'lisan_lam', ['jahr','tawassut','istifal','infitah','idhlaq','inhiraf']],
+  ['م', "Mīm", 'shafah_both', ['jahr','tawassut','istifal','infitah','idhlaq','ghunnah']],
+  ['ن', "Nūn", 'lisan_noon', ['jahr','tawassut','istifal','infitah','idhlaq','ghunnah']],
+  ['ه', "Hā'", 'halq_aqsa', ['hams','rakhawah','istifal','infitah','ismat']],
+  ['و', "Wāw", 'shafah_both', ['jahr','rakhawah','istifal','infitah','ismat','leen'], "As a consonant: both lips round. As a madd letter (sākin after ḍammah): articulated from al-Jawf instead."],
+  ['ي', "Yā'", 'lisan_wasat', ['jahr','rakhawah','istifal','infitah','ismat','leen'], "As a consonant: middle of the tongue. As a madd letter (sākin after kasrah): articulated from al-Jawf instead."],
+  ['ى', "Alif maqṣūrah (= ا)", 'jawf', ['jahr','rakhawah','istifal','infitah','ismat']],
+  ['ة', "Tā' marbūṭah", 'lisan_tad', ['hams','shidda','istifal','infitah','ismat'], "Pronounced ت when the word continues, but as a plain ه when you stop here."],
+];
+const LETTER_INFO = {};
+LETTER_TABLE.forEach(([ch, name, makhraj, sifat, note]) => { LETTER_INFO[ch] = { name, makhraj, sifat, note }; });
+function normalizeLetter(ch){
+  if ('أإآؤئ'.includes(ch)) return 'ء';
+  return ch;
+}
 
 const ARABIC_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function toArabicNumeral(n){ return String(n).split('').map(d => ARABIC_DIGITS[+d] ?? d).join(''); }
@@ -469,6 +602,55 @@ function cornerSvg(){
   </svg>`;
 }
 
+// ===== Study mode: break text_uthmani_tajweed into individual clickable letters =====
+// Each "letter" token groups a base Arabic consonant/vowel-letter with any diacritics
+// (harakāt) riding on it, tagged with whichever tajwīd rule (if any) currently applies.
+function tokenizeTajweed(raw){
+  const tokens = [];
+  let currentRule = null;
+  let cluster = null;
+  const flush = () => { if (cluster) { tokens.push(cluster); cluster = null; } };
+  const re = /<tajweed class=([a-z_]+)>|<\/tajweed>|<span class=end>([^<]*)<\/span>|([\s\S])/g;
+  let m;
+  while ((m = re.exec(raw))){
+    if (m[1] !== undefined){ currentRule = m[1]; continue; }
+    if (m[0] === '</tajweed>'){ currentRule = null; continue; }
+    if (m[2] !== undefined){ flush(); tokens.push({ type:'end', num:m[2] }); continue; }
+    const ch = m[3];
+    if (/\s/.test(ch)){ flush(); tokens.push({ type:'space' }); continue; }
+    // combining diacritics (harakāt) and the tatweel used inside madd marks attach to the
+    // current letter cluster instead of starting a new one.
+    if (ch === 'ـ' || /\p{Mn}/u.test(ch)){
+      if (cluster) cluster.extra += ch;
+      else cluster = { type:'letter', base:'', extra:ch, rule:currentRule };
+      continue;
+    }
+    flush();
+    cluster = { type:'letter', base:ch, extra:'', rule:currentRule };
+  }
+  flush();
+  return tokens;
+}
+
+function tokensToHtml(tokens){
+  return tokens.map(t => {
+    if (t.type === 'space') return ' ';
+    if (t.type === 'end') return `<span class="ayah-end">${escapeHtml(t.num)}</span>`;
+    const cls = t.rule ? (TAJWEED_CLASS_MAP[t.rule] || '') : '';
+    const letter = normalizeLetter(t.base);
+    return `<span class="harf ${cls}" data-base="${escapeHtml(letter)}" data-rule="${t.rule || ''}" tabindex="0">${escapeHtml(t.base + t.extra)}</span>`;
+  }).join('');
+}
+
+// study mode: flowing text with every letter individually clickable
+function renderGroupInteractive(g){
+  const body = g.verses.map(v => tokensToHtml(tokenizeTajweed(v.text_uthmani_tajweed))).join(' ');
+  return surahHeaderHtml(g) + `<p class="mushaf-text">${body}</p>`;
+}
+
+let studyMode = false;
+let currentGroups = null; // cached groups for the page on screen, so toggling study mode needs no refetch
+
 async function loadPage(n){
   n = Math.min(TOTAL_PAGES, Math.max(1, n));
   currentPage = n;
@@ -485,6 +667,7 @@ async function loadPage(n){
     const verses = await fetchPage(n);
     if (!verses.length) throw new Error('No verses returned for this page.');
     const groups = groupByChapter(verses);
+    currentGroups = groups;
     const first = verses[0];
     const firstChapter = CHAPTERS_BY_ID[groups[0].chapterId];
 
@@ -503,7 +686,7 @@ async function loadPage(n){
             <span>Juz' ${first.juz_number}</span>
             <span>${firstChapter ? firstChapter[1] : ''}</span>
           </div>
-          <div class="mushaf-content">${groups.map(renderGroup).join('')}</div>
+          <div class="mushaf-content">${groups.map(studyMode ? renderGroupInteractive : renderGroup).join('')}</div>
           <div class="mushaf-footer-num">
             <span class="big arabic">${toArabicNumeral(n)}</span>
             <small>Page ${n} of ${TOTAL_PAGES}</small>
@@ -515,13 +698,15 @@ async function loadPage(n){
     window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
 
     // Upgrade to the exact line-for-line mus'haf layout once this page's glyph font loads.
-    // If it fails (unsupported browser, network issue), the flowing fallback above stays as-is.
-    loadPageFont(n).then(ok => {
-      if (!ok || currentPage !== n) return;
-      const contentEl = reader.querySelector('.mushaf-content');
-      if (!contentEl) return;
-      contentEl.innerHTML = groups.map(g => renderGroupGlyph(g, n)).join('');
-    });
+    // Study mode needs individually clickable letters, so it stays on the flowing text instead.
+    if (!studyMode){
+      loadPageFont(n).then(ok => {
+        if (!ok || currentPage !== n || studyMode) return;
+        const contentEl = reader.querySelector('.mushaf-content');
+        if (!contentEl) return;
+        contentEl.innerHTML = groups.map(g => renderGroupGlyph(g, n)).join('');
+      });
+    }
   } catch (err) {
     reader.innerHTML = `
       <div class="state-box error">
@@ -546,6 +731,182 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') loadPage(currentPage - 1);
   if (e.key === 'ArrowLeft') loadPage(currentPage + 1);
 });
+
+/* ---------- study mode toggle ---------- */
+const studyBtn = document.getElementById('studyBtn');
+studyBtn.addEventListener('click', () => {
+  studyMode = !studyMode;
+  studyBtn.classList.toggle('active', studyMode);
+  hideHarfPopup();
+  if (currentGroups){
+    const groups = currentGroups;
+    const pageAtToggle = currentPage;
+    const contentEl = reader.querySelector('.mushaf-content');
+    if (contentEl) contentEl.innerHTML = groups.map(studyMode ? renderGroupInteractive : renderGroup).join('');
+    if (!studyMode) loadPageFont(pageAtToggle).then(ok => {
+      if (!ok || currentPage !== pageAtToggle || studyMode) return;
+      const el = reader.querySelector('.mushaf-content');
+      if (el) el.innerHTML = groups.map(g => renderGroupGlyph(g, pageAtToggle)).join('');
+    });
+  }
+});
+
+/* ---------- harf popup (click any letter in study mode) ---------- */
+const harfPopup = document.getElementById('harfPopup');
+
+function hideHarfPopup(){ harfPopup.hidden = true; }
+
+function sifatChips(keys){
+  return (keys || []).map(k => {
+    const s = SIFAT_INFO[k];
+    return s ? `<span class="hp-chip" title="${escapeHtml(s.desc)}">${s.ar} · ${s.en.split(' — ')[0]}</span>` : '';
+  }).join('');
+}
+
+function showHarfPopup(target){
+  const base = target.dataset.base;
+  const ruleKey = target.dataset.rule;
+  const letter = LETTER_INFO[base];
+  const rule = ruleKey ? RULE_INFO[ruleKey] : null;
+  if (!letter && !rule) return;
+
+  let html = '<button class="hp-close" type="button" aria-label="Close">✕</button>';
+  if (letter){
+    const mk = MAKHRAJ_INFO[letter.makhraj];
+    html += `
+      <p class="hp-letter arabic">${escapeHtml(base)}</p>
+      <p class="hp-name">${escapeHtml(letter.name)}</p>
+      <h4>Makhraj — point of articulation</h4>
+      <p>${mk ? `${mk.ar} · ${mk.en}` : '—'}</p>
+      ${mk ? `<p style="font-size:13px;color:#8a7a5c;">${escapeHtml(mk.desc)}</p>` : ''}
+      <h4>Ṣifāt — characteristics</h4>
+      <div class="hp-chips">${sifatChips(letter.sifat)}</div>
+      ${letter.note ? `<p style="font-size:13px;color:#8a7a5c;">${escapeHtml(letter.note)}</p>` : ''}
+    `;
+  } else {
+    html += `<p class="hp-letter arabic">${escapeHtml(base || '')}</p>`;
+  }
+  if (rule){
+    html += `
+      <div class="hp-rule">
+        <h4><span class="swatch" style="background:${getComputedColor(rule.cls)}"></span>${rule.ar} — ${rule.en}</h4>
+        <p>${escapeHtml(rule.desc)}</p>
+      </div>
+    `;
+  }
+  harfPopup.innerHTML = html;
+  harfPopup.hidden = false;
+
+  const rect = target.getBoundingClientRect();
+  const popW = 320;
+  let left = rect.left - popW / 2 + rect.width / 2;
+  left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+  let top = rect.bottom + 10;
+  if (top + 220 > window.innerHeight) top = Math.max(12, rect.top - 230);
+  harfPopup.style.left = `${left}px`;
+  harfPopup.style.top = `${top}px`;
+
+  harfPopup.querySelector('.hp-close').addEventListener('click', hideHarfPopup);
+}
+
+function getComputedColor(cls){
+  const probe = document.createElement('span');
+  probe.className = cls;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const c = getComputedStyle(probe).color;
+  probe.remove();
+  return c || '#333';
+}
+
+reader.addEventListener('click', e => {
+  const harf = e.target.closest('.harf');
+  if (harf) showHarfPopup(harf);
+});
+reader.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('harf')){
+    e.preventDefault();
+    showHarfPopup(e.target);
+  }
+});
+document.addEventListener('click', e => {
+  if (!harfPopup.hidden && !harfPopup.contains(e.target) && !e.target.closest('.harf')) hideHarfPopup();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideHarfPopup(); });
+
+/* ---------- expanded tajwīd guide: rules / makhārij / ṣifāt ---------- */
+function buildGuide(){
+  const RULE_HEX = {
+    ghunnah:'#2e7d32', idgham_ghunnah:'#00897b', idgham_wo_ghunnah:'#558b2f', idgham_shafawi:'#00695c',
+    idgham_mutajanisayn:'#37474f', idgham_mutaqaribi:'#37474f', ikhafa:'#ef6c00', ikhafa_shafawi:'#f9a825',
+    iqlab:'#8e24aa', laam_shamsiyah:'#c2185b', ham_wasl:'#b0b0b0', slnt:'#b0b0b0',
+    madda_normal:'#e53935', madda_permissible:'#6a1b9a', madda_necessary:'#b71c1c', madda_obligatory:'#b71c1c',
+    qalaqah:'#6d4c00',
+  };
+  const rulesHtml = Object.entries(RULE_INFO).map(([key, r]) => `
+    <tr><td><i style="background:${RULE_HEX[key]};width:12px;height:12px;border-radius:50%;display:inline-block;"></i></td>
+    <td class="ar">${r.ar}</td><td>${escapeHtml(r.en)}</td><td style="font-size:13.5px;">${escapeHtml(r.desc)}</td></tr>
+  `).join('');
+
+  const makharijByZone = [
+    ['Al-Jawf (oral cavity)', ['jawf']],
+    ['Al-Ḥalq (throat)', ['halq_aqsa','halq_wasat','halq_adna']],
+    ['Al-Lisān (tongue)', ['lisan_qaf','lisan_kaf','lisan_wasat','lisan_dad','lisan_lam','lisan_noon','lisan_ra','lisan_tad','lisan_sas','lisan_thdh']],
+    ['Ash-Shafatān (the lips)', ['shafah_fa','shafah_both']],
+    ['Al-Khayshūm (nasal cavity)', ['khayshum']],
+  ];
+  function lettersForMakhraj(key){
+    return LETTER_TABLE.filter(l => l[2] === key).map(l => l[0]).join(' ');
+  }
+  const makharijHtml = makharijByZone.map(([zoneName, keys]) => `
+    <h4 style="margin-top:14px;">${zoneName}</h4>
+    <table class="guide-table"><tbody>
+      ${keys.map(k => `<tr><td class="ar" style="white-space:nowrap;">${MAKHRAJ_INFO[k].ar}</td>
+        <td style="width:40%">${escapeHtml(MAKHRAJ_INFO[k].en)}<br><span style="font-size:12.5px;color:#8a7a5c;">${escapeHtml(MAKHRAJ_INFO[k].desc)}</span></td>
+        <td class="guide-letters">${lettersForMakhraj(k) || '—'}</td></tr>`).join('')}
+    </tbody></table>
+  `).join('');
+
+  const sifatPairs = [['hams','jahr'],['shidda','tawassut'],['istila','istifal'],['itbaq','infitah'],['idhlaq','ismat']];
+  const sifatUnique = ['safeer','qalqalah','leen','inhiraf','takrir','tafashi','istitala','ghunnah'];
+  function lettersForSifah(key){
+    return LETTER_TABLE.filter(l => l[3].includes(key)).map(l => l[0]).join(' ');
+  }
+  const pairedHtml = sifatPairs.map(pair => `
+    <table class="guide-table"><tbody>
+      ${pair.map(k => `<tr><td class="ar" style="white-space:nowrap;">${SIFAT_INFO[k].ar}</td>
+        <td style="width:34%">${escapeHtml(SIFAT_INFO[k].en)}<br><span style="font-size:12.5px;color:#8a7a5c;">${escapeHtml(SIFAT_INFO[k].desc)}</span></td>
+        <td class="guide-letters">${lettersForSifah(k)}</td></tr>`).join('')}
+    </tbody></table>
+  `).join('');
+  const uniqueHtml = `
+    <table class="guide-table"><tbody>
+      ${sifatUnique.map(k => `<tr><td class="ar" style="white-space:nowrap;">${SIFAT_INFO[k].ar}</td>
+        <td style="width:34%">${escapeHtml(SIFAT_INFO[k].en)}<br><span style="font-size:12.5px;color:#8a7a5c;">${escapeHtml(SIFAT_INFO[k].desc)}</span></td>
+        <td class="guide-letters">${lettersForSifah(k) || '—'}</td></tr>`).join('')}
+    </tbody></table>
+  `;
+
+  document.getElementById('guideRoot').innerHTML = `
+    <details class="legend-section">
+      <summary>📘 All tajwīd rules</summary>
+      <table class="guide-table"><thead><tr><th></th><th>Rule</th><th></th><th>What it means</th></tr></thead>
+      <tbody>${rulesHtml}</tbody></table>
+    </details>
+    <details class="legend-section">
+      <summary>📍 Makhārij al-ḥurūf — points of articulation</summary>
+      ${makharijHtml}
+    </details>
+    <details class="legend-section">
+      <summary>🔤 Ṣifāt al-ḥurūf — letter characteristics</summary>
+      <h4>Paired (every letter has one from each pair)</h4>
+      ${pairedHtml}
+      <h4>Unique to specific letters</h4>
+      ${uniqueHtml}
+    </details>
+  `;
+}
+buildGuide();
 
 loadPage(currentPage);
 </script>
