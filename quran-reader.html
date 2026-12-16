@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7778012722329637" crossorigin="anonymous"></script>
-<title>Qur'ān Reader (Beta) — Diin Islaam</title>
-<meta name="description" content="Test page: read Al-Fatihah and Al-Baqarah, loaded live from the Quran.com API.">
-<meta name="robots" content="noindex">
+<title>Mus'haf Reader — Read the Qur'ān Page by Page with Tajwīd Colours | Diin Islaam</title>
+<meta name="description" content="Read the Qur'ān mus'haf page by page (all 604 pages) with colour-coded tajwīd rules — ghunnah, idghām, ikhfā', iqlāb, madd, qalqalah and more. Jump by page, sūrah or juz'.">
+<link rel="canonical" href="https://diinislaam.com/quran-reader.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Marcellus&display=swap" rel="stylesheet">
@@ -17,7 +17,8 @@
     --gold:#a97c25; --gold-soft:#d3ac5c;
     --green:#2e6b58; --green-dark:#1f4f40; --green-bg:#e4efe6;
     --red:#9c3d3d; --red-bg:#f4e0df;
-    --maxw:900px;
+    --teal:#2e7d6b;
+    --maxw:960px;
   }
   *{box-sizing:border-box;}
   html,body{ overflow-x:hidden; }
@@ -69,36 +70,120 @@
     .menu-btn span{ width:20px; height:2px; background:var(--ink-brown); display:block; }
   }
 
-  .beta-banner{
-    background:var(--gold-soft); color:#fff; text-align:center; font-family:'Marcellus';
-    font-size:13px; letter-spacing:.04em; padding:8px 16px;
-  }
-
-  .page-head{ text-align:center; padding:44px 20px 8px; }
+  .page-head{ text-align:center; padding:36px 20px 6px; }
   .eyebrow{
     font-family:'Marcellus'; color:var(--gold); font-size:14px; letter-spacing:.12em;
     text-transform:uppercase; margin:0 0 8px;
   }
-  .page-head h1{ font-family:'Marcellus'; font-size:clamp(26px,4vw,38px); color:var(--ink-navy); margin:0 0 12px; }
-  .page-head p{ font-size:17px; color:#6b5a3f; line-height:1.6; max-width:600px; margin:0 auto; }
+  .page-head h1{ font-family:'Marcellus'; font-size:clamp(24px,4vw,36px); color:var(--ink-navy); margin:0 0 10px; }
+  .page-head p{ font-size:16.5px; color:#6b5a3f; line-height:1.6; max-width:640px; margin:0 auto; }
 
-  .surah-tabs{ display:flex; justify-content:center; gap:10px; margin:28px auto 0; flex-wrap:wrap; padding:0 20px; }
-  .surah-tab{
-    font-family:'Marcellus'; font-size:15px; background:#fff; border:1.5px solid var(--gold-soft);
-    color:var(--ink-brown); padding:10px 22px; border-radius:24px; cursor:pointer;
-    transition:background .15s, color .15s;
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    max-width:var(--maxw); margin:22px auto 0; padding:0 20px;
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px;
   }
-  .surah-tab.active{ background:var(--green); color:#faf3e0; border-color:var(--green); }
+  .tb-group{ display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--gold-soft); border-radius:24px; padding:6px 8px; }
+  .tb-btn{
+    font-family:'Marcellus'; font-size:14px; background:var(--green); color:#faf3e0; border:none;
+    padding:9px 16px; border-radius:18px; cursor:pointer; transition:background .15s, opacity .15s;
+  }
+  .tb-btn:hover{ background:var(--green-dark); }
+  .tb-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .tb-input{
+    width:64px; text-align:center; font-family:'Cormorant Garamond'; font-size:16px; font-weight:700;
+    border:1px solid var(--gold-soft); border-radius:12px; padding:7px 4px; color:var(--ink-navy);
+  }
+  .tb-sep{ font-size:13px; color:#9c8a66; padding:0 2px; }
+  select.tb-select{
+    font-family:'Cormorant Garamond'; font-size:15px; border:1px solid var(--gold-soft); border-radius:14px;
+    padding:8px 10px; color:var(--ink-brown); background:#fff; max-width:200px;
+  }
+  .tb-hint{ width:100%; text-align:center; font-size:12.5px; color:#9c8a66; margin-top:2px; }
 
-  .reader{ max-width:var(--maxw); margin:0 auto; padding:32px 20px 90px; }
+  /* ---------- legend ---------- */
+  .legend{ max-width:var(--maxw); margin:14px auto 0; padding:0 20px; text-align:center; }
+  .legend summary{ font-family:'Marcellus'; font-size:14px; color:var(--gold); cursor:pointer; list-style:none; }
+  .legend summary::-webkit-details-marker{ display:none; }
+  .legend summary::before{ content:'◆ '; }
+  .legend-grid{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin:12px 0 0;
+    font-size:13.5px; font-family:'Cormorant Garamond';
+  }
+  .legend-grid span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend-grid i{ width:12px; height:12px; border-radius:50%; display:inline-block; }
 
-  .surah-header{ text-align:center; margin-bottom:28px; }
-  .surah-header .name-ar{ font-family:'Amiri'; font-size:36px; color:var(--ink-navy); margin:0 0 6px; }
-  .surah-header .name-en{ font-size:19px; color:var(--gold); margin:0 0 4px; }
-  .surah-header .meta{ font-size:14px; color:#8a7a5c; }
+  /* ---------- the mus'haf page itself ---------- */
+  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; }
+
+  .mushaf-wrap{
+    position:relative; background:var(--parchment); border-radius:6px;
+    box-shadow:0 10px 32px rgba(60,45,20,.18);
+    padding:34px clamp(18px,5vw,54px) 30px;
+    border:2px solid var(--gold);
+  }
+  .mushaf-wrap::before, .mushaf-wrap::after{
+    content:''; position:absolute; left:14px; right:14px; height:9px;
+    background:repeating-linear-gradient(135deg, var(--teal) 0 6px, var(--gold-soft) 6px 12px, var(--green) 12px 18px);
+    opacity:.75;
+  }
+  .mushaf-wrap::before{ top:14px; }
+  .mushaf-wrap::after{ bottom:14px; }
+  .mushaf-inner{ border:1px solid var(--gold-soft); border-radius:3px; padding:26px clamp(10px,4vw,30px) 20px; }
+
+  .corner{ position:absolute; width:26px; height:26px; opacity:.85; color:var(--gold); }
+  .corner svg{ width:100%; height:100%; display:block; }
+  .corner.tl{ top:4px; left:4px; }
+  .corner.tr{ top:4px; right:4px; transform:scaleX(-1); }
+  .corner.bl{ bottom:4px; left:4px; transform:scaleY(-1); }
+  .corner.br{ bottom:4px; right:4px; transform:scale(-1,-1); }
+
+  .mushaf-runner{
+    display:flex; justify-content:space-between; align-items:center; font-family:'Marcellus';
+    font-size:13px; color:var(--gold); letter-spacing:.03em; margin-bottom:18px; padding-bottom:10px;
+    border-bottom:1px dashed var(--gold-soft);
+  }
+
+  .surah-box{
+    text-align:center; margin:4px 0 14px; padding:10px 16px; border:1.5px solid var(--gold);
+    border-radius:10px; background:linear-gradient(180deg, var(--green-bg), #fff);
+  }
+  .surah-box .name-ar{ font-family:'Amiri'; font-size:clamp(22px,4vw,30px); color:var(--ink-navy); margin:0; }
+  .surah-box .name-en{ font-size:14px; color:var(--gold); margin:2px 0 0; }
+  .mushaf-basmala{
+    text-align:center; font-family:'Amiri'; font-size:clamp(20px,3.6vw,26px); color:var(--ink-navy);
+    margin:10px 0 16px;
+  }
+
+  .mushaf-text{
+    font-family:'Amiri', serif; direction:rtl; text-align:justify; text-align-last:center;
+    font-size:clamp(22px,3.4vw,29px); line-height:2.3; color:#241c12; margin:0 0 20px;
+    word-spacing:2px;
+  }
+  .ayah-end{
+    display:inline-flex; align-items:center; justify-content:center; width:1.55em; height:1.55em;
+    border:1px solid var(--gold); border-radius:50%; font-size:.62em; color:var(--green-dark);
+    margin:0 2px; vertical-align:middle; font-family:'Amiri';
+  }
+
+  /* tajweed colours — same palette as /t1presentation */
+  .t-ghunnah{ color:#2e7d32; }
+  .t-idgham{ color:#00897b; }
+  .t-ikhfa{ color:#ef6c00; }
+  .t-iqlab{ color:#8e24aa; }
+  .t-shams{ color:#c2185b; }
+  .t-silent{ color:#b0b0b0; }
+  .t-madd{ color:#e53935; }
+  .t-maddl{ color:#6a1b9a; }
+  .t-maddx{ color:#b71c1c; }
+  .t-qalqalah{ color:#6d4c00; font-weight:700; }
+
+  .mushaf-footer-num{ text-align:center; margin-top:6px; }
+  .mushaf-footer-num .big{ font-family:'Amiri'; font-size:22px; color:var(--gold); display:block; }
+  .mushaf-footer-num small{ font-size:12px; color:#9c8a66; }
 
   .state-box{
-    max-width:520px; margin:20px auto 0; text-align:center; background:var(--parchment);
+    max-width:520px; margin:20px auto; text-align:center; background:var(--parchment);
     border:1.5px dashed var(--gold-soft); border-radius:16px; padding:40px 28px;
   }
   .state-box.error{ border-color:var(--red); background:var(--red-bg); }
@@ -106,21 +191,6 @@
   .state-box.error h3{ color:var(--red); }
   .state-box p{ font-size:15.5px; color:#6b5a3f; line-height:1.6; margin:0 0 16px; }
   .state-box code{ background:#fff; padding:2px 6px; border-radius:4px; font-size:13px; }
-
-  .verse{
-    background:var(--parchment); border:1.5px solid var(--gold-soft); border-radius:14px;
-    padding:22px 26px; margin-bottom:14px; box-shadow:0 4px 12px rgba(60,45,20,.06);
-  }
-  .verse-num{
-    display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px;
-    border-radius:50%; background:var(--green-bg); color:var(--green); font-family:'Marcellus';
-    font-size:13px; margin-bottom:12px;
-  }
-  .verse-ar{
-    font-family:'Amiri'; font-size:28px; line-height:2.1; text-align:right; direction:rtl;
-    color:var(--ink-navy); margin:0 0 14px;
-  }
-  .verse-en{ font-size:16px; color:#6b5a3f; line-height:1.6; font-style:italic; margin:0; }
 
   .btn{
     display:inline-block; text-align:center; text-decoration:none; font-family:'Cormorant Garamond', serif;
@@ -131,7 +201,7 @@
   .btn-primary{ background:var(--green); color:#faf3e0; }
   .btn-primary:hover{ background:var(--green-dark); }
 
-  .attribution{ text-align:center; font-size:13px; color:#8a7a5c; margin-top:30px; }
+  .attribution{ text-align:center; font-size:13px; color:#8a7a5c; margin-top:24px; }
   .attribution a{ color:var(--green); text-decoration:underline; }
 
   footer{ background:var(--ink-navy); color:#c9d2e0; padding:36px 20px 24px; text-align:center; }
@@ -142,8 +212,6 @@
 </style>
 </head>
 <body>
-
-<div class="beta-banner">🧪 Beta test page — Qur'ān text loaded live from the Quran.com API, limited to Al-Fātiḥah &amp; Al-Baqarah</div>
 
 <header class="site">
   <div class="nav-row">
@@ -164,15 +232,43 @@
 </header>
 
 <div class="page-head">
-  <p class="eyebrow">Qur'ān Studies · Test</p>
-  <h1>Qur'ān Reader</h1>
-  <p>A small test of pulling Qur'ān text live from Quran.com, limited to two Sūrahs for now.</p>
+  <p class="eyebrow">Qur'ān Studies</p>
+  <h1>Mus'haf Reader</h1>
+  <p>Read all 604 pages of the Qur'ān, mus'haf-style, with each tajwīd rule shown in its own colour — just like our <a href="/t1presentation/" style="color:var(--green); text-decoration:underline;">Tuhfatul Aṭfāl presentation</a>.</p>
 </div>
 
-<div class="surah-tabs">
-  <button class="surah-tab active" data-chapter="1">Al-Fātiḥah</button>
-  <button class="surah-tab" data-chapter="2">Al-Baqarah</button>
+<div class="toolbar">
+  <div class="tb-group">
+    <button class="tb-btn" id="prevBtn" type="button">▶ Previous</button>
+    <input class="tb-input" id="pageInput" type="number" min="1" max="604" value="1" aria-label="Go to page">
+    <span class="tb-sep">/ 604</span>
+    <button class="tb-btn" id="goBtn" type="button">Go</button>
+    <button class="tb-btn" id="nextBtn" type="button">Next ◀</button>
+  </div>
+  <div class="tb-group">
+    <select class="tb-select" id="surahSelect" aria-label="Jump to sūrah"></select>
+  </div>
+  <div class="tb-group">
+    <select class="tb-select" id="juzSelect" aria-label="Jump to juz'"></select>
+  </div>
+  <p class="tb-hint">Tip: use the ◀ ▶ buttons or the ← → arrow keys to turn the page.</p>
 </div>
+
+<details class="legend">
+  <summary>Tajwīd colour legend</summary>
+  <div class="legend-grid">
+    <span><i style="background:#2e7d32"></i> Ghunnah</span>
+    <span><i style="background:#00897b"></i> Idghām</span>
+    <span><i style="background:#ef6c00"></i> Ikhfā'</span>
+    <span><i style="background:#8e24aa"></i> Iqlāb</span>
+    <span><i style="background:#c2185b"></i> Shamsiyyah lām</span>
+    <span><i style="background:#b0b0b0"></i> Silent / hamzat waṣl</span>
+    <span><i style="background:#e53935"></i> Madd (2 counts)</span>
+    <span><i style="background:#6a1b9a"></i> Madd jā'iz (4–5 counts)</span>
+    <span><i style="background:#b71c1c"></i> Madd lāzim/wājib (6 counts)</span>
+    <span><i style="background:#6d4c00"></i> Qalqalah</span>
+  </div>
+</details>
 
 <div class="reader" id="reader"></div>
 
@@ -207,119 +303,192 @@ mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 /*
   ============================================================
   Quran.com API v4 (https://api.quran.com/api/v4)
-  This is a live client-side fetch — nothing is stored on our
-  server, so it depends on Quran.com's API being reachable and
-  CORS-enabled for browser requests at runtime. If it ever stops
-  working, that's the first thing to check.
-
-  Translation resource 131 = Saheeh International (English).
+  Live client-side fetch, page by page, using the mus'haf's
+  standard 604-page layout (text_uthmani_tajweed already comes
+  back with each tajwīd rule tagged — we just re-colour the
+  tags to match our existing /t1presentation palette).
   ============================================================
 */
 const API_BASE = 'https://api.quran.com/api/v4';
-const TRANSLATION_ID = 131;
-const cache = {};
+const TOTAL_PAGES = 604;
+
+// [id, name_simple, name_arabic, translated_name, page_start, page_end]
+const CHAPTERS = [[1,"Al-Fatihah","الفاتحة","The Opener",1,1],[2,"Al-Baqarah","البقرة","The Cow",2,49],[3,"Ali 'Imran","آل عمران","Family of Imran",50,76],[4,"An-Nisa","النساء","The Women",77,106],[5,"Al-Ma'idah","المائدة","The Table Spread",106,127],[6,"Al-An'am","الأنعام","The Cattle",128,150],[7,"Al-A'raf","الأعراف","The Heights",151,176],[8,"Al-Anfal","الأنفال","The Spoils of War",177,186],[9,"At-Tawbah","التوبة","The Repentance",187,207],[10,"Yunus","يونس","Jonah",208,221],[11,"Hud","هود","Hud",221,235],[12,"Yusuf","يوسف","Joseph",235,248],[13,"Ar-Ra'd","الرعد","The Thunder",249,255],[14,"Ibrahim","ابراهيم","Abraham",255,261],[15,"Al-Hijr","الحجر","The Rocky Tract",262,267],[16,"An-Nahl","النحل","The Bee",267,281],[17,"Al-Isra","الإسراء","The Night Journey",282,293],[18,"Al-Kahf","الكهف","The Cave",293,304],[19,"Maryam","مريم","Mary",305,312],[20,"Taha","طه","Ta-Ha",312,321],[21,"Al-Anbya","الأنبياء","The Prophets",322,331],[22,"Al-Hajj","الحج","The Pilgrimage",332,341],[23,"Al-Mu'minun","المؤمنون","The Believers",342,349],[24,"An-Nur","النور","The Light",350,359],[25,"Al-Furqan","الفرقان","The Criterion",359,366],[26,"Ash-Shu'ara","الشعراء","The Poets",367,376],[27,"An-Naml","النمل","The Ants",377,385],[28,"Al-Qasas","القصص","The Stories",385,396],[29,"Al-Ankabut","العنكبوت","The Spider",396,404],[30,"Ar-Rum","الروم","The Romans",404,411],[31,"Luqman","لقمان","Luqman",411,415],[32,"As-Sajdah","السجدة","The Prostration",415,417],[33,"Al-Ahzab","الأحزاب","The Combined Forces",418,427],[34,"Saba","سبإ","Sheba",428,434],[35,"Fatir","فاطر","Originator",434,440],[36,"Ya-Sin","يس","Ya Sin",440,445],[37,"As-Saffat","الصافات","Those Who Set The Ranks",446,452],[38,"Sad","ص","The Letter \"Saad\"",453,458],[39,"Az-Zumar","الزمر","The Troops",458,467],[40,"Ghafir","غافر","The Forgiver",467,476],[41,"Fussilat","فصلت","Explained In Detail",477,482],[42,"Ash-Shuraa","الشورى","The Consultation",483,489],[43,"Az-Zukhruf","الزخرف","The Ornaments Of Gold",489,496],[44,"Ad-Dukhan","الدخان","The Smoke",496,498],[45,"Al-Jathiyah","الجاثية","The Crouching",499,502],[46,"Al-Ahqaf","الأحقاف","The Wind-Curved Sandhills",502,507],[47,"Muhammad","محمد","Muhammad",507,510],[48,"Al-Fath","الفتح","The Victory",511,515],[49,"Al-Hujurat","الحجرات","The Rooms",515,517],[50,"Qaf","ق","The Letter \"Qaf\"",518,520],[51,"Adh-Dhariyat","الذاريات","The Winnowing Winds",520,523],[52,"At-Tur","الطور","The Mount",523,526],[53,"An-Najm","النجم","The Star",526,528],[54,"Al-Qamar","القمر","The Moon",528,531],[55,"Ar-Rahman","الرحمن","The Beneficent",531,534],[56,"Al-Waqi'ah","الواقعة","The Inevitable",534,537],[57,"Al-Hadid","الحديد","The Iron",537,541],[58,"Al-Mujadila","المجادلة","The Pleading Woman",542,545],[59,"Al-Hashr","الحشر","The Exile",545,548],[60,"Al-Mumtahanah","الممتحنة","She That Is To Be Examined",549,551],[61,"As-Saf","الصف","The Ranks",551,552],[62,"Al-Jumu'ah","الجمعة","The Congregation, Friday",553,554],[63,"Al-Munafiqun","المنافقون","The Hypocrites",554,555],[64,"At-Taghabun","التغابن","The Mutual Disillusion",556,557],[65,"At-Talaq","الطلاق","The Divorce",558,560],[66,"At-Tahrim","التحريم","The Prohibition",560,562],[67,"Al-Mulk","الملك","The Sovereignty",562,564],[68,"Al-Qalam","القلم","The Pen",564,566],[69,"Al-Haqqah","الحاقة","The Reality",566,568],[70,"Al-Ma'arij","المعارج","The Ascending Stairways",568,570],[71,"Nuh","نوح","Noah",570,571],[72,"Al-Jinn","الجن","The Jinn",572,573],[73,"Al-Muzzammil","المزمل","The Enshrouded One",574,575],[74,"Al-Muddaththir","المدثر","The Cloaked One",575,577],[75,"Al-Qiyamah","القيامة","The Resurrection",577,578],[76,"Al-Insan","الانسان","Man",578,580],[77,"Al-Mursalat","المرسلات","The Emissaries",580,581],[78,"An-Naba","النبإ","The Tidings",582,583],[79,"An-Nazi'at","النازعات","Those Who Drag Forth",583,584],[80,"Abasa","عبس","He Frowned",585,585],[81,"At-Takwir","التكوير","The Overthrowing",586,586],[82,"Al-Infitar","الإنفطار","The Cleaving",587,587],[83,"Al-Mutaffifin","المطففين","Defrauding",587,589],[84,"Al-Inshiqaq","الإنشقاق","The Sundering",589,589],[85,"Al-Buruj","البروج","The Mansions Of The Stars",590,590],[86,"At-Tariq","الطارق","The Nightcommer",591,591],[87,"Al-A'la","الأعلى","The Most High",591,591],[88,"Al-Ghashiyah","الغاشية","The Overwhelming",592,592],[89,"Al-Fajr","الفجر","The Dawn",593,594],[90,"Al-Balad","البلد","The City",594,594],[91,"Ash-Shams","الشمس","The Sun",595,595],[92,"Al-Layl","الليل","The Night",595,596],[93,"Ad-Duhaa","الضحى","The Morning Hours",596,596],[94,"Ash-Sharh","الشرح","The Relief",596,597],[95,"At-Tin","التين","The Fig",597,597],[96,"Al-'Alaq","العلق","The Clot",597,597],[97,"Al-Qadr","القدر","The Power, Fate",598,598],[98,"Al-Bayyinah","البينة","The Clear Proof",598,599],[99,"Az-Zalzalah","الزلزلة","The Earthquake",599,599],[100,"Al-'Adiyat","العاديات","The Chargers",599,600],[101,"Al-Qari'ah","القارعة","The Calamity",600,600],[102,"At-Takathur","التكاثر","The Rivalry In World Increase",600,600],[103,"Al-'Asr","العصر","The Declining Day",601,601],[104,"Al-Humazah","الهمزة","The Traducer",601,601],[105,"Al-Fil","الفيل","The Elephant",601,601],[106,"Quraysh","قريش","Quraysh",602,602],[107,"Al-Ma'un","الماعون","The Small Kindnesses",602,602],[108,"Al-Kawthar","الكوثر","The Abundance",602,602],[109,"Al-Kafirun","الكافرون","The Disbelievers",603,603],[110,"An-Nasr","النصر","The Divine Support",603,603],[111,"Al-Masad","المسد","The Palm Fibre",603,603],[112,"Al-Ikhlas","الإخلاص","The Sincerity",604,604],[113,"Al-Falaq","الفلق","The Daybreak",604,604],[114,"An-Nas","الناس","Mankind",604,604]];
+const CHAPTERS_BY_ID = {};
+CHAPTERS.forEach(c => CHAPTERS_BY_ID[c[0]] = c);
+// chapters with no leading Basmalah: 1 (Fatihah, it IS the basmalah) and 9 (At-Tawbah)
+const NO_LEADING_BASMALAH = new Set([1, 9]);
+
+// verified juz' start pages (1-indexed juz -> page)
+const JUZ_START_PAGES = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+
+// Basmalah text (from Al-Fatihah 1:1) with its own tajwīd already tagged, end-marker stripped off
+const BASMALAH_TAJWEED = 'بِسْمِ <tajweed class=ham_wasl>ٱ</tajweed>للَّهِ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>رَّحْمَ<tajweed class=madda_normal>ـٰ</tajweed>نِ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>رَّح<tajweed class=madda_permissible>ِي</tajweed>مِ';
+
+const TAJWEED_CLASS_MAP = {
+  ghunnah:'t-ghunnah',
+  idgham_ghunnah:'t-idgham', idgham_wo_ghunnah:'t-idgham', idgham_shafawi:'t-idgham',
+  idgham_mutajanisayn:'t-idgham', idgham_mutaqaribi:'t-idgham',
+  ikhafa:'t-ikhfa', ikhafa_shafawi:'t-ikhfa',
+  iqlab:'t-iqlab',
+  laam_shamsiyah:'t-shams',
+  ham_wasl:'t-silent', slnt:'t-silent',
+  madda_normal:'t-madd', madda_permissible:'t-maddl',
+  madda_necessary:'t-maddx', madda_obligatory:'t-maddx',
+  qalaqah:'t-qalqalah',
+};
+
+const ARABIC_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toArabicNumeral(n){ return String(n).split('').map(d => ARABIC_DIGITS[+d] ?? d).join(''); }
+
+function convertTajweed(raw){
+  return (raw || '')
+    .replace(/<tajweed class=([a-z_]+)>/g, (m, cls) => `<span class="${TAJWEED_CLASS_MAP[cls] || ''}">`)
+    .replace(/<\/tajweed>/g, '</span>')
+    .replace(/<span class=end>([^<]*)<\/span>/g, '<span class="ayah-end">$1</span>');
+}
+
 const reader = document.getElementById('reader');
+const pageInput = document.getElementById('pageInput');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const goBtn = document.getElementById('goBtn');
+const surahSelect = document.getElementById('surahSelect');
+const juzSelect = document.getElementById('juzSelect');
 
-async function loadChapter(chapterNumber){
-  if (cache[chapterNumber]){
-    renderChapter(cache[chapterNumber]);
-    return;
+surahSelect.innerHTML = '<option value="">Jump to sūrah…</option>' +
+  CHAPTERS.map(c => `<option value="${c[4]}">${c[0]}. ${c[2]} — ${c[1]}</option>`).join('');
+juzSelect.innerHTML = '<option value="">Jump to juz\' …</option>' +
+  JUZ_START_PAGES.map((p, i) => `<option value="${p}">Juz' ${i + 1}</option>`).join('');
+
+let currentPage = 1;
+const params = new URLSearchParams(location.search);
+const qp = parseInt(params.get('page'), 10);
+if (qp && qp >= 1 && qp <= TOTAL_PAGES) currentPage = qp;
+
+function cacheKey(n){ return `qreader_page_${n}`; }
+
+async function fetchPage(n){
+  const cached = sessionStorage.getItem(cacheKey(n));
+  if (cached) return JSON.parse(cached);
+  const res = await fetch(`${API_BASE}/verses/by_page/${n}?fields=text_uthmani_tajweed`);
+  if (!res.ok) throw new Error(`API responded ${res.status}`);
+  const data = await res.json();
+  const verses = data.verses || [];
+  try { sessionStorage.setItem(cacheKey(n), JSON.stringify(verses)); } catch (e) {}
+  return verses;
+}
+
+function groupByChapter(verses){
+  const groups = [];
+  for (const v of verses){
+    const [chId] = v.verse_key.split(':').map(Number);
+    let last = groups[groups.length - 1];
+    if (!last || last.chapterId !== chId){
+      last = { chapterId: chId, verses: [] };
+      groups.push(last);
+    }
+    last.verses.push(v);
   }
+  return groups;
+}
 
-  reader.innerHTML = `
-    <div class="state-box">
-      <h3>Loading…</h3>
-      <p>Fetching text from Quran.com.</p>
-    </div>
-  `;
+function renderGroup(g){
+  const ch = CHAPTERS_BY_ID[g.chapterId];
+  const startsHere = g.verses[0].verse_number === 1;
+  let html = '';
+  if (startsHere && ch){
+    html += `
+      <div class="surah-box">
+        <p class="name-ar arabic">سُورَةُ ${ch[2]}</p>
+        <p class="name-en">${ch[1]} — ${ch[3]}</p>
+      </div>`;
+    if (!NO_LEADING_BASMALAH.has(ch[0])){
+      html += `<p class="mushaf-basmala">${convertTajweed(BASMALAH_TAJWEED)}</p>`;
+    }
+  }
+  const body = g.verses.map(v => convertTajweed(v.text_uthmani_tajweed)).join(' ');
+  html += `<p class="mushaf-text">${body}</p>`;
+  return html;
+}
+
+function cornerSvg(){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M2 2 Q2 14 14 14 Q2 14 2 22"/>
+    <circle cx="4" cy="4" r="1.6" fill="currentColor" stroke="none"/>
+  </svg>`;
+}
+
+async function loadPage(n){
+  n = Math.min(TOTAL_PAGES, Math.max(1, n));
+  currentPage = n;
+  pageInput.value = n;
+  prevBtn.disabled = n <= 1;
+  nextBtn.disabled = n >= TOTAL_PAGES;
+  const url = new URL(location.href);
+  url.searchParams.set('page', n);
+  history.replaceState(null, '', url);
+
+  reader.innerHTML = `<div class="state-box"><h3>Loading page ${n}…</h3><p>Fetching from Quran.com.</p></div>`;
 
   try {
-    const [chapterRes, versesRes, translationRes] = await Promise.all([
-      fetch(`${API_BASE}/chapters/${chapterNumber}?language=en`),
-      fetch(`${API_BASE}/quran/verses/uthmani?chapter_number=${chapterNumber}`),
-      fetch(`${API_BASE}/quran/translations/${TRANSLATION_ID}?chapter_number=${chapterNumber}`),
-    ]);
+    const verses = await fetchPage(n);
+    if (!verses.length) throw new Error('No verses returned for this page.');
+    const groups = groupByChapter(verses);
+    const first = verses[0];
+    const firstChapter = CHAPTERS_BY_ID[groups[0].chapterId];
 
-    if (!chapterRes.ok || !versesRes.ok || !translationRes.ok){
-      throw new Error(`API responded with an error (chapter: ${chapterRes.status}, verses: ${versesRes.status}, translation: ${translationRes.status})`);
-    }
+    surahSelect.value = String(CHAPTERS.find(c => n >= c[4] && n <= c[5])?.[4] || '');
+    const juzIdx = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
+    juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
 
-    const chapterData = await chapterRes.json();
-    const versesData = await versesRes.json();
-    const translationData = await translationRes.json();
-
-    const verses = versesData.verses || [];
-    const translations = translationData.translations || [];
-
-    const combined = verses.map((v, i) => ({
-      key: v.verse_key,
-      number: v.verse_key ? v.verse_key.split(':')[1] : (i + 1),
-      arabic: v.text_uthmani,
-      english: translations[i] ? stripHtml(translations[i].text) : '',
-    }));
-
-    const data = { chapter: chapterData.chapter, verses: combined };
-    cache[chapterNumber] = data;
-    renderChapter(data);
+    reader.innerHTML = `
+      <div class="mushaf-wrap">
+        <span class="corner tl">${cornerSvg()}</span>
+        <span class="corner tr">${cornerSvg()}</span>
+        <span class="corner bl">${cornerSvg()}</span>
+        <span class="corner br">${cornerSvg()}</span>
+        <div class="mushaf-inner">
+          <div class="mushaf-runner">
+            <span>Juz' ${first.juz_number}</span>
+            <span>${firstChapter ? firstChapter[1] : ''}</span>
+          </div>
+          ${groups.map(renderGroup).join('')}
+          <div class="mushaf-footer-num">
+            <span class="big arabic">${toArabicNumeral(n)}</span>
+            <small>Page ${n} of ${TOTAL_PAGES}</small>
+          </div>
+        </div>
+      </div>
+      <p class="attribution">Qur'ān text via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API, coloured using the same tajwīd scheme as our <a href="/t1presentation/">Tuhfatul Aṭfāl presentation</a>.</p>
+    `;
+    window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
   } catch (err) {
     reader.innerHTML = `
       <div class="state-box error">
-        <h3>Couldn't load this Sūrah</h3>
-        <p>The request to Quran.com's API failed: <code>${escapeHtml(err.message)}</code></p>
-        <p>This is usually a network issue, a CORS restriction, or the API being temporarily unavailable. Try again, or check the browser console for details.</p>
+        <h3>Couldn't load page ${n}</h3>
+        <p>The request to Quran.com's API failed: <code>${String(err.message || err).replace(/</g, '&lt;')}</code></p>
+        <p>This is usually a temporary network issue. Try again.</p>
         <button class="btn btn-primary" id="retryBtn">Try Again</button>
       </div>
     `;
-    document.getElementById('retryBtn').addEventListener('click', () => loadChapter(chapterNumber));
+    document.getElementById('retryBtn').addEventListener('click', () => loadPage(n));
   }
 }
 
-function stripHtml(str){
-  const tmp = document.createElement('div');
-  tmp.innerHTML = str || '';
-  return tmp.textContent || tmp.innerText || '';
-}
-
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function renderChapter(data){
-  const c = data.chapter;
-  const header = c ? `
-    <div class="surah-header">
-      <p class="name-ar arabic">${c.name_arabic || ''}</p>
-      <p class="name-en">${c.name_simple || ''} — ${c.translated_name ? c.translated_name.name : ''}</p>
-      <p class="meta">${c.verses_count || data.verses.length} verses · ${c.revelation_place ? (c.revelation_place === 'makkah' ? 'Meccan' : 'Medinan') : ''}</p>
-    </div>
-  ` : '';
-
-  const versesHtml = data.verses.map(v => `
-    <div class="verse">
-      <span class="verse-num">${v.number}</span>
-      <p class="verse-ar arabic">${v.arabic}</p>
-      ${v.english ? `<p class="verse-en">${escapeHtml(v.english)}</p>` : ''}
-    </div>
-  `).join('');
-
-  reader.innerHTML = `
-    ${header}
-    ${versesHtml}
-    <p class="attribution">Text and translation via the <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> API.</p>
-  `;
-}
-
-document.querySelectorAll('.surah-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.surah-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    loadChapter(tab.dataset.chapter);
-  });
+prevBtn.addEventListener('click', () => loadPage(currentPage - 1));
+nextBtn.addEventListener('click', () => loadPage(currentPage + 1));
+goBtn.addEventListener('click', () => loadPage(parseInt(pageInput.value, 10) || 1));
+pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadPage(parseInt(pageInput.value, 10) || 1); });
+surahSelect.addEventListener('change', () => { if (surahSelect.value) loadPage(parseInt(surahSelect.value, 10)); });
+juzSelect.addEventListener('change', () => { if (juzSelect.value) loadPage(parseInt(juzSelect.value, 10)); });
+document.addEventListener('keydown', e => {
+  if (document.activeElement === pageInput) return;
+  if (e.key === 'ArrowRight') loadPage(currentPage - 1);
+  if (e.key === 'ArrowLeft') loadPage(currentPage + 1);
 });
 
-loadChapter('1');
+loadPage(currentPage);
 </script>
 <script src="/cursor.js" defer></script>
 </body>
