@@ -176,6 +176,8 @@
   .leaf-face.back{ transform:rotateY(180deg); }
   .leaf-face.paper{ background:linear-gradient(90deg, #f6efd9, #fbf6e6 40%, #f3ead1); }
   .leaf-shade{ position:absolute; inset:0; }
+  .reader.sliding .book{ visibility:hidden; }
+  .slide-card{ will-change:transform; transform-origin:50% 50%; overflow:hidden; box-shadow:0 12px 36px rgba(30,20,5,.32) !important; }
 
   /* full-screen reading */
 
@@ -1171,6 +1173,10 @@ function renderBook(){
    a little more, so the paper bends and curls like a real page instead of swinging as a flat board.
    Each strip carries the matching slice of the leaf's front and of its back (the page printed behind it). */
 const LEAF_STRIPS = 10;
+// one-page view (phone in portrait): 'slide' = pages glide sideways like cards; 'curl' = book page-turn
+function singleTurnStyle(){
+  try { return localStorage.getItem('qreader_turn') === 'curl' ? 'curl' : 'slide'; } catch (e) { return 'slide'; }
+}
 let turn = null;
 
 function pageClone(el, width){
@@ -1212,12 +1218,35 @@ function beginTurn(dir, target){
       : { hinge: 'left', rect: oldRects[1], front: R0, back: L1, still: [[L0, oldRects[0]]], from: 0, to: 180 };
   } else if (!renderedSpread && oldEls.length === 1 && newEls.length === 1){
     const rect = oldRects[0];
-    spec = dir === 'next'
+    if (singleTurnStyle() === 'slide') spec = { kind: 'slide', rect, from: 0, to: 180 };
+    else spec = dir === 'next'
       // one page at a time, bound on the right like an Arabic book: the page lifts and turns over to the right
       ? { hinge: 'right', rect, front: oldEls[0], back: null, still: [], from: 0, to: 180 }
       // …and the previous page comes back from the right and lies down over it
       : { hinge: 'right', rect, front: newEls[0], back: null, still: [[oldEls[0], rect]], from: 180, to: 0 };
   } else return null;
+
+  if (spec.kind === 'slide'){
+    // One page at a time, the pages slide sideways like cards, the way an iPhone moves between apps:
+    // the page shrinks into a rounded card, the next card glides in beside it, then grows to fill the screen.
+    const holder = document.createElement('div');
+    holder.className = 'turn-holder';
+    const r = spec.rect;
+    const card = el => {
+      const c = pageClone(el, r.w);
+      c.classList.add('slide-card');
+      c.style.left = r.x + 'px';
+      c.style.top = r.y + 'px';
+      holder.appendChild(c);
+      return c;
+    };
+    const oldCard = card(oldEls[0]), newCard = card(newEls[0]);
+    reader.appendChild(holder);
+    reader.classList.add('sliding');
+    turn = { ...spec, dir, target, prev, oldEls, holder, oldCard, newCard, W: r.w, gap: Math.max(16, r.w * 0.05), sign: dir === 'next' ? 1 : -1, angle: 0, raf: 0 };
+    setLeafAngle(turn, 0);
+    return turn;
+  }
 
   const holder = document.createElement('div');
   holder.className = 'turn-holder';
@@ -1285,6 +1314,7 @@ function beginTurn(dir, target){
 
 // θ = how far the leaf has turned (0 = lying on its own side, 180 = lying over on the other side).
 function setLeafAngle(t, theta){
+  if (t.kind === 'slide') return setSlide(t, theta);
   t.angle = theta;
   const right = t.hinge === 'right';
   const n = t.strips.length, s = t.s, rad = Math.PI / 180;
@@ -1328,12 +1358,29 @@ function animateLeaf(t, to, duration, done){
   t.raf = requestAnimationFrame(step);
 }
 
+// the card slide: θ 0→180 is how far the new page has come in
+function setSlide(t, theta){
+  t.angle = theta;
+  const p = Math.max(0, Math.min(1, theta / 180));
+  const span = t.W + t.gap;
+  // shrink quickly into cards as the slide starts, stay small while moving, grow back as it settles
+  const k = Math.min(1, Math.sin(Math.PI * p) * 1.7);
+  const sc = 1 - 0.12 * k;
+  const radius = (22 * k).toFixed(1) + 'px';
+  t.oldCard.style.transform = `translate3d(${(t.sign * p * span).toFixed(1)}px,0,0) scale(${sc.toFixed(4)})`;
+  t.newCard.style.transform = `translate3d(${(t.sign * (p - 1) * span).toFixed(1)}px,0,0) scale(${sc.toFixed(4)})`;
+  t.oldCard.style.borderRadius = t.newCard.style.borderRadius = radius;
+  t.newCard.style.filter = `brightness(${(0.9 + 0.1 * p).toFixed(3)})`;
+}
+
 // commit: the leaf lands and the new book stays. Otherwise it falls back and the old pages come back.
 function finishTurn(t, commit, duration){
   const end = commit ? t.to : t.from;
-  const ms = duration || Math.max(180, Math.abs(end - t.angle) * 3.4);
+  let ms = duration || Math.max(180, Math.abs(end - t.angle) * 3.4);
+  if (t.kind === 'slide') ms = Math.min(ms, Math.max(200, Math.abs(end - t.angle) * 3));
   animateLeaf(t, end, ms, () => {
     if (turn === t) turn = null;
+    reader.classList.remove('sliding');
     if (!commit){
       const book = reader.querySelector('.book');
       if (book) book.replaceChildren(...t.oldEls);
@@ -1353,6 +1400,7 @@ function dropTurn(){
   if (!turn) return;
   cancelAnimationFrame(turn.raf);
   turn.holder.remove();
+  reader.classList.remove('sliding');
   turn = null;
 }
 
@@ -1479,6 +1527,8 @@ let suppressClick = false;
 
 function angleFromFinger(t, x){
   const deg = c => Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+  // card slide: the pages move with the finger, one page-width per full swipe
+  if (t.kind === 'slide') return Math.max(0, Math.min(1, (x - drag.x0) * t.sign / (t.W + t.gap))) * 180;
   if (t.from === 180){
     // the previous page comes back from the right: its edge travels from far right to the page's left edge
     const left = t.hingeX - t.W;
@@ -1986,6 +2036,7 @@ function moreSheet(){
   const installed = isStandalone();
   openSheet('more', 'More', `
     <div class="m-row" data-m="reciter"><span class="m-ic">🎙</span><span class="m-txt">Reciter<small>${escapeHtml(reciterName())}</small></span><span>›</span></div>
+    <div class="m-row" data-m="turn"><span class="m-ic">📄</span><span class="m-txt">Page turn on one page<small>${singleTurnStyle() === 'slide' ? 'Slide like switching apps' : 'Bending book page'} — tap to switch</small></span><span>›</span></div>
     <div class="m-row" data-m="night"><span class="m-ic">🌙</span><span class="m-txt">Night reading<small>Dark page that is gentle on the eyes</small></span><span class="m-switch${document.body.classList.contains('night') ? ' on' : ''}"></span></div>
     ${'wakeLock' in navigator ? `<div class="m-row" data-m="wake"><span class="m-ic">☀️</span><span class="m-txt">Keep the screen on<small>The screen won't dim or lock while you read</small></span><span class="m-switch${wakeWanted() ? ' on' : ''}"></span></div>` : ''}
     ${navigator.share ? `<div class="m-row" data-m="share"><span class="m-ic">📤</span><span class="m-txt">Share this page</span><span>›</span></div>` : ''}
@@ -1999,6 +2050,10 @@ function moreSheet(){
   sheetBody.querySelectorAll('[data-m]').forEach(r => r.addEventListener('click', () => {
     const m = r.dataset.m;
     if (m === 'reciter') reciterSheet();
+    else if (m === 'turn'){
+      storeSet('qreader_turn', singleTurnStyle() === 'slide' ? 'curl' : 'slide');
+      r.querySelector('small').textContent = (singleTurnStyle() === 'slide' ? 'Slide like switching apps' : 'Bending book page') + ' — tap to switch';
+    }
     else if (m === 'night'){ setNight(!document.body.classList.contains('night')); r.querySelector('.m-switch').classList.toggle('on', document.body.classList.contains('night')); }
     else if (m === 'wake'){ setWake(!wakeWanted()); r.querySelector('.m-switch').classList.toggle('on', wakeWanted()); }
     else if (m === 'share'){ navigator.share({ title: "Mus'haf — page " + currentPage, url: location.href }).catch(() => {}); }
