@@ -1,0 +1,18 @@
+{
+  "name": "Mus'haf Reader — Diin Islaam",
+  "short_name": "Mus'haf",
+  "description": "All 604 pages of the old Madinah mus'haf with tajwīd colours, study mode and ḥifẓ mode.",
+  "id": "/quran-reader.html",
+  "start_url": "/quran-reader.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#e3dbc4",
+  "theme_color": "#1f4f40",
+  "lang": "en",
+  "icons": [
+    { "src": "images/mushaf-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "images/mushaf-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
