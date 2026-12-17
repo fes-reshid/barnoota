@@ -130,7 +130,7 @@
   .guide-letters{ font-family:'Amiri'; font-size:17px; color:var(--ink-navy); }
 
   /* ---------- the mus'haf page itself ---------- */
-  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; position:relative; overflow-x:clip; }
+  .reader{ max-width:var(--maxw); margin:0 auto; padding:26px 20px 90px; position:relative; overflow-x:hidden; overflow-x:clip; }
   .reader.spread-mode{ max-width:1400px; }
   .reader.busy .om-page{ opacity:.9; }
   .om-page{ position:relative; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
@@ -167,7 +167,7 @@
   .om-page.side-single::after{ width:7%; }
 
   /* ---------- a leaf being turned: cut into thin strips so it can bend ---------- */
-  .turn-holder{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+  .turn-holder{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:hidden; }
   .turn-clone{ position:absolute; top:0; margin:0 !important; max-width:none !important; flex:none !important; }
   .turn-cast{ position:absolute; }
   .turn-leaf{ position:absolute; }
@@ -1650,8 +1650,10 @@ reader.addEventListener('pointermove', e => {
     if (drag.target < 1 || drag.target > TOTAL_PAGES){ drag = null; return; }
     hideHarfPopup();
     // if the pages aren't preloaded yet, still honour the gesture and turn when the finger lifts
-    drag.active = viewReady(bookPages(drag.target)) && beginTurn(drag.dir, drag.target) ? 'live' : 'pending';
+    // capture first: building the turn replaces the page under the finger, and iPhone Safari
+    // otherwise cancels the touch whose target was removed
     try { reader.setPointerCapture(e.pointerId); } catch (err) {}
+    drag.active = viewReady(bookPages(drag.target)) && beginTurn(drag.dir, drag.target) ? 'live' : 'pending';
   }
   e.preventDefault();
   if (drag.active === 'live' && turn) setLeafAngle(turn, angleFromFinger(turn, e.clientX));
@@ -1667,11 +1669,16 @@ function finishPointer(e){
   const dx = (e.clientX - d.x0) * sign;
   const speed = dx / Math.max(1, performance.now() - d.t0);
   const lifted = d.active === 'live' && turn ? Math.abs(turn.angle - turn.from) > 55 : dx > reader.clientWidth * 0.28;
-  const commit = e.type === 'pointerup' && (lifted || (speed > 0.45 && dx > 40));
+  // a cancelled touch (iPhone Safari can cancel one mid-swipe) still turns the page if it was mostly turned
+  const commit = e.type === 'pointerup' ? (lifted || (speed > 0.45 && dx > 40))
+    : d.active === 'live' && turn ? Math.abs(turn.angle - turn.from) > 90 : false;
   if (d.active === 'pending'){ if (commit) loadPage(d.target); return; }
   if (turn) finishTurn(turn, commit);
 }
 reader.addEventListener('pointerup', finishPointer);
+// iPhone Safari: once a sideways swipe has become a page turn, stop the browser from scrolling or
+// taking the gesture itself (pointer events alone can't prevent that there)
+reader.addEventListener('touchmove', e => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
 reader.addEventListener('pointercancel', finishPointer);
 reader.addEventListener('click', e => {
   if (suppressClick){ suppressClick = false; e.stopPropagation(); e.preventDefault(); }
