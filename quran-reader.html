@@ -178,27 +178,12 @@
   .leaf-shade{ position:absolute; inset:0; }
 
   /* full-screen reading */
-  .fs-exit{ display:none; }
-  body.focus-mode header.site, body.focus-mode .page-head, body.focus-mode .toolbar,
-  body.focus-mode .legend, body.focus-mode footer, body.focus-mode .attribution{ display:none !important; }
-  body.focus-mode{ background:#e3dbc4; }
-  body.focus-mode .reader{ max-width:none; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
-  body.focus-mode .book.single{ max-width:min(100%, max(calc((100dvh - 16px) * 0.585), 340px)); }
-  /* fit the open book to the screen height, but on a short (phone landscape) screen keep the pages readable and scroll */
-  body.focus-mode .book.spread{ width:min(100% - 20px, max(calc((100dvh - 24px) * 1.17), 780px)); }
-  body.focus-mode .book .om-page{ max-width:none; }
-  body.focus-mode .fs-exit{
-    display:block; position:fixed; z-index:60; bottom:calc(14px + env(safe-area-inset-bottom)); right:14px;
-    font-family:'Marcellus'; font-size:12px; background:rgba(31,79,64,.82); color:#faf3e0; border:none;
-    border-radius:16px; padding:6px 11px; cursor:pointer; opacity:.7;
-  }
-  body.focus-mode .fs-exit:hover{ opacity:1; }
 
   /* ================= app view (phones & tablets): the mus'haf full screen, every control in a bottom bar ================= */
   .app-top, .app-bar, .app-chip, .sheet, .sheet-backdrop, .app-toast{ display:none; }
   body.app-mode{ background:#e3dbc4; overscroll-behavior-y:none; }
   body.app-mode > header.site, body.app-mode > .page-head, body.app-mode > .toolbar, body.app-mode > .legend,
-  body.app-mode > footer, body.app-mode .attribution, body.app-mode .fs-exit{ display:none !important; }
+  body.app-mode > footer, body.app-mode .attribution{ display:none !important; }
   body.app-mode .reader{
     max-width:none; min-height:100dvh; display:flex; flex-direction:column; justify-content:center;
     padding:calc(env(safe-area-inset-top) + 58px) 8px calc(env(safe-area-inset-bottom) + 74px);
@@ -320,6 +305,52 @@
   }
   .app-toast button{ position:absolute; top:6px; right:8px; border:none; background:none; color:#faf3e0; font-size:17px; cursor:pointer; padding:4px; }
   .appBtn.active{ background:var(--gold); }
+
+  /* recitation player */
+  .player[hidden]{ display:none !important; }
+  .player{
+    position:fixed; z-index:95; left:50%; transform:translateX(-50%); bottom:16px; width:min(560px, calc(100% - 16px));
+    display:flex; align-items:center; gap:4px; padding:6px 8px; border-radius:18px;
+    background:#fbf7ea; color:var(--ink-navy); box-shadow:0 8px 26px rgba(20,25,15,.32); border:1px solid #e2d6b4;
+  }
+  body.app-mode .player{ bottom:calc(env(safe-area-inset-bottom) + 72px); transition:bottom .25s ease; }
+  body.app-mode.bars-hidden .player{ bottom:calc(env(safe-area-inset-bottom) + 10px); }
+  .pl-info{ flex:1; min-width:0; line-height:1.15; padding:0 4px; }
+  .pl-info b{ display:block; font-family:'Marcellus'; font-weight:400; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-info span{ display:block; font-size:12.5px; color:#8a7a5c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-btn{ width:38px; height:38px; flex:none; border:none; background:none; color:var(--green-dark); border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .pl-btn svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .pl-btn:active{ background:#efe7d0; }
+  .pl-main{ width:46px; height:46px; background:var(--green); color:#fff; }
+  .pl-main:active{ background:var(--green-dark); }
+  .pl-rep{ flex:none; border:1.5px solid #d6c9a6; background:none; border-radius:12px; padding:3px 8px; font-family:'Marcellus'; font-size:13px; color:#6b5a3f; cursor:pointer; min-width:36px; }
+  .pl-rep.on{ background:var(--gold); border-color:var(--gold); color:#fff; }
+  body.app-mode.player-open .reader{ padding-bottom:calc(env(safe-area-inset-bottom) + 140px); }
+  body.app-mode.player-open .app-chip{ bottom:calc(env(safe-area-inset-bottom) + 136px); }
+  .om-lines .w.playing{ background:rgba(46,125,107,.2); border-radius:.25em; box-shadow:0 0 0 .05em rgba(46,125,107,.25); }
+  .app-bm.on svg{ fill:#e7c77d; stroke:#e7c77d; }
+  .bm-del{ border:none; background:#efe7d0; color:#8a7a5c; width:30px; height:30px; border-radius:50%; cursor:pointer; flex:none; }
+  @media (max-height:500px){
+    body.app-mode .player{ bottom:calc(env(safe-area-inset-bottom) + 50px); }
+    body.app-mode.player-open .reader{ padding-bottom:calc(env(safe-area-inset-bottom) + 110px); }
+  }
+
+  /* night reading */
+  body.night, body.night.app-mode{ background:#121410; }
+  body.night .om-page, body.night .om-inner, body.night .om-medallion{ background:#23211b; }
+  body.night .om-inner{ box-shadow:inset 0 0 0 2px #23211b, inset 0 0 0 3.2px #8a7433; }
+  body.night .om-lines, body.night .om-flow, body.night .om-head, body.night .om-foot{ color:#ece2c6; }
+  body.night .om-surah .cart{ background:#23211b; color:#9ccfae; }
+  body.night .om-frame, body.night .om-surah{ filter:brightness(.72) saturate(.85); }
+  body.night .om-frame .om-inner{ filter:brightness(1.389) saturate(1.18); }
+  body.night .om-illum{ filter:brightness(.8); }
+  body.night .om-page.side-left::after, body.night .om-page.side-single::after{ background:linear-gradient(to left, rgba(0,0,0,.45), rgba(0,0,0,.12) 30%, rgba(0,0,0,0)); }
+  body.night .om-page.side-right::after{ background:linear-gradient(to right, rgba(0,0,0,.45), rgba(0,0,0,.12) 30%, rgba(0,0,0,0)); }
+  body.night .book .om-page.side-left, body.night .book .om-page.side-single{ box-shadow:-1px 0 0 #2e2b23, -2px 1px 0 #4a4434, -3px 1px 0 #2e2b23, -4px 2px 0 #4a4434, -5px 2px 0 #2e2b23, -6px 3px 0 #4a4434, 0 6px 16px rgba(0,0,0,.5); }
+  body.night .book .om-page.side-right{ box-shadow:1px 0 0 #2e2b23, 2px 1px 0 #4a4434, 3px 1px 0 #2e2b23, 4px 2px 0 #4a4434, 5px 2px 0 #2e2b23, 6px 3px 0 #4a4434, 0 6px 16px rgba(0,0,0,.5); }
+  body.night .leaf-face{ background:#23211b; }
+  body.night .leaf-face.paper{ background:linear-gradient(90deg, #1f1d18, #2a2720 40%, #1f1d18); }
+  body.night .om-lines .w.playing{ background:rgba(120,200,170,.22); }
   /* short landscape screens: slimmer bars, icons only */
   @media (max-height:500px){
     body.app-mode .reader{ padding-top:calc(env(safe-area-inset-top) + 44px); padding-bottom:calc(env(safe-area-inset-bottom) + 50px); }
@@ -560,6 +591,7 @@
     <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
     <button class="tb-btn fsBtn" id="fsBtn" type="button">⛶ Full screen</button>
     <button class="tb-btn appBtn" id="appBtn" type="button">📱 App view</button>
+    <button class="tb-btn" id="listenBtn" type="button">🎧 Listen</button>
   </div>
   <p class="tb-hint">Tip: the mus'haf opens like a real book — two pages side by side on a wide screen, one page on a phone. Turn a page by sliding it with your finger (or mouse): slide right for the next page, left for the previous one, and the page bends over the spine. The ← → arrow keys work too. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
 </div>
@@ -567,24 +599,33 @@
 <div class="legend" id="guideRoot"></div>
 
 <div class="reader" id="reader"></div>
-<button class="fs-exit" id="fsExit" type="button">✕ Exit full screen</button>
 <div class="harf-popup" id="harfPopup" hidden></div>
 
 <!-- app view: the mus'haf full screen with every control in a bottom bar, like a mobile app -->
 <div class="app-top" id="appTop">
   <a class="app-ic" href="quran.html" aria-label="Back to Qur'ān studies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <div class="app-title"><b id="appSurah"></b><span id="appSub"></span></div>
+  <button class="app-ic app-bm" id="appBm" type="button" aria-label="Bookmark this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button>
   <button class="app-ic" id="appFs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <button class="app-chip" id="appHideAll" type="button" hidden>👁 Hide all again</button>
 <nav class="app-bar" id="appBar" aria-label="Mus'haf controls">
   <button type="button" data-act="index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg><span>Sūrahs</span></button>
   <button type="button" data-act="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Page</span></button>
+  <button type="button" data-act="listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/></svg><span>Listen</span></button>
   <button type="button" data-act="tajweed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.2 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7" r="1.1"/><circle cx="15" cy="7.5" r="1.1"/></svg><span>Tajwīd</span></button>
   <button type="button" data-act="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/></svg><span>Study</span></button>
   <button type="button" data-act="hifz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.2 4.1M6.1 6.6C3.8 8.3 2.5 12 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Ḥifẓ</span></button>
   <button type="button" data-act="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg><span>More</span></button>
 </nav>
+<div class="player" id="player" hidden>
+  <button class="pl-btn" id="plClose" type="button" aria-label="Close the player">✕</button>
+  <div class="pl-info"><b id="plVerse">—</b><span id="plReciter"></span></div>
+  <button class="pl-rep" id="plRepeat" type="button" aria-label="Repeat each āyah" title="Repeat each āyah (for ḥifẓ)">1×</button>
+  <button class="pl-btn" id="plPrev" type="button" aria-label="Previous āyah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-8 6 8 6z" fill="currentColor"/><path d="M6 6v12"/></svg></button>
+  <button class="pl-btn pl-main" id="plPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+  <button class="pl-btn" id="plNext" type="button" aria-label="Next āyah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6z" fill="currentColor"/><path d="M18 6v12"/></svg></button>
+</div>
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-grab"></div>
@@ -795,6 +836,12 @@ let currentPage = 1;
 const params = new URLSearchParams(location.search);
 const qp = parseInt(params.get('page'), 10);
 if (qp && qp >= 1 && qp <= TOTAL_PAGES) currentPage = qp;
+else {
+  // no page asked for: open where the reader left off last time
+  let last = 0;
+  try { last = parseInt(localStorage.getItem('qreader_last'), 10); } catch (e) {}
+  if (last >= 1 && last <= TOTAL_PAGES) currentPage = last;
+}
 
 // 'classic' = old Madinah (1405) print in black, like the printed mus'haf; 'tajweed' = colour-coded tajwīd font
 let viewStyle = 'classic';
@@ -1080,6 +1127,7 @@ function pageHtml(n, style, linesNow, side){
     </div>`;
 }
 
+let onBookRendered = () => {};  // set by the recitation player
 let renderedKey = '';   // style|pages of the book on screen
 let renderedSpread = null;
 
@@ -1105,6 +1153,7 @@ function renderBook(){
   `;
   renderedKey = `${style}|${pages.join()}`;
   renderedSpread = spread;
+  onBookRendered();
   fitMushafLines();
   waiting.forEach(p => loadPageFonts(p, style).then(ok => {
     if (!ok || token !== renderToken) return;
@@ -1330,6 +1379,7 @@ function setPageChrome(n){
   surahSelect.value = String(CHAPTERS.find(c => n >= c[4] && n <= c[5])?.[4] || '');
   const juzIdx = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
   juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
+  try { localStorage.setItem('qreader_last', n); } catch (e) {}
   if (isAppMode()) updateAppTitle(n);
 }
 
@@ -1376,7 +1426,7 @@ async function loadPage(n, opts = {}){
     if (t) finishTurn(t, true, 1000);
     else renderBook();
     if (document.body.classList.contains('app-mode')) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else if (!document.body.classList.contains('focus-mode')) window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
+    else window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
     prefetchAround(n);
   } catch (err) {
     reader.classList.remove('busy');
@@ -1485,24 +1535,18 @@ reader.addEventListener('click', e => {
   if (suppressClick){ suppressClick = false; e.stopPropagation(); e.preventDefault(); }
 }, true);
 
-/* ---------- full screen ---------- */
+/* ---------- full screen ----------
+   "Full screen" opens the app view with the browser's real full screen; leaving full screen (Esc, or the
+   top bar's button) goes back to the page as it was. There is no separate exit button over the mus'haf. */
 const fsBtn = document.getElementById('fsBtn');
-function setFocusMode(on){
-  document.body.classList.toggle('focus-mode', on);
-  fsBtn.classList.toggle('active', on);
-  const root = document.documentElement;
-  if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
-  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (on) window.scrollTo(0, 0);
-  requestAnimationFrame(onBookResize);
-}
-fsBtn.addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
-document.getElementById('fsExit').addEventListener('click', () => setFocusMode(false));
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && document.body.classList.contains('focus-mode')) setFocusMode(false);
+let appFromFs = false;
+fsBtn.addEventListener('click', () => {
+  if (!isAppMode()){ appFromFs = true; setAppMode(true, false); }
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.body.classList.contains('focus-mode') && !document.fullscreenElement) setFocusMode(false);
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && appFromFs){ appFromFs = false; setAppMode(false, false); }
+  requestAnimationFrame(onBookResize);
 });
 
 /* ---------- re-render the current page from cache (no refetch) after a mode toggle ---------- */
@@ -1747,6 +1791,7 @@ buildGuide();
    header and menus are hidden, and every control lives in a bottom bar with bottom sheets.
    Tapping the page hides or shows the bars. "Website view" (under More) switches back. */
 const appTop = document.getElementById('appTop');
+const appBm = document.getElementById('appBm');
 const appBar = document.getElementById('appBar');
 const appHideAll = document.getElementById('appHideAll');
 const sheet = document.getElementById('sheet');
@@ -1775,10 +1820,9 @@ function wantAppMode(){
 
 function setAppMode(on, remember){
   if (remember) storeSet('qreader_app', on ? 'on' : 'off');
-  if (!on) closeSheet();
+  if (!on){ closeSheet(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   document.body.classList.toggle('app-mode', on);
   document.body.classList.remove('bars-hidden');
-  if (on && document.body.classList.contains('focus-mode')) setFocusMode(false);
   document.getElementById('appBtn').classList.toggle('active', on);
   syncAppBar();
   updateAppTitle(currentPage);
@@ -1791,6 +1835,9 @@ function updateAppTitle(n){
   const juz = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
   const pages = bookPages(n);
   document.getElementById('appSurah').innerHTML = `${escapeHtml(ch[1])}<span class="ar">${ch[2]}</span>`;
+  const marked = isBookmarked(n);
+  appBm.classList.toggle('on', marked);
+  appBm.setAttribute('aria-label', marked ? 'Remove bookmark' : 'Bookmark this page');
   document.getElementById('appSub').textContent = `${pages.length === 2 ? `Pages ${pages[1]}–${pages[0]}` : `Page ${n}`} · Juz' ${juz}`;
 }
 
@@ -1863,10 +1910,26 @@ function indexSheet(tab = 'surah'){
       <span class="s-main"><b>Juz' ${i + 1}</b><small>Starts on page ${p}</small></span>
       <span class="s-ar">الجُزْءُ ${JUZ_NAMES_AR[i]}</span>
     </li>`).join('');
+  const bms = getBookmarks();
+  const marks = bms.length ? bms.map(b => {
+    const ch = CHAPTERS.find(c => b.page >= c[4] && b.page <= c[5]) || CHAPTERS[0];
+    return `
+    <li class="s-row${bookPages(n).includes(b.page) ? ' current' : ''}" data-page="${b.page}">
+      <span class="s-num">🔖</span>
+      <span class="s-main"><b>Page ${b.page} · ${escapeHtml(ch[1])}</b><small>Saved ${new Date(b.t).toLocaleDateString()}</small></span>
+      <span class="s-ar">${ch[2]}</span>
+      <button class="bm-del" type="button" data-del="${b.page}" aria-label="Remove bookmark">✕</button>
+    </li>`; }).join('') : `<li class="m-note">No bookmarks yet. Tap the 🔖 button in the top bar to save the page you are on.</li>`;
   openSheet('index', 'Index', `
-    <div class="sheet-tabs"><button type="button" data-tab="surah" class="${tab === 'surah' ? 'on' : ''}">Sūrahs</button><button type="button" data-tab="juz" class="${tab === 'juz' ? 'on' : ''}">Juz'</button></div>
+    <div class="sheet-tabs"><button type="button" data-tab="surah" class="${tab === 'surah' ? 'on' : ''}">Sūrahs</button><button type="button" data-tab="juz" class="${tab === 'juz' ? 'on' : ''}">Juz'</button><button type="button" data-tab="marks" class="${tab === 'marks' ? 'on' : ''}">Bookmarks</button></div>
     <ul class="s-list" data-list="surah" ${tab === 'surah' ? '' : 'hidden'}>${surahs}</ul>
-    <ul class="s-list" data-list="juz" ${tab === 'juz' ? '' : 'hidden'}>${juzs}</ul>`);
+    <ul class="s-list" data-list="juz" ${tab === 'juz' ? '' : 'hidden'}>${juzs}</ul>
+    <ul class="s-list" data-list="marks" ${tab === 'marks' ? '' : 'hidden'}>${marks}</ul>`);
+  sheetBody.querySelectorAll('.bm-del').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    setBookmark(+b.dataset.del, false);
+    indexSheet('marks');
+  }));
   const scrollToCurrent = () => {
     const cur = sheetBody.querySelector('.s-list:not([hidden]) .s-row.current');
     if (cur) sheetBody.scrollTop = cur.offsetTop - sheetBody.clientHeight / 2 + cur.offsetHeight / 2;
@@ -1877,7 +1940,7 @@ function indexSheet(tab = 'surah'){
     sheetBody.querySelectorAll('.s-list').forEach(l => { l.hidden = l.dataset.list !== b.dataset.tab; });
     scrollToCurrent();
   }));
-  sheetBody.querySelectorAll('.s-row').forEach(r => r.addEventListener('click', () => {
+  sheetBody.querySelectorAll('.s-row[data-page]').forEach(r => r.addEventListener('click', () => {
     closeSheet();
     loadPage(parseInt(r.dataset.page, 10));
   }));
@@ -1922,16 +1985,24 @@ function moreSheet(){
   const fsOn = !!document.fullscreenElement;
   const installed = isStandalone();
   openSheet('more', 'More', `
+    <div class="m-row" data-m="reciter"><span class="m-ic">🎙</span><span class="m-txt">Reciter<small>${escapeHtml(reciterName())}</small></span><span>›</span></div>
+    <div class="m-row" data-m="night"><span class="m-ic">🌙</span><span class="m-txt">Night reading<small>Dark page that is gentle on the eyes</small></span><span class="m-switch${document.body.classList.contains('night') ? ' on' : ''}"></span></div>
+    ${'wakeLock' in navigator ? `<div class="m-row" data-m="wake"><span class="m-ic">☀️</span><span class="m-txt">Keep the screen on<small>The screen won't dim or lock while you read</small></span><span class="m-switch${wakeWanted() ? ' on' : ''}"></span></div>` : ''}
+    ${navigator.share ? `<div class="m-row" data-m="share"><span class="m-ic">📤</span><span class="m-txt">Share this page</span><span>›</span></div>` : ''}
     <div class="m-row" data-m="guide"><span class="m-ic">📘</span><span class="m-txt">Tajwīd guide<small>All rules, makhārij &amp; ṣifāt of the letters</small></span><span>›</span></div>
     ${canFullscreen && !installed ? `<div class="m-row" data-m="fs"><span class="m-ic">⛶</span><span class="m-txt">Full screen<small>Hide the browser bars</small></span><span class="m-switch${fsOn ? ' on' : ''}"></span></div>` : ''}
     ${installed ? '' : `<div class="m-row" data-m="install"><span class="m-ic">📲</span><span class="m-txt">Install as an app<small>Open the mus'haf full screen from your home screen</small></span><span>›</span></div>`}
     <div class="m-row" data-m="bars"><span class="m-ic">👆</span><span class="m-txt">Hide the menus<small>Tap the page any time to show them again</small></span><span>›</span></div>
     <div class="m-row" data-m="site"><span class="m-ic">🖥</span><span class="m-txt">Website view<small>Show the normal page with the top toolbar</small></span><span>›</span></div>
     <a class="m-row" href="/"><span class="m-ic">🏠</span><span class="m-txt">Diin Islaam home</span><span>›</span></a>
-    <p class="m-note">Turn pages by sliding them with your finger. In Study mode, tap any letter for its tajwīd rule, makhraj and ṣifāt. In Ḥifẓ mode each āyah is blurred — tap it to reveal it.</p>`);
+    <p class="m-note">Turn pages by sliding them with your finger. Tap 🎧 Listen to hear the recitation — while the player is open, tap any āyah to play from there. In Study mode, tap any letter for its tajwīd rule, makhraj and ṣifāt. In Ḥifẓ mode each āyah is blurred — tap it to reveal it.</p>`);
   sheetBody.querySelectorAll('[data-m]').forEach(r => r.addEventListener('click', () => {
     const m = r.dataset.m;
-    if (m === 'guide'){
+    if (m === 'reciter') reciterSheet();
+    else if (m === 'night'){ setNight(!document.body.classList.contains('night')); r.querySelector('.m-switch').classList.toggle('on', document.body.classList.contains('night')); }
+    else if (m === 'wake'){ setWake(!wakeWanted()); r.querySelector('.m-switch').classList.toggle('on', wakeWanted()); }
+    else if (m === 'share'){ navigator.share({ title: "Mus'haf — page " + currentPage, url: location.href }).catch(() => {}); }
+    else if (m === 'guide'){
       openSheet('guide', 'Tajwīd guide', '');
       sheetBody.appendChild(guideRoot);
     } else if (m === 'fs'){
@@ -1961,6 +2032,7 @@ appBar.addEventListener('click', e => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === 'index') indexSheet();
+  else if (act === 'listen') (player.open ? closePlayer() : startFrom(null));
   else if (act === 'page') pageSheet();
   else if (act === 'more') moreSheet();
   else {
@@ -1993,6 +2065,7 @@ document.getElementById('appBtn').addEventListener('click', () => setAppMode(!is
 reader.addEventListener('click', e => {
   if (!isAppMode() || studyMode || e.defaultPrevented) return;
   if (!e.target.closest('.book')) return;
+  if (player.open && e.target.closest('.om-lines .w[data-v]')) return; // that tap plays the āyah
   if (hifzMode && (e.target.closest('.om-lines .w[data-v]:not(.shown)') || e.target.closest('.hifz-ayah:not(.revealed)'))) return;
   setBars(document.body.classList.contains('bars-hidden'));
 }, true);
@@ -2014,6 +2087,274 @@ function showToast(html, key){
   const done = () => { appToast.hidden = true; if (key) storeSet(key, '1'); };
   appToast.querySelector('button').addEventListener('click', done);
   setTimeout(done, 9000);
+}
+
+/* ---------- bookmarks ---------- */
+function getBookmarks(){
+  try { return JSON.parse(storeGet('qreader_bookmarks') || '[]').filter(b => b && b.page >= 1 && b.page <= TOTAL_PAGES); } catch (e) { return []; }
+}
+function isBookmarked(n){ return getBookmarks().some(b => b.page === n); }
+function setBookmark(n, on){
+  const list = getBookmarks().filter(b => b.page !== n);
+  if (on) list.unshift({ page: n, t: Date.now() });
+  storeSet('qreader_bookmarks', JSON.stringify(list.slice(0, 200)));
+  updateAppTitle(currentPage);
+}
+appBm.addEventListener('click', () => {
+  const on = !isBookmarked(currentPage);
+  setBookmark(currentPage, on);
+  showToast(on ? `🔖 Page ${currentPage} bookmarked. Find it under <b>Sūrahs → Bookmarks</b>.` : `Bookmark removed from page ${currentPage}.`);
+});
+
+/* ---------- night reading ---------- */
+function setNight(on){
+  document.body.classList.toggle('night', on);
+  storeSet('qreader_night', on ? '1' : '0');
+  document.querySelector('meta[name="theme-color"]').content = on ? '#11140f' : '#1f4f40';
+}
+if (storeGet('qreader_night') === '1') setNight(true);
+
+/* ---------- keep the screen on while reading ---------- */
+let wakeLock = null;
+const wakeWanted = () => storeGet('qreader_wake') !== '0';
+async function applyWake(){
+  const want = 'wakeLock' in navigator && wakeWanted() && isAppMode() && document.visibilityState === 'visible';
+  if (want && !wakeLock){
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch (e) { wakeLock = null; }
+  } else if (!want && wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+function setWake(on){ storeSet('qreader_wake', on ? '1' : '0'); applyWake(); }
+document.addEventListener('visibilitychange', applyWake);
+// browsers only grant it after the reader has touched the page
+document.addEventListener('pointerup', () => { if (!wakeLock) applyWake(); }, { passive: true });
+
+/* ---------- listen: āyah-by-āyah recitation, highlighted on the page ----------
+   Audio is Quran.com's verse-by-verse recitation. The āyah being recited is highlighted, the page turns
+   by itself at the end, and each āyah can be repeated (3×, 5× or endlessly) for ḥifẓ. */
+const RECITERS = [
+  [7, 'Mishari Rashid al-ʿAfāsy'], [2, 'ʿAbdul-Bāsiṭ ʿAbdus-Ṣamad (murattal)'], [1, 'ʿAbdul-Bāsiṭ ʿAbdus-Ṣamad (mujawwad)'],
+  [6, 'Maḥmūd Khalīl al-Ḥuṣarī'], [12, 'al-Ḥuṣarī — muʿallim (slow, for learners)'], [9, 'Muḥammad Ṣiddīq al-Minshāwī (murattal)'],
+  [3, 'ʿAbdur-Raḥmān as-Sudais'], [10, 'Saʿūd ash-Shuraym'], [4, 'Abū Bakr ash-Shāṭirī'], [5, 'Hānī ar-Rifāʿī'],
+];
+const AUDIO_BASE = 'https://verses.quran.com/';
+const REPEATS = [1, 3, 5, 0]; // 0 = keep repeating
+const player = {
+  audio: new Audio(), queue: [], viewKey: '', idx: 0, open: false, advancing: false, token: 0,
+  reciter: RECITERS.some(r => r[0] === +storeGet('qreader_reciter')) ? +storeGet('qreader_reciter') : 7,
+  repeat: 1, played: 0, lastKey: null,
+};
+player.audio.preload = 'auto';
+const playerEl = document.getElementById('player');
+const audioCache = new Map();
+function reciterName(){ return (RECITERS.find(r => r[0] === player.reciter) || RECITERS[0])[1]; }
+
+function pageAudio(p){
+  const key = `${player.reciter}_${p}`;
+  if (!audioCache.has(key)){
+    audioCache.set(key, fetch(`${API_BASE}/recitations/${player.reciter}/by_page/${p}?per_page=50`)
+      .then(r => { if (!r.ok) throw new Error('audio list ' + r.status); return r.json(); })
+      .then(j => (j.audio_files || []).map(f => ({ key: f.verse_key, url: /^https?:/.test(f.url) ? f.url : f.url.startsWith('//') ? 'https:' + f.url : AUDIO_BASE + f.url })))
+      .catch(err => { audioCache.delete(key); throw err; }));
+  }
+  return audioCache.get(key);
+}
+// the āyāt on the pages now open, in reading order (an āyah that runs over two pages is listed once)
+async function viewQueue(){
+  const pages = bookPages(currentPage).slice().sort((a, b) => a - b);
+  const lists = await Promise.all(pages.map(pageAudio));
+  const seen = new Set();
+  return lists.flat().filter(a => !seen.has(a.key) && seen.add(a.key));
+}
+
+function highlightAyah(key){
+  reader.querySelectorAll('.w.playing').forEach(w => w.classList.remove('playing'));
+  if (!key || !player.open) return;
+  const words = reader.querySelectorAll(`.book .w[data-v="${key}"]`);
+  words.forEach(w => w.classList.add('playing'));
+  // on a tall spread (landscape) keep the āyah being recited in view
+  const first = words[0];
+  if (first){
+    const r = first.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight - 140) window.scrollBy({ top: r.top - window.innerHeight / 3, behavior: 'smooth' });
+  }
+}
+onBookRendered = () => {
+  if (!player.open) return;
+  // the reader turned the page by hand: stop here, and the next ▶ starts from the new page
+  if (!player.advancing && player.viewKey && player.viewKey !== renderedKey){
+    player.audio.pause();
+    player.queue = [];
+    player.viewKey = '';
+    player.lastKey = null;
+    updatePlayerUi();
+  }
+  highlightAyah(player.queue[player.idx]?.key);
+};
+
+function updatePlayerUi(){
+  const playing = !player.audio.paused;
+  const item = player.queue[player.idx];
+  document.getElementById('plVerse').textContent = item ? `${(CHAPTERS_BY_ID[+item.key.split(':')[0]] || [0, ''])[1]} · ${item.key}` : 'Tap ▶ to listen';
+  document.getElementById('plReciter').textContent = reciterName();
+  document.getElementById('plPlay').innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  document.getElementById('plPlay').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  document.getElementById('plRepeat').textContent = player.repeat ? player.repeat + '×' : '∞';
+  document.getElementById('plRepeat').classList.toggle('on', player.repeat !== 1);
+  appBar.querySelector('[data-act="listen"]').classList.toggle('active', player.open);
+  document.getElementById('listenBtn').classList.toggle('active', player.open);
+  if ('mediaSession' in navigator && item){
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${(CHAPTERS_BY_ID[+item.key.split(':')[0]] || [0, ''])[1]} ${item.key}`, artist: reciterName(), album: "Mus'haf — Diin Islaam" });
+    } catch (e) {}
+  }
+}
+
+function playItem(){
+  const item = player.queue[player.idx];
+  if (!item) return;
+  player.played = 0;
+  player.lastKey = item.key;
+  player.audio.src = item.url;
+  player.audio.play().catch(() => updatePlayerUi());
+  highlightAyah(item.key);
+  updatePlayerUi();
+  // warm up the next file so there is no gap between āyāt
+  const next = player.queue[player.idx + 1];
+  if (next){ const pre = new Audio(); pre.preload = 'auto'; pre.src = next.url; }
+}
+
+async function startFrom(key){
+  const token = ++player.token;
+  openPlayer();
+  try {
+    if (player.viewKey !== renderedKey || !player.queue.length){
+      player.queue = await viewQueue();
+      player.viewKey = renderedKey;
+    }
+  } catch (e) {
+    showToast("Couldn't load the recitation — please check your internet connection and try again.");
+    return;
+  }
+  if (token !== player.token) return;
+  const i = key ? player.queue.findIndex(a => a.key === key) : -1;
+  player.idx = Math.max(0, i);
+  playItem();
+}
+
+async function advancePage(){
+  const target = stepPage('next');
+  if (target > TOTAL_PAGES){ player.audio.pause(); updatePlayerUi(); return; }
+  const token = ++player.token;
+  const lastKey = player.lastKey;
+  player.advancing = true;
+  try {
+    await loadPage(target);
+    if (token !== player.token) return;
+    player.queue = await viewQueue();
+    player.viewKey = renderedKey;
+  } catch (e) {
+    showToast("Couldn't load the next page's recitation.");
+    return;
+  } finally { player.advancing = false; }
+  if (token !== player.token) return;
+  // an āyah that started on the last page is not recited twice
+  const i = player.queue.findIndex(a => a.key === lastKey);
+  player.idx = i + 1;
+  if (player.idx >= player.queue.length) return advancePage();
+  playItem();
+}
+
+player.audio.addEventListener('ended', () => {
+  player.played++;
+  if (player.repeat === 0 || player.played < player.repeat){
+    player.audio.currentTime = 0;
+    player.audio.play().catch(() => {});
+    return;
+  }
+  if (player.idx + 1 < player.queue.length){ player.idx++; playItem(); }
+  else advancePage();
+});
+player.audio.addEventListener('play', updatePlayerUi);
+player.audio.addEventListener('pause', updatePlayerUi);
+player.audio.addEventListener('error', () => {
+  if (player.audio.src) showToast("This āyah's audio couldn't be played. Check your internet connection.");
+});
+
+function openPlayer(){
+  player.open = true;
+  playerEl.hidden = false;
+  document.body.classList.add('player-open');
+  setBars(true);
+  updatePlayerUi();
+  applyWake();
+}
+function closePlayer(){
+  player.token++;
+  player.audio.pause();
+  player.open = false;
+  playerEl.hidden = true;
+  document.body.classList.remove('player-open');
+  highlightAyah(null);
+  updatePlayerUi();
+}
+function togglePlay(){
+  if (!player.open || !player.queue.length || player.viewKey !== renderedKey) return startFrom(null);
+  if (player.audio.paused) player.audio.play().catch(() => {});
+  else player.audio.pause();
+}
+function stepAyah(d){
+  if (!player.queue.length) return startFrom(null);
+  const i = player.idx + d;
+  if (i < 0) return;
+  if (i >= player.queue.length) return advancePage();
+  player.idx = i;
+  playItem();
+}
+
+document.getElementById('plPlay').addEventListener('click', togglePlay);
+document.getElementById('plPrev').addEventListener('click', () => stepAyah(-1));
+document.getElementById('plNext').addEventListener('click', () => stepAyah(1));
+document.getElementById('plClose').addEventListener('click', closePlayer);
+document.getElementById('plRepeat').addEventListener('click', () => {
+  player.repeat = REPEATS[(REPEATS.indexOf(player.repeat) + 1) % REPEATS.length];
+  player.played = 0;
+  updatePlayerUi();
+  showToast(player.repeat === 1 ? 'Each āyah is recited once.' : `Each āyah is repeated ${player.repeat ? player.repeat + ' times' : 'until you move on'} — good for ḥifẓ.`);
+});
+document.getElementById('listenBtn').addEventListener('click', () => (player.open ? closePlayer() : startFrom(null)));
+if ('mediaSession' in navigator){
+  try {
+    navigator.mediaSession.setActionHandler('play', () => player.audio.play().catch(() => {}));
+    navigator.mediaSession.setActionHandler('pause', () => player.audio.pause());
+    navigator.mediaSession.setActionHandler('nexttrack', () => stepAyah(1));
+    navigator.mediaSession.setActionHandler('previoustrack', () => stepAyah(-1));
+  } catch (e) {}
+}
+// while the player is open, tapping an āyah plays it from there
+reader.addEventListener('click', e => {
+  if (!player.open || studyMode || e.defaultPrevented) return;
+  const w = e.target.closest('.book .om-lines .w[data-v]');
+  if (!w || (hifzMode && !w.classList.contains('shown'))) return;
+  e.stopPropagation();
+  startFrom(w.dataset.v);
+}, true);
+
+function reciterSheet(){
+  openSheet('reciter', 'Reciter', `<ul class="s-list">${RECITERS.map(([id, name]) => `
+    <li class="s-row${id === player.reciter ? ' current' : ''}" data-rec="${id}"><span class="s-num">🎙</span><span class="s-main"><b>${escapeHtml(name)}</b></span>${id === player.reciter ? '<span>✓</span>' : ''}</li>`).join('')}</ul>`);
+  sheetBody.querySelectorAll('[data-rec]').forEach(r => r.addEventListener('click', () => {
+    player.reciter = +r.dataset.rec;
+    storeSet('qreader_reciter', player.reciter);
+    closeSheet();
+    const wasPlaying = player.open && !player.audio.paused;
+    const key = player.queue[player.idx]?.key;
+    player.queue = [];
+    player.viewKey = '';
+    updatePlayerUi();
+    if (wasPlaying) startFrom(key);
+  }));
 }
 
 appQuery.addEventListener?.('change', () => { if (!storeGet('qreader_app')) setAppMode(wantAppMode(), false); });
