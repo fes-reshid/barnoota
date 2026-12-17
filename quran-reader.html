@@ -2,7 +2,14 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f4f40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mus'haf">
+<link rel="manifest" href="/quran-reader-manifest.json">
+<link rel="apple-touch-icon" href="/images/mushaf-icon-180.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7778012722329637" crossorigin="anonymous"></script>
 <title>Mus'haf Reader — Read the Qur'ān Page by Page with Tajwīd Colours | Diin Islaam</title>
 <meta name="description" content="Read the Qur'ān mus'haf page by page (all 604 pages) with colour-coded tajwīd rules — ghunnah, idghām, ikhfā', iqlāb, madd, qalqalah and more. Jump by page, sūrah or juz'.">
@@ -186,6 +193,145 @@
     border-radius:16px; padding:6px 11px; cursor:pointer; opacity:.7;
   }
   body.focus-mode .fs-exit:hover{ opacity:1; }
+
+  /* ================= app view (phones & tablets): the mus'haf full screen, every control in a bottom bar ================= */
+  .app-top, .app-bar, .app-chip, .sheet, .sheet-backdrop, .app-toast{ display:none; }
+  body.app-mode{ background:#e3dbc4; overscroll-behavior-y:none; }
+  body.app-mode > header.site, body.app-mode > .page-head, body.app-mode > .toolbar, body.app-mode > .legend,
+  body.app-mode > footer, body.app-mode .attribution, body.app-mode .fs-exit{ display:none !important; }
+  body.app-mode .reader{
+    max-width:none; min-height:100dvh; display:flex; flex-direction:column; justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 58px) 8px calc(env(safe-area-inset-bottom) + 74px);
+    transition:padding .25s ease;
+  }
+  body.app-mode.bars-hidden .reader{ padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 12px); }
+  body.app-mode .book.single{ width:100%; max-width:min(100%, max(calc((100dvh - 24px) * 0.585), 340px)); }
+  body.app-mode .book.spread{ width:min(100% - 20px, max(calc((100dvh - 24px) * 1.17), 780px)); }
+  body.app-mode .book .om-page{ max-width:none; }
+
+  body.app-mode .app-top{
+    display:flex; align-items:center; gap:6px; position:fixed; z-index:90; left:0; right:0; top:0;
+    padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 6px) 4px calc(env(safe-area-inset-left) + 6px);
+    background:rgba(31,79,64,.97); color:#faf3e0; box-shadow:0 2px 12px rgba(20,30,20,.25);
+    transition:transform .25s ease;
+  }
+  body.app-mode .app-bar{
+    display:flex; position:fixed; z-index:90; left:0; right:0; bottom:0;
+    padding:6px calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 4px);
+    background:rgba(31,79,64,.97); box-shadow:0 -2px 14px rgba(20,30,20,.25);
+    transition:transform .25s ease;
+  }
+  body.app-mode.bars-hidden .app-top{ transform:translateY(-110%); }
+  body.app-mode.bars-hidden .app-bar{ transform:translateY(110%); }
+  .app-ic{
+    width:42px; height:42px; flex:none; display:flex; align-items:center; justify-content:center;
+    border:none; background:none; color:#faf3e0; border-radius:50%; cursor:pointer; text-decoration:none;
+  }
+  .app-ic:active{ background:rgba(255,255,255,.12); }
+  .app-ic svg, .app-bar svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .app-title{ flex:1; min-width:0; text-align:center; line-height:1.15; }
+  .app-title b{ display:block; font-family:'Marcellus'; font-weight:400; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .app-title b .ar{ font-family:'Amiri'; font-size:17px; margin-left:6px; color:#e7c77d; }
+  .app-title span{ font-size:13px; color:#cfe0d6; }
+  .app-bar button{
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 0 3px;
+    border:none; background:none; color:#d9e6dd; font-family:'Marcellus'; font-size:11px; cursor:pointer;
+    border-radius:12px; -webkit-tap-highlight-color:transparent;
+  }
+  .app-bar button span{ white-space:nowrap; }
+  .app-bar button:active{ background:rgba(255,255,255,.1); }
+  .app-bar button.active{ color:#f3d68c; }
+  .app-bar button.active svg{ background:rgba(243,214,140,.18); border-radius:14px; padding:2px 10px; width:44px; height:28px; margin:-2px 0; }
+  body.app-mode .app-chip:not([hidden]){
+    display:block; position:fixed; z-index:89; left:50%; transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom) + 80px); border:none; border-radius:20px; padding:8px 16px;
+    background:#a97c25; color:#fff; font-family:'Marcellus'; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  body.app-mode.bars-hidden .app-chip{ bottom:calc(env(safe-area-inset-bottom) + 14px); }
+  body.app-mode .harf-popup{ z-index:120; }
+  @media (max-width:639px){
+    body.app-mode:not(.bars-hidden) .harf-popup{ bottom:calc(env(safe-area-inset-bottom) + 76px); padding-bottom:14px; }
+  }
+
+  /* bottom sheets */
+  body.app-mode .sheet-backdrop{
+    display:block; position:fixed; inset:0; z-index:140; background:rgba(15,20,15,.42);
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  body.app-mode .sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+  body.app-mode .sheet{
+    display:flex; flex-direction:column; position:fixed; z-index:150; left:0; right:0; bottom:0;
+    margin:0 auto; max-width:640px; max-height:82dvh; background:#fbf7ea; color:var(--ink-brown);
+    border-radius:20px 20px 0 0; box-shadow:0 -10px 34px rgba(20,20,10,.3);
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.25,1); visibility:hidden;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  body.app-mode .sheet.open{ transform:none; visibility:visible; }
+  .sheet-grab{ width:40px; height:5px; border-radius:3px; background:#d6c9a6; margin:8px auto 2px; flex:none; }
+  .sheet-head{ display:flex; align-items:center; padding:4px 10px 8px 18px; flex:none; touch-action:none; }
+  .sheet-head h3{ flex:1; margin:0; font-family:'Marcellus'; font-weight:400; font-size:19px; color:var(--ink-navy); }
+  .sheet-x{ border:none; background:#efe7d0; color:#6b5a3f; width:32px; height:32px; border-radius:50%; font-size:15px; cursor:pointer; }
+  .sheet-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 14px 16px; overscroll-behavior:contain; }
+  .sheet-tabs{ display:flex; gap:6px; background:#efe7d0; border-radius:12px; padding:4px; margin:0 0 10px; position:sticky; top:0; z-index:1; }
+  .sheet-tabs button{ flex:1; border:none; background:none; padding:8px; border-radius:9px; font-family:'Marcellus'; font-size:14px; color:#6b5a3f; cursor:pointer; }
+  .sheet-tabs button.on{ background:#fff; color:var(--green-dark); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .s-list{ list-style:none; margin:0; padding:0; }
+  .s-row{
+    display:flex; align-items:center; gap:12px; padding:10px 6px; border-bottom:1px solid #ece2c6;
+    cursor:pointer; border-radius:10px; -webkit-tap-highlight-color:transparent;
+  }
+  .s-row:active{ background:#f1e8cf; }
+  .s-row.current{ background:#e4efe6; }
+  .s-num{
+    width:34px; height:34px; flex:none; display:flex; align-items:center; justify-content:center; position:relative;
+    font-family:'Marcellus'; font-size:13px; color:var(--green-dark);
+  }
+  .s-num::before{ content:''; position:absolute; inset:5px; border:1.5px solid var(--gold); transform:rotate(45deg); border-radius:4px; }
+  .s-main{ flex:1; min-width:0; }
+  .s-main b{ display:block; font-family:'Marcellus'; font-weight:400; font-size:16px; color:var(--ink-navy); }
+  .s-main small{ font-size:13.5px; color:#8a7a5c; }
+  .s-ar{ font-family:'Amiri'; font-size:21px; color:var(--green-dark); direction:rtl; }
+  .s-pg{ font-size:13px; color:#8a7a5c; min-width:28px; text-align:right; }
+  .pg-big{ text-align:center; font-family:'Marcellus'; font-size:44px; color:var(--green-dark); margin:4px 0 0; }
+  .pg-sub{ text-align:center; font-size:15px; color:#8a7a5c; margin:0 0 14px; }
+  .pg-range{ width:100%; direction:rtl; accent-color:var(--green); height:32px; }
+  .pg-row{ display:flex; gap:8px; margin:12px 0 4px; }
+  .pg-row input{ flex:1; min-width:0; font-size:18px; padding:10px 12px; border:1.5px solid #d6c9a6; border-radius:12px; background:#fff; font-family:'Marcellus'; }
+  .s-btn{ border:none; border-radius:12px; padding:10px 16px; font-family:'Marcellus'; font-size:15px; background:var(--green); color:#fff; cursor:pointer; }
+  .s-btn.alt{ background:#efe7d0; color:var(--green-dark); }
+  .m-row{
+    display:flex; align-items:center; gap:14px; padding:13px 8px; border-bottom:1px solid #ece2c6;
+    font-size:17px; color:var(--ink-navy); cursor:pointer; text-decoration:none; border-radius:10px;
+  }
+  .m-row:active{ background:#f1e8cf; }
+  .m-row .m-ic{ width:30px; text-align:center; font-size:20px; }
+  .m-row .m-txt{ flex:1; }
+  .m-row .m-txt small{ display:block; font-size:13.5px; color:#8a7a5c; }
+  .m-switch{ width:44px; height:26px; border-radius:13px; background:#d6c9a6; position:relative; flex:none; transition:background .2s; }
+  .m-switch::after{ content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .m-switch.on{ background:var(--green); }
+  .m-switch.on::after{ transform:translateX(18px); }
+  .m-note{ font-size:14px; color:#8a7a5c; line-height:1.5; margin:12px 6px 0; }
+  .sheet .legend{ max-width:none; margin:0; padding:0; }
+  body.app-mode .app-toast:not([hidden]){
+    display:block; position:fixed; z-index:160; left:12px; right:12px; margin:0 auto; max-width:420px;
+    top:calc(env(safe-area-inset-top) + 60px); background:#1c2b46; color:#faf3e0; border-radius:14px;
+    padding:12px 40px 12px 14px; font-size:15px; line-height:1.45; box-shadow:0 8px 24px rgba(0,0,0,.3);
+  }
+  .app-toast button{ position:absolute; top:6px; right:8px; border:none; background:none; color:#faf3e0; font-size:17px; cursor:pointer; padding:4px; }
+  .appBtn.active{ background:var(--gold); }
+  /* short landscape screens: slimmer bars, icons only */
+  @media (max-height:500px){
+    body.app-mode .reader{ padding-top:calc(env(safe-area-inset-top) + 44px); padding-bottom:calc(env(safe-area-inset-bottom) + 50px); }
+    body.app-mode .app-top{ padding-top:calc(env(safe-area-inset-top) + 1px); padding-bottom:1px; }
+    body.app-mode .app-top .app-ic{ width:38px; height:38px; }
+    .app-title{ display:flex; justify-content:center; align-items:baseline; gap:10px; }
+    .app-title b{ display:inline; }
+    body.app-mode .app-bar{ padding-top:3px; padding-bottom:calc(env(safe-area-inset-bottom) + 3px); justify-content:center; }
+    .app-bar button{ max-width:110px; padding:5px 0; }
+    .app-bar button span{ display:none; }
+    body.app-mode .app-chip{ bottom:calc(env(safe-area-inset-bottom) + 56px); }
+  }
 
   .surah-box{
     text-align:center; margin:4px 0 14px; padding:10px 16px; border:1.5px solid var(--gold);
@@ -413,6 +559,7 @@
     <button class="tb-btn hifzBtn" id="hifzBtn" type="button">🙈 Hide ayah</button>
     <button class="tb-btn hideAllBtn" id="hideAllBtn" type="button">👁 Hide all again</button>
     <button class="tb-btn fsBtn" id="fsBtn" type="button">⛶ Full screen</button>
+    <button class="tb-btn appBtn" id="appBtn" type="button">📱 App view</button>
   </div>
   <p class="tb-hint">Tip: the mus'haf opens like a real book — two pages side by side on a wide screen, one page on a phone. Turn a page by sliding it with your finger (or mouse): slide right for the next page, left for the previous one, and the page bends over the spine. The ← → arrow keys work too. In Study mode, tap any letter for its tajwīd rule, ṣifāt &amp; makhraj. In Hide ayah mode, each āyah is blurred for ḥifẓ — tap one to reveal it.</p>
 </div>
@@ -422,6 +569,29 @@
 <div class="reader" id="reader"></div>
 <button class="fs-exit" id="fsExit" type="button">✕ Exit full screen</button>
 <div class="harf-popup" id="harfPopup" hidden></div>
+
+<!-- app view: the mus'haf full screen with every control in a bottom bar, like a mobile app -->
+<div class="app-top" id="appTop">
+  <a class="app-ic" href="quran.html" aria-label="Back to Qur'ān studies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="app-title"><b id="appSurah"></b><span id="appSub"></span></div>
+  <button class="app-ic" id="appFs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<button class="app-chip" id="appHideAll" type="button" hidden>👁 Hide all again</button>
+<nav class="app-bar" id="appBar" aria-label="Mus'haf controls">
+  <button type="button" data-act="index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg><span>Sūrahs</span></button>
+  <button type="button" data-act="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Page</span></button>
+  <button type="button" data-act="tajweed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.2 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7" r="1.1"/><circle cx="15" cy="7.5" r="1.1"/></svg><span>Tajwīd</span></button>
+  <button type="button" data-act="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/></svg><span>Study</span></button>
+  <button type="button" data-act="hifz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.2 4.1M6.1 6.6C3.8 8.3 2.5 12 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Ḥifẓ</span></button>
+  <button type="button" data-act="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg><span>More</span></button>
+</nav>
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head" id="sheetHead"><h3 id="sheetTitle"></h3><button class="sheet-x" id="sheetClose" type="button" aria-label="Close">✕</button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+<div class="app-toast" id="appToast" hidden></div>
 
 <footer>
   <div class="flinks">
@@ -1160,6 +1330,7 @@ function setPageChrome(n){
   surahSelect.value = String(CHAPTERS.find(c => n >= c[4] && n <= c[5])?.[4] || '');
   const juzIdx = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
   juzSelect.value = String(JUZ_START_PAGES[juzIdx - 1]);
+  if (isAppMode()) updateAppTitle(n);
 }
 
 async function loadPage(n, opts = {}){
@@ -1204,7 +1375,8 @@ async function loadPage(n, opts = {}){
     }
     if (t) finishTurn(t, true, 1000);
     else renderBook();
-    if (!document.body.classList.contains('focus-mode')) window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
+    if (document.body.classList.contains('app-mode')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if (!document.body.classList.contains('focus-mode')) window.scrollTo({ top: reader.offsetTop - 90, behavior: 'smooth' });
     prefetchAround(n);
   } catch (err) {
     reader.classList.remove('busy');
@@ -1569,6 +1741,292 @@ function buildGuide(){
   `;
 }
 buildGuide();
+
+/* ================= app view =================
+   On phones and tablets the reader opens like a mus'haf app: the page fills the screen, the site's
+   header and menus are hidden, and every control lives in a bottom bar with bottom sheets.
+   Tapping the page hides or shows the bars. "Website view" (under More) switches back. */
+const appTop = document.getElementById('appTop');
+const appBar = document.getElementById('appBar');
+const appHideAll = document.getElementById('appHideAll');
+const sheet = document.getElementById('sheet');
+const sheetBackdrop = document.getElementById('sheetBackdrop');
+const sheetBody = document.getElementById('sheetBody');
+const sheetTitle = document.getElementById('sheetTitle');
+const appToast = document.getElementById('appToast');
+const guideRoot = document.getElementById('guideRoot');
+const guideHome = guideRoot.nextSibling;
+const appQuery = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+// opened from the home screen as an installed app (the Fullscreen API also reports display-mode: fullscreen, so rule that out)
+const isStandalone = () => navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches ||
+  (window.matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement);
+const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canFullscreen = !!document.documentElement.requestFullscreen;
+const storeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const isAppMode = () => document.body.classList.contains('app-mode');
+
+function wantAppMode(){
+  const pref = storeGet('qreader_app');
+  if (pref === 'on') return true;
+  if (pref === 'off') return false;
+  return appQuery.matches || isStandalone();
+}
+
+function setAppMode(on, remember){
+  if (remember) storeSet('qreader_app', on ? 'on' : 'off');
+  if (!on) closeSheet();
+  document.body.classList.toggle('app-mode', on);
+  document.body.classList.remove('bars-hidden');
+  if (on && document.body.classList.contains('focus-mode')) setFocusMode(false);
+  document.getElementById('appBtn').classList.toggle('active', on);
+  syncAppBar();
+  updateAppTitle(currentPage);
+  window.scrollTo(0, 0);
+  requestAnimationFrame(onBookResize);
+}
+
+function updateAppTitle(n){
+  const ch = CHAPTERS.find(c => n >= c[4] && n <= c[5]) || CHAPTERS[0];
+  const juz = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
+  const pages = bookPages(n);
+  document.getElementById('appSurah').innerHTML = `${escapeHtml(ch[1])}<span class="ar">${ch[2]}</span>`;
+  document.getElementById('appSub').textContent = `${pages.length === 2 ? `Pages ${pages[1]}–${pages[0]}` : `Page ${n}`} · Juz' ${juz}`;
+}
+
+function syncAppBar(){
+  const set = (act, on) => appBar.querySelector(`[data-act="${act}"]`).classList.toggle('active', on);
+  set('tajweed', viewStyle === 'tajweed');
+  set('study', studyMode);
+  set('hifz', hifzMode);
+  appHideAll.hidden = !hifzMode;
+}
+
+function setBars(show){ document.body.classList.toggle('bars-hidden', !show); }
+
+/* ---------- bottom sheets ---------- */
+let sheetKind = null;
+function openSheet(kind, title, html){
+  closeSheet(true);
+  sheetKind = kind;
+  sheetTitle.textContent = title;
+  sheetBody.innerHTML = html;
+  sheetBody.scrollTop = 0;
+  sheet.classList.add('open');
+  sheetBackdrop.classList.add('open');
+  hideHarfPopup();
+}
+function closeSheet(instant){
+  if (!sheetKind) return;
+  sheetKind = null;
+  sheet.classList.remove('open');
+  sheetBackdrop.classList.remove('open');
+  // the guide tables live in the page; put them back where they belong
+  if (guideRoot.parentNode !== document.body) document.body.insertBefore(guideRoot, guideHome);
+}
+sheetBackdrop.addEventListener('click', () => closeSheet());
+document.getElementById('sheetClose').addEventListener('click', () => closeSheet());
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+// pull the sheet down by its handle to close it
+{
+  let y0 = null;
+  const head = document.getElementById('sheetHead');
+  const grab = sheet.querySelector('.sheet-grab');
+  for (const el of [head, grab]){
+    el.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { y0 = e.clientY; sheet.style.transition = 'none'; } });
+  }
+  window.addEventListener('pointermove', e => { if (y0 !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
+  window.addEventListener('pointerup', e => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0;
+    y0 = null;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (dy > 70) closeSheet();
+  });
+}
+
+function indexSheet(tab = 'surah'){
+  const n = currentPage;
+  const curCh = (CHAPTERS.find(c => n >= c[4] && n <= c[5]) || CHAPTERS[0])[0];
+  const curJuz = JUZ_START_PAGES.reduce((acc, p, i) => n >= p ? i + 1 : acc, 1);
+  const surahs = CHAPTERS.map(c => `
+    <li class="s-row${c[0] === curCh ? ' current' : ''}" data-page="${c[4]}">
+      <span class="s-num">${c[0]}</span>
+      <span class="s-main"><b>${escapeHtml(c[1])}</b><small>${escapeHtml(c[3])}</small></span>
+      <span class="s-ar">${c[2]}</span>
+      <span class="s-pg">${c[4]}</span>
+    </li>`).join('');
+  const juzs = JUZ_START_PAGES.map((p, i) => `
+    <li class="s-row${i + 1 === curJuz ? ' current' : ''}" data-page="${p}">
+      <span class="s-num">${i + 1}</span>
+      <span class="s-main"><b>Juz' ${i + 1}</b><small>Starts on page ${p}</small></span>
+      <span class="s-ar">الجُزْءُ ${JUZ_NAMES_AR[i]}</span>
+    </li>`).join('');
+  openSheet('index', 'Index', `
+    <div class="sheet-tabs"><button type="button" data-tab="surah" class="${tab === 'surah' ? 'on' : ''}">Sūrahs</button><button type="button" data-tab="juz" class="${tab === 'juz' ? 'on' : ''}">Juz'</button></div>
+    <ul class="s-list" data-list="surah" ${tab === 'surah' ? '' : 'hidden'}>${surahs}</ul>
+    <ul class="s-list" data-list="juz" ${tab === 'juz' ? '' : 'hidden'}>${juzs}</ul>`);
+  const scrollToCurrent = () => {
+    const cur = sheetBody.querySelector('.s-list:not([hidden]) .s-row.current');
+    if (cur) sheetBody.scrollTop = cur.offsetTop - sheetBody.clientHeight / 2 + cur.offsetHeight / 2;
+  };
+  requestAnimationFrame(scrollToCurrent);
+  sheetBody.querySelectorAll('.sheet-tabs button').forEach(b => b.addEventListener('click', () => {
+    sheetBody.querySelectorAll('.sheet-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    sheetBody.querySelectorAll('.s-list').forEach(l => { l.hidden = l.dataset.list !== b.dataset.tab; });
+    scrollToCurrent();
+  }));
+  sheetBody.querySelectorAll('.s-row').forEach(r => r.addEventListener('click', () => {
+    closeSheet();
+    loadPage(parseInt(r.dataset.page, 10));
+  }));
+}
+
+function pageSheet(){
+  const n = currentPage;
+  const describe = p => {
+    const ch = CHAPTERS.find(c => p >= c[4] && p <= c[5]) || CHAPTERS[0];
+    const juz = JUZ_START_PAGES.reduce((acc, q, i) => p >= q ? i + 1 : acc, 1);
+    return `${escapeHtml(ch[1])} · Juz' ${juz}`;
+  };
+  openSheet('page', 'Go to page', `
+    <p class="pg-big" id="pgBig">${n}</p>
+    <p class="pg-sub" id="pgSub">${describe(n)}</p>
+    <input class="pg-range" id="pgRange" type="range" min="1" max="${TOTAL_PAGES}" value="${n}" aria-label="Page">
+    <div class="pg-row">
+      <input id="pgInput" type="number" inputmode="numeric" min="1" max="${TOTAL_PAGES}" value="${n}" aria-label="Page number">
+      <button class="s-btn" id="pgGo" type="button">Open</button>
+    </div>
+    <div class="pg-row">
+      <button class="s-btn alt" id="pgNext" type="button" style="flex:1">◀ Next page</button>
+      <button class="s-btn alt" id="pgPrev" type="button" style="flex:1">Previous page ▶</button>
+    </div>
+    <p class="m-note">Tip: you can also slide the page with your finger — right for the next page, left for the previous one.</p>`);
+  const range = document.getElementById('pgRange'), input = document.getElementById('pgInput');
+  const show = p => { document.getElementById('pgBig').textContent = p; document.getElementById('pgSub').innerHTML = describe(p); };
+  range.addEventListener('input', () => { input.value = range.value; show(+range.value); });
+  input.addEventListener('input', () => { const p = Math.min(TOTAL_PAGES, Math.max(1, +input.value || 1)); range.value = p; show(p); });
+  const go = p => { closeSheet(); loadPage(p); };
+  range.addEventListener('change', () => go(+range.value));
+  document.getElementById('pgGo').addEventListener('click', () => go(Math.min(TOTAL_PAGES, Math.max(1, +input.value || 1))));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pgGo').click(); });
+  document.getElementById('pgNext').addEventListener('click', () => { closeSheet(); turnBy('next'); });
+  document.getElementById('pgPrev').addEventListener('click', () => { closeSheet(); turnBy('prev'); });
+}
+
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+
+function moreSheet(){
+  const fsOn = !!document.fullscreenElement;
+  const installed = isStandalone();
+  openSheet('more', 'More', `
+    <div class="m-row" data-m="guide"><span class="m-ic">📘</span><span class="m-txt">Tajwīd guide<small>All rules, makhārij &amp; ṣifāt of the letters</small></span><span>›</span></div>
+    ${canFullscreen && !installed ? `<div class="m-row" data-m="fs"><span class="m-ic">⛶</span><span class="m-txt">Full screen<small>Hide the browser bars</small></span><span class="m-switch${fsOn ? ' on' : ''}"></span></div>` : ''}
+    ${installed ? '' : `<div class="m-row" data-m="install"><span class="m-ic">📲</span><span class="m-txt">Install as an app<small>Open the mus'haf full screen from your home screen</small></span><span>›</span></div>`}
+    <div class="m-row" data-m="bars"><span class="m-ic">👆</span><span class="m-txt">Hide the menus<small>Tap the page any time to show them again</small></span><span>›</span></div>
+    <div class="m-row" data-m="site"><span class="m-ic">🖥</span><span class="m-txt">Website view<small>Show the normal page with the top toolbar</small></span><span>›</span></div>
+    <a class="m-row" href="/"><span class="m-ic">🏠</span><span class="m-txt">Diin Islaam home</span><span>›</span></a>
+    <p class="m-note">Turn pages by sliding them with your finger. In Study mode, tap any letter for its tajwīd rule, makhraj and ṣifāt. In Ḥifẓ mode each āyah is blurred — tap it to reveal it.</p>`);
+  sheetBody.querySelectorAll('[data-m]').forEach(r => r.addEventListener('click', () => {
+    const m = r.dataset.m;
+    if (m === 'guide'){
+      openSheet('guide', 'Tajwīd guide', '');
+      sheetBody.appendChild(guideRoot);
+    } else if (m === 'fs'){
+      toggleRealFullscreen();
+      closeSheet();
+    } else if (m === 'install'){
+      if (installPrompt){ installPrompt.prompt(); installPrompt = null; closeSheet(); }
+      else openSheet('install', 'Install as an app', isIOS
+        ? `<p class="m-note" style="font-size:16px;color:var(--ink-brown)">1. Tap the <b>Share</b> button <span style="font-size:20px">⎙</span> in Safari's toolbar.<br>2. Choose <b>Add to Home Screen</b>.<br>3. Open <b>Mus'haf</b> from your home screen — it opens full screen like an app, with no browser bars.</p>`
+        : `<p class="m-note" style="font-size:16px;color:var(--ink-brown)">Open your browser's menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>. The mus'haf then opens full screen from your home screen, like an app.</p>`);
+    } else if (m === 'bars'){
+      closeSheet();
+      setBars(false);
+    } else if (m === 'site'){
+      setAppMode(false, true);
+    }
+  }));
+}
+
+function toggleRealFullscreen(){
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (canFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+
+appBar.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'index') indexSheet();
+  else if (act === 'page') pageSheet();
+  else if (act === 'more') moreSheet();
+  else {
+    closeSheet();
+    ({ tajweed: colourBtn, study: studyBtn, hifz: hifzBtn })[act].click();
+    syncAppBar();
+  }
+});
+appHideAll.addEventListener('click', () => hideAllBtn.click());
+document.getElementById('appFs').addEventListener('click', () => {
+  if (canFullscreen && !isStandalone()) toggleRealFullscreen();
+  else moreSheet();
+});
+document.getElementById('appBtn').addEventListener('click', () => setAppMode(!isAppMode(), true));
+[colourBtn, studyBtn, hifzBtn].forEach(b => b.addEventListener('click', syncAppBar));
+
+// scrolling down a tall spread tucks the bars away; scrolling back up brings them back
+{
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    if (!isAppMode() || sheetKind) return;
+    const y = window.scrollY, dy = y - lastY;
+    if (Math.abs(dy) < 24) return;
+    lastY = y;
+    setBars(dy < 0 || y < 20);
+  }, { passive: true });
+}
+
+// tap the page (not a letter or a hidden āyah) to hide or show the bars, like a reading app
+reader.addEventListener('click', e => {
+  if (!isAppMode() || studyMode || e.defaultPrevented) return;
+  if (!e.target.closest('.book')) return;
+  if (hifzMode && (e.target.closest('.om-lines .w[data-v]:not(.shown)') || e.target.closest('.hifz-ayah:not(.revealed)'))) return;
+  setBars(document.body.classList.contains('bars-hidden'));
+}, true);
+
+// Phones only allow full screen after a tap, so the first tap anywhere in the app view asks for it
+// (Android and other browsers that support it; on iPhone, installing to the home screen does it).
+let autoFsTried = false;
+document.addEventListener('pointerup', e => {
+  if (autoFsTried || !isAppMode() || !canFullscreen || isStandalone() || document.fullscreenElement) return;
+  if (e.target.closest('a, input, select, .sheet')) return;
+  autoFsTried = true;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}, true);
+
+function showToast(html, key){
+  if (key && storeGet(key)) return;
+  appToast.innerHTML = html + '<button type="button" aria-label="Dismiss">✕</button>';
+  appToast.hidden = false;
+  const done = () => { appToast.hidden = true; if (key) storeSet(key, '1'); };
+  appToast.querySelector('button').addEventListener('click', done);
+  setTimeout(done, 9000);
+}
+
+appQuery.addEventListener?.('change', () => { if (!storeGet('qreader_app')) setAppMode(wantAppMode(), false); });
+document.addEventListener('fullscreenchange', () => {
+  const sw = sheetBody.querySelector('[data-m="fs"] .m-switch');
+  if (sw) sw.classList.toggle('on', !!document.fullscreenElement);
+});
+
+if (wantAppMode()){
+  setAppMode(true, false);
+  if (isIOS && !isStandalone())
+    showToast(`For true full screen: tap <b>Share</b> then <b>Add to Home Screen</b> — the mus'haf then opens like an app.`, 'qreader_ios_tip');
+}
 
 loadPage(currentPage);
 </script>
