@@ -1217,6 +1217,51 @@ function singleTurnStyle(){
 }
 let turn = null;
 
+/* the sound of a paper page turning, made in the browser (no audio file): a soft rustle of
+   filtered noise that sweeps up as the page lifts, then a light flap as it lands */
+function pageSoundOn(){ try { return localStorage.getItem('qreader_sound') !== '0'; } catch (e) { return true; } }
+let paperCtx = null, paperNoise = null;
+function playPageSound(){
+  if (!pageSoundOn()) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!paperCtx){
+      paperCtx = new AC();
+      const len = Math.floor(paperCtx.sampleRate * 0.6);
+      paperNoise = paperCtx.createBuffer(1, len, paperCtx.sampleRate);
+      const d = paperNoise.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++){
+        // crackly paper: noise with random little grains
+        const grain = Math.random() < 0.012 ? (Math.random() * 2 - 1) * 2.5 : 0;
+        last = 0.6 * last + 0.4 * (Math.random() * 2 - 1);
+        d[i] = last + grain;
+      }
+    }
+    const ctx = paperCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime + 0.01;
+    const burst = (start, dur, f0, f1, q, peak) => {
+      const src = ctx.createBufferSource();
+      src.buffer = paperNoise;
+      src.playbackRate.value = 0.9 + Math.random() * 0.2;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, start);
+      bp.frequency.exponentialRampToValueAtTime(f1, start + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(peak, start + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(start, Math.random() * 0.1, dur + 0.05);
+    };
+    burst(now, 0.32, 1800, 5200, 0.9, 0.22);       // the page lifting and sliding
+    burst(now + 0.24, 0.16, 900, 2600, 1.4, 0.16); // the flap as it settles
+  } catch (e) {}
+}
+
 function pageClone(el, width){
   const c = el.cloneNode(true);
   c.classList.add('turn-clone');
@@ -1270,11 +1315,17 @@ function beginTurn(dir, target){
     const holder = document.createElement('div');
     holder.className = 'turn-holder';
     const r = spec.rect;
+    // both cards get the same size (a sūrah-opening page is shorter than a full page), so the
+    // incoming page looks exactly like the one leaving and the two meet edge to edge
+    const H = Math.max(r.h, newEls[0].getBoundingClientRect().height);
     const card = el => {
       const c = pageClone(el, r.w);
       c.classList.add('slide-card');
       c.style.left = r.x + 'px';
       c.style.top = r.y + 'px';
+      c.style.height = H + 'px';
+      c.style.boxSizing = 'border-box';
+      c.style.margin = '0';
       holder.appendChild(c);
       return c;
     };
@@ -1418,6 +1469,7 @@ function finishTurn(t, commit, duration){
   const end = commit ? t.to : t.from;
   let ms = duration || Math.max(180, Math.abs(end - t.angle) * 3.4);
   if (t.kind === 'slide') ms = Math.min(ms, Math.max(200, Math.abs(end - t.angle) * 3));
+  if (commit && Math.abs(end - t.angle) > 1) playPageSound();
   animateLeaf(t, end, ms, () => {
     if (turn === t) turn = null;
     reader.classList.remove('sliding');
@@ -2080,6 +2132,7 @@ function moreSheet(){
   openSheet('more', 'More', `
     <div class="m-row" data-m="reciter"><span class="m-ic">🎙</span><span class="m-txt">Reciter<small>${escapeHtml(reciterName())}</small></span><span>›</span></div>
     <div class="m-row" data-m="turn"><span class="m-ic">📄</span><span class="m-txt">Page turn on one page<small>${singleTurnStyle() === 'slide' ? 'Slide like switching apps' : 'Bending book page'} — tap to switch</small></span><span>›</span></div>
+    <div class="m-row" data-m="sound"><span class="m-ic">🔈</span><span class="m-txt">Page-turn sound<small>The rustle of paper as the page turns</small></span><span class="m-switch${pageSoundOn() ? ' on' : ''}"></span></div>
     <div class="m-row" data-m="night"><span class="m-ic">🌙</span><span class="m-txt">Night reading<small>Dark page that is gentle on the eyes</small></span><span class="m-switch${document.body.classList.contains('night') ? ' on' : ''}"></span></div>
     ${'wakeLock' in navigator ? `<div class="m-row" data-m="wake"><span class="m-ic">☀️</span><span class="m-txt">Keep the screen on<small>The screen won't dim or lock while you read</small></span><span class="m-switch${wakeWanted() ? ' on' : ''}"></span></div>` : ''}
     ${navigator.share ? `<div class="m-row" data-m="share"><span class="m-ic">📤</span><span class="m-txt">Share this page</span><span>›</span></div>` : ''}
@@ -2087,7 +2140,6 @@ function moreSheet(){
     ${canFullscreen && !installed ? `<div class="m-row" data-m="fs"><span class="m-ic">⛶</span><span class="m-txt">Full screen<small>Hide the browser bars</small></span><span class="m-switch${fsOn ? ' on' : ''}"></span></div>` : ''}
     ${installed ? '' : `<div class="m-row" data-m="install"><span class="m-ic">📲</span><span class="m-txt">Install as an app<small>Open the mus'haf full screen from your home screen</small></span><span>›</span></div>`}
     <div class="m-row" data-m="bars"><span class="m-ic">👆</span><span class="m-txt">Hide the menus<small>Tap the page any time to show them again</small></span><span>›</span></div>
-    <div class="m-row" data-m="site"><span class="m-ic">🖥</span><span class="m-txt">Website view<small>Show the normal page with the top toolbar</small></span><span>›</span></div>
     <a class="m-row" href="/"><span class="m-ic">🏠</span><span class="m-txt">Diin Islaam home</span><span>›</span></a>
     <p class="m-note">Turn pages by sliding them with your finger. Tap 🎧 Listen to hear the recitation — while the player is open, tap any āyah to play from there. In Study mode, tap any letter for its tajwīd rule, makhraj and ṣifāt. In Ḥifẓ mode each āyah is blurred — tap it to reveal it.</p>`);
   sheetBody.querySelectorAll('[data-m]').forEach(r => r.addEventListener('click', () => {
@@ -2114,9 +2166,8 @@ function moreSheet(){
     } else if (m === 'bars'){
       closeSheet();
       setBars(false);
-    } else if (m === 'site'){
-      setAppMode(false, true);
     }
+    else if (m === 'sound'){ storeSet('qreader_sound', pageSoundOn() ? '0' : '1'); r.querySelector('.m-switch').classList.toggle('on', pageSoundOn()); if (pageSoundOn()) playPageSound(); }
   }));
 }
 
