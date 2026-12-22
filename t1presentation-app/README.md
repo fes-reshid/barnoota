@@ -55,10 +55,14 @@ apps" when asked).
 
 **Google Play** (needs a Google Play developer account):
 
-1. Open `android/` in Android Studio → **Build → Generate Signed App Bundle** → make an upload
-   key and **keep it safe** (every later update must be signed with the same key).
-2. Upload the `.aab` in the Play Console, with `assets/feature-graphic.png` and a few
-   screenshots.
+1. Once only: in GitHub, **Settings → Secrets and variables → Actions → New repository
+   secret**, name `TUHFAH_KEY_PASSWORD`, value a long password (16+ characters) that you keep
+   in your password manager. It protects the Play upload key.
+2. **Actions → Tuhfah Slides Play release → Run workflow**. The first run makes the upload key
+   and saves it, encrypted with that password, as `android/upload-key.p12.enc`. Every run
+   gives a signed `app-release.aab` under **Artifacts** (`tuhfah-slides-play-release`).
+3. Upload the `.aab` in the Play Console, with `assets/feature-graphic.png` and a few
+   screenshots. Use Play App Signing (Google keeps the app signing key).
 
 **App Store** (needs a Mac with Xcode and an Apple developer account):
 

@@ -16,8 +16,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing for Google Play. The upload key and its password come from the
+    // "Tuhfah Slides Play release" workflow (env vars), never from the repository.
+    signingConfigs {
+        release {
+            if (System.getenv("TUHFAH_KEYSTORE")) {
+                storeFile file(System.getenv("TUHFAH_KEYSTORE"))
+                storeType "pkcs12"
+                storePassword System.getenv("TUHFAH_KEY_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("TUHFAH_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("TUHFAH_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
