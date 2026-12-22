@@ -23,12 +23,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/* Tuhfah Slides: the slides fill the screen (no status bar, the home bar fades away)
-   and the screen stays on while the presentation is open, so it never goes dark in
-   the middle of a lesson. */
+/* Tuhfah Slides: the screen stays on while the presentation is open, so it never goes
+   dark in the middle of a lesson (the status bar is hidden in Info.plist). */
 class SlidesViewController: CAPBridgeViewController {
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
-
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         UIApplication.shared.isIdleTimerDisabled = true
