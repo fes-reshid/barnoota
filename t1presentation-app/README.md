@@ -55,6 +55,9 @@ apps" when asked).
 
 **Google Play** (needs a Google Play developer account):
 
+The store listing text, icon, feature graphic, screenshots and the answers for Google's
+policy forms are ready in `store/` (see `store/listing.md`).
+
 1. Once only: in GitHub, **Settings → Secrets and variables → Actions → New repository
    secret**, name `TUHFAH_KEY_PASSWORD`, value a long password (16+ characters) that you keep
    in your password manager. It protects the Play upload key.
