@@ -1,0 +1,24 @@
+# KangaMath
+
+A maths game for Foundation to Year 7, led by Kanga the kangaroo. Lives at `/kangamath/`. Plain HTML, CSS and JavaScript with no build step.
+
+- **Journey**: 8 lands (one per school year), 8 topics each, 10 questions a lesson, up to 3 stars.
+- **Practice**: today's ten (brings back missed questions), NAPLAN-style tests for Years 3, 5 and 7, and every topic unlocked.
+- **My Kanga**: spend coins on hats, glasses, a cape and a baby joey.
+- **Grown-ups**: players, progress by topic, test history, sound, voice and keypad settings.
+
+Children write answers with a finger; `js/reader.js` reads the digits on the device. Progress is in `localStorage` (`kangamath.v1`). Nothing is sent anywhere.
+
+| File | What it holds |
+| --- | --- |
+| `js/topics.js` | Lesson questions, with hints |
+| `js/naplan.js`, `js/figs.js` | Test questions with worked answers, and their pictures |
+| `js/reader.js`, `js/reader-weights.js` | Handwriting reader and its trained weights |
+| `js/art.js`, `js/map.js` | Kanga, things to wear, icons, landscapes |
+| `js/pad.js`, `js/app.js` | Writing pad, sounds, voice; screens and saving |
+
+After changing questions run `node tools/check-topics.js` and `node tools/check-naplan.js`. They make thousands of questions and re-work the answers.
+After changing any file that `sw.js` lists, raise its `CACHE` number.
+`tools/train_digits.py` retrains the reader (MNIST by LeCun, Cortes and Burges, plus simulated pen strokes).
+
+Font: Baloo 2 (SIL Open Font License, `fonts/OFL.txt`). NAPLAN is run by ACARA, which has not made or approved this game.
