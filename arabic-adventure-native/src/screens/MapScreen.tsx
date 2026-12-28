@@ -73,6 +73,8 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
         <GhostButton label="🏠" accessibilityLabel="Home" onPress={() => navigation.popTo('Home')} />
       </View>
 
+      {!wide && <View style={styles.titleRow}>{back}{title}{forward}</View>}
+
       <View style={styles.frame} onLayout={(e) => setBoard({ width: e.nativeEvent.layout.width - 6, height: e.nativeEvent.layout.height - 6 })}>
         {board.height > 0 && (
           <MapBoard
@@ -85,12 +87,7 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
             onOpen={(nodeIndex) => { playTap(); navigation.navigate('Lesson', { nodeIndex }); }}
           />
         )}
-        {/* On a short, wide screen the top of the road needs the room. */}
-        <View style={wide ? styles.sides : styles.titleRow} pointerEvents="box-none">
-          {back}
-          {!wide && title}
-          {forward}
-        </View>
+        {wide && <View style={styles.sides} pointerEvents="box-none">{back}{forward}</View>}
       </View>
 
       {!wide && (
@@ -130,9 +127,7 @@ const styles = StyleSheet.create({
   },
   stats: { flex: 1, fontSize: 15, lineHeight: 24, textAlign: 'center' },
   frame: { flex: 1, borderWidth: 3, borderColor: C.sunDark, borderRadius: 22, overflow: 'hidden', marginBottom: 8 },
-  titleRow: {
-    position: 'absolute', top: 6, left: 6, right: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-  },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8 },
   sides: {
     position: 'absolute', top: 0, bottom: 0, left: 6, right: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
