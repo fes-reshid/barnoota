@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { playTap } from '../audio';
 import { AvatarModal } from '../components/AvatarPicker';
+import { MeasuredScreen } from '../components/MeasuredScreen';
 import { BigButton, Emoji, GhostButton, H, T } from '../components/ui';
 import { mapIndexForNodeIdx, MAPS, NODES } from '../data/nodes';
 import { MapBoard } from '../map/MapBoard';
@@ -60,7 +60,7 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
   );
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <MeasuredScreen gutter={10}>
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel="Change character" style={styles.avatar} onPress={() => { playTap(); setPicking(true); }}>
           <Emoji size={22}>{profile.avatar}</Emoji>
@@ -97,7 +97,7 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
         </View>
       )}
       <AvatarModal visible={picking} value={profile.avatar} onClose={() => setPicking(false)} onPick={(a) => update((p) => { p.avatar = a; })} />
-    </SafeAreaView>
+    </MeasuredScreen>
   );
 }
 
@@ -116,7 +116,6 @@ function Arrow({ side, hidden, onPress }: { side: 'left' | 'right'; hidden: bool
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.page, paddingHorizontal: 10 },
   top: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderWidth: 2, borderColor: C.line,
     borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4, marginVertical: 8,

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { C } from '../theme';
+import { MeasuredScreen } from './MeasuredScreen';
 import { GhostButton, H, T } from './ui';
 
 /* Space available to a lesson step, so drawing pads can size to fit. */
@@ -39,7 +39,7 @@ export function LessonShell({ title, progress, onExit, onReplay, steps, stepInde
   );
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <MeasuredScreen gutter={12}>
       <View style={styles.top}>
         <GhostButton label="✕" accessibilityLabel="Close lesson" onPress={onExit} style={styles.topBtn} />
         <View style={styles.middle}>
@@ -70,12 +70,11 @@ export function LessonShell({ title, progress, onExit, onReplay, steps, stepInde
         </View>
         {!wide && strip}
       </View>
-    </SafeAreaView>
+    </MeasuredScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.page, paddingHorizontal: 12 },
   top: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff',
     borderWidth: 2, borderColor: C.line, borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4, marginVertical: 8,
