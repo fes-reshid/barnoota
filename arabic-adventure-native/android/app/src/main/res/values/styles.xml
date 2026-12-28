@@ -3,6 +3,10 @@
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
+        <!-- Dark status and navigation icons, which show up on the pale page. The bar
+             buttons only follow this from Android 8.1; older phones keep the black bar. -->
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
 
