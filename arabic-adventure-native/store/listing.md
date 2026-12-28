@@ -142,8 +142,8 @@ Never tap your own real ads; AdMob can close an account for that.
    - If it asks for a purchase option, add one of the type **Buy**
    - **Activate** it. Until it is active, the Parent Area says it can't be bought right now
 4. Install the test version with the Google account that owns the Play Console. Google treats it as a test
-   buyer, so the payment sheet offers a test card and charges nothing. Buy it once and check that the ads
-   disappear. Other accounts can be added under **License testing** in the Play Console settings.
+   buyer, so the payment sheet offers a test card and charges nothing. On Home, tap **Grown-ups: buy full version**, answer the
+   question, then tap **Buy full version**. Check that the ads disappear. Other accounts can be added under **License testing** in the Play Console settings.
 
 Refunds are made in Play Console → Order management. The ads come back the next time the app checks.
 

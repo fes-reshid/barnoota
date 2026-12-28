@@ -5,11 +5,12 @@ import * as Ads from 'react-native-google-mobile-ads';
 import TestRenderer, { act } from 'react-test-renderer';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import HomeScreen from '../src/screens/HomeScreen';
 import ParentDashboardScreen from '../src/screens/ParentDashboardScreen';
 import ParentGateScreen from '../src/screens/ParentGateScreen';
 import RewardScreen from '../src/screens/RewardScreen';
 import { FullVersionProvider } from '../src/state/FullVersionContext';
-import { ProfileProvider } from '../src/state/ProfileContext';
+import { ProfileProvider, useProfile } from '../src/state/ProfileContext';
 import { defaultProfile } from '../src/state/profile';
 
 jest.useFakeTimers();
@@ -29,22 +30,29 @@ const tap = async (label: string) => {
   await act(async () => { find(label).props.onPress(); await wait(); });
 };
 
-/* The screen a child sees after finishing a lesson. */
-async function finishALesson() {
+/* Like the real app, which opens no screen before the child's profile is there. */
+const WhenLoaded = ({ children }: { children: React.ReactNode }) => (useProfile().profile ? children : null);
+
+/* The screen a child sees after finishing a lesson, or the one the app opens on. */
+async function finishALesson() { await open('Reward'); }
+async function open(first: 'Reward' | 'Home') {
   await act(async () => {
     app = TestRenderer.create(
       <FullVersionProvider>
         <ProfileProvider>
-          <NavigationContainer>
-            <Stack.Navigator>
-              <Stack.Screen
-                name="Reward" component={RewardScreen as never}
-                initialParams={{ nodeIndex: 0, title: 'Great job!', subtitle: 'You finished Alif', stars: 3, coins: 10 }}
-              />
-              <Stack.Screen name="ParentGate" component={ParentGateScreen as never} />
-              <Stack.Screen name="ParentDashboard" component={ParentDashboardScreen as never} />
-            </Stack.Navigator>
-          </NavigationContainer>
+          <WhenLoaded>
+            <NavigationContainer>
+              <Stack.Navigator initialRouteName={first}>
+                <Stack.Screen name="Home" component={HomeScreen as never} />
+                <Stack.Screen
+                  name="Reward" component={RewardScreen as never}
+                  initialParams={{ nodeIndex: 0, title: 'Great job!', subtitle: 'You finished Alif', stars: 3, coins: 10 }}
+                />
+                <Stack.Screen name="ParentGate" component={ParentGateScreen as never} />
+                <Stack.Screen name="ParentDashboard" component={ParentDashboardScreen as never} />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </WhenLoaded>
         </ProfileProvider>
       </FullVersionProvider>,
     );
@@ -53,7 +61,7 @@ async function finishALesson() {
 }
 
 async function passTheGate() {
-  await tap('👪 Grown-ups: remove ads');
+  await tap('👪 Grown-ups: buy full version');
   expect(text()).not.toContain('$4.99');
   const [, a, b] = text().match(/"(\d+)"," × ","(\d+)"/)!;
   await tap(String(Number(a) * Number(b)));
@@ -74,7 +82,7 @@ test('a family that owns the full version never has ads requested, even offline'
   await finishALesson();
   expect(text()).toContain('Great job!');
   expect(find('▶ Continue')).toBeTruthy();
-  expect(find('👪 Grown-ups: remove ads')).toBeUndefined();
+  expect(find('👪 Grown-ups: buy full version')).toBeUndefined();
   expect(ads()).toBe(0);
   expect(adCalls).toEqual([]);
 });
@@ -103,26 +111,38 @@ test('a grown-up can buy it after a lesson, and the ads go away', async () => {
   expect(find('▶ Continue')).toBeTruthy();
   await passTheGate();
   play.buy.mockImplementation(async () => { play.answer = { ...play.answer, owned: true }; return null; });
-  await tap('Remove ads · $4.99');
+  await tap('Buy full version · $4.99');
   expect(text()).toContain('You have the full version');
   expect(ads()).toBe(0);
   expect(await AsyncStorage.getItem(KEY)).toBe('yes');
 });
 
+test('a grown-up can buy it from Home too, and then the button is gone', async () => {
+  await open('Home');
+  await passTheGate();
+  play.buy.mockImplementation(async () => { play.answer = { ...play.answer, owned: true }; return null; });
+  await tap('Buy full version · $4.99');
+  expect(text()).toContain('You have the full version');
+  await tap('◀ Back');
+  expect(text()).toContain('Welcome, ');
+  expect(find('👪 Grown-ups: buy full version')).toBeUndefined();
+  expect(ads()).toBe(0);
+});
+
 test('cancelling, failing or waiting for approval never counts as bought', async () => {
   await finishALesson();
   await passTheGate();
-  await tap('Remove ads · $4.99');
+  await tap('Buy full version · $4.99');
   expect(text()).not.toContain('You have the full version');
 
   play.buy.mockImplementationOnce(async () => { throw new Error('declined'); });
-  await tap('Remove ads · $4.99');
+  await tap('Buy full version · $4.99');
   expect(text()).toContain('could not finish the purchase');
 
   play.answer = { owned: false, pending: true, price: '$4.99' };
   await tap('Already bought it? Check again');
   expect(text()).toContain('waiting for approval');
-  expect(find('Remove ads · $4.99')).toBeUndefined();
+  expect(find('Buy full version · $4.99')).toBeUndefined();
   expect(ads()).toBe(1);
 });
 

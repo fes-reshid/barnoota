@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdSlot } from '../ads/AdSlot';
 import { playWin } from '../audio';
 import { Confetti, Mascot } from '../components/art';
-import { Ar, BigButton, Emoji, GhostButton, H, T } from '../components/ui';
+import { FullVersionButton } from '../components/FullVersionCard';
+import { Ar, BigButton, Emoji, H, T } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { useFullVersion } from '../state/FullVersionContext';
 import { C } from '../theme';
@@ -39,7 +40,7 @@ export default function RewardScreen({ navigation, route }: NativeStackScreenPro
             )}
             <BigButton label="▶ Continue" onPress={() => navigation.popTo('Map', { walkFrom: nodeIndex, nonce: Date.now() })} />
           </View>
-          {!full && <GhostButton label="👪 Grown-ups: remove ads" onPress={() => navigation.navigate('ParentGate')} style={styles.offer} />}
+          <FullVersionButton style={styles.offer} />
         </ScrollView>
         <Confetti />
       </View>
