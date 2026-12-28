@@ -9,12 +9,14 @@ import { Ar, BigButton, Emoji, GhostButton, H, T } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { useFullVersion } from '../state/FullVersionContext';
 import { C } from '../theme';
+import { useScaled, useZoom } from '../zoom';
 
 export default function RewardScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Reward'>) {
+  const styles = useScaled(sheet);
   const { nodeIndex, title, subtitle, stars, coins, letter, badge, certMap } = route.params;
   const { full } = useFullVersion();
-  // The ad and the grown-ups button need room on a short phone.
-  const tight = useWindowDimensions().height < 780 && !full;
+  // The ad and the grown-ups button need room on a short screen.
+  const tight = useWindowDimensions().height / useZoom() < 780 && !full;
   useEffect(playWin, []);
 
   return (
@@ -45,7 +47,7 @@ export default function RewardScreen({ navigation, route }: NativeStackScreenPro
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page },
   // The confetti falls inside this, so it never covers the ad.
   stage: { flex: 1, overflow: 'hidden' },

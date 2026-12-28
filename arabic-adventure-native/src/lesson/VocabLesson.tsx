@@ -11,9 +11,11 @@ import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
 import { arabicGraphemes, shuffle, useLater } from '../util';
 import type { LessonProps } from './types';
+import { useScaled } from '../zoom';
 
 /* Round one meets each word; round two rebuilds it from its letters. */
 export function VocabLesson({ nodeIndex, onExit, onReward }: LessonProps) {
+  const styles = useScaled(sheet);
   const module = NODES[nodeIndex].module!;
   const { words } = module;
   const { update } = useProfile();
@@ -62,6 +64,7 @@ export function mixUp(pieces: string[]): string[] {
 }
 
 function Unscramble({ word, onSolved }: { word: VocabWord; onSolved: () => void }) {
+  const styles = useScaled(sheet);
   const target = useMemo(() => arabicGraphemes(word.word), [word]);
   const [bank] = useState(() => mixUp(target));
   const [placed, setPlaced] = useState<number[]>([]);
@@ -128,7 +131,7 @@ function Unscramble({ word, onSolved }: { word: VocabWord; onSolved: () => void 
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   title: { fontSize: 20, lineHeight: 28 },
   word: { color: C.coralDark },
   english: { fontSize: 17, lineHeight: 26, color: C.inkSoft, marginBottom: 8 },

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { C } from '../theme';
 import { MeasuredScreen } from './MeasuredScreen';
 import { GhostButton, H, T } from './ui';
+import { useScaled } from '../zoom';
 
 /* Space available to a lesson step, so drawing pads can size to fit. */
 const StageCtx = createContext({ width: 320, height: 480, wide: false });
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export function LessonShell({ title, progress, onExit, onReplay, steps, stepIndex = 0, scroll = true, children }: Props) {
+  const styles = useScaled(sheet);
   const win = useWindowDimensions();
   const wide = win.width > win.height;
   const [stage, setStage] = useState({ width: 0, height: 0 });
@@ -74,7 +76,7 @@ export function LessonShell({ title, progress, onExit, onReplay, steps, stepInde
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   top: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff',
     borderWidth: 2, borderColor: C.line, borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4, marginVertical: 8,

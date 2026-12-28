@@ -3,6 +3,7 @@ import { GestureResponderEvent, PanResponder, StyleSheet, View } from 'react-nat
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import { GLYPHS, PAD_SIZE } from '../data/glyphs';
 import { C } from '../theme';
+import { useScaled } from '../zoom';
 
 interface Stroke { d: string; color: string }
 
@@ -21,6 +22,7 @@ const MAX_POINTS = 40;
 
 /* Remount with a new key to clear. Coordinates are in PAD_SIZE units. */
 export function DrawPad(props: Props) {
+  const styles = useScaled(sheet);
   const { letter, size, brush, color, clip } = props;
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [live, setLive] = useState<Stroke | null>(null);
@@ -98,7 +100,7 @@ function Line({ stroke, brush }: { stroke: Stroke; brush: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   pad: { backgroundColor: '#fff', borderRadius: 20 },
   border: { ...StyleSheet.absoluteFillObject, borderWidth: 3, borderStyle: 'dashed', borderRadius: 20 },
 });

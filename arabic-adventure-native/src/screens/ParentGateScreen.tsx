@@ -7,6 +7,7 @@ import { BigButton, GhostButton, H, T } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 import { C } from '../theme';
 import { shuffle } from '../util';
+import { useScaled } from '../zoom';
 
 function newSum() {
   const a = 6 + Math.floor(Math.random() * 4);
@@ -17,6 +18,7 @@ function newSum() {
 
 /* Multiplication, because a child using this app may already manage small sums. */
 export default function ParentGateScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'ParentGate'>) {
+  const styles = useScaled(sheet);
   const [sum, setSum] = useState(newSum);
   const [missed, setMissed] = useState(false);
   return (
@@ -43,7 +45,7 @@ export default function ParentGateScreen({ navigation }: NativeStackScreenProps<
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { width: '100%', maxWidth: 360, backgroundColor: '#fff', borderWidth: 3, borderColor: C.line, borderRadius: 24, padding: 22, alignItems: 'center' },
   title: { fontSize: 21, lineHeight: 30 },

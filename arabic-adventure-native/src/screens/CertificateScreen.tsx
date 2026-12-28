@@ -10,6 +10,7 @@ import { certSubtitle, ensureCertRecord, mapComplete, mapMaxStars, mapNodeIdxs, 
 import { useProfile } from '../state/ProfileContext';
 import { C, F } from '../theme';
 import { prettyDate } from '../util';
+import { useScaled } from '../zoom';
 
 function nodeTitle(n: GameNode): string {
   switch (n.type) {
@@ -22,6 +23,7 @@ function nodeTitle(n: GameNode): string {
 }
 
 export default function CertificateScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Certificate'>) {
+  const styles = useScaled(sheet);
   const { mapIndex: mi } = route.params;
   const { profile, update } = useProfile();
   const [renaming, setRenaming] = useState(false);
@@ -48,6 +50,7 @@ export default function CertificateScreen({ navigation, route }: NativeStackScre
 }
 
 function ToDo({ mi, onPlay }: { mi: number; onPlay: (nodeIndex: number) => void }) {
+  const styles = useScaled(sheet);
   const { profile } = useProfile();
   return (
     <View style={styles.todo}>
@@ -67,6 +70,7 @@ function ToDo({ mi, onPlay }: { mi: number; onPlay: (nodeIndex: number) => void 
 }
 
 function NameForm({ initial, onSave }: { initial: string; onSave: (name: string) => void }) {
+  const styles = useScaled(sheet);
   const [name, setName] = useState(initial);
   const ok = name.trim().length > 0;
   return (
@@ -83,6 +87,7 @@ function NameForm({ initial, onSave }: { initial: string; onSave: (name: string)
 }
 
 function Certificate({ mi }: { mi: number }) {
+  const styles = useScaled(sheet);
   const { profile } = useProfile();
   const { width, height } = useWindowDimensions();
   const wide = width > height;
@@ -119,6 +124,7 @@ function Certificate({ mi }: { mi: number }) {
 }
 
 function Meta({ label, value }: { label: string; value: string }) {
+  const styles = useScaled(sheet);
   return (
     <View style={styles.metaItem}>
       <T style={styles.metaLabel}>{label}</T>
@@ -127,7 +133,7 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.leafBg, paddingHorizontal: 10 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 8 },
   topTitle: { flex: 1, fontSize: 16, lineHeight: 24, textAlign: 'center' },

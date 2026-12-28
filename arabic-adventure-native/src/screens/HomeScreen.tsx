@@ -13,11 +13,14 @@ import { currentContinueTarget, latestCompleteMap, lettersMastered, totalStars, 
 import { useFullVersion } from '../state/FullVersionContext';
 import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
+import { useScaled, useZoom } from '../zoom';
 
 export default function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  const styles = useScaled(sheet);
   const { profile, update } = useProfile();
   const { full } = useFullVersion();
-  const { height } = useWindowDimensions();
+  // The ad needs room on a short screen, so the badges still fit.
+  const tight = useWindowDimensions().height / useZoom() < 780 && !full;
   const [picking, setPicking] = useState(false);
   const certMap = latestCompleteMap(profile);
 
@@ -27,8 +30,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
     <SafeAreaView style={styles.screen}>
       <AdSlot />
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Makes room for the ad on a short phone, so the badges still fit. */}
-        <Mascot size={!full && height < 780 ? 72 : 112} />
+        <Mascot size={tight ? 72 : 112} />
         <H style={styles.title}>Welcome, {profile.name}!</H>
         <T style={styles.sub}>Ready for today’s adventure?</T>
 
@@ -65,7 +67,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   title: { fontSize: 24, lineHeight: 34, color: C.leafDark, textAlign: 'center' },

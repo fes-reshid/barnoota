@@ -10,8 +10,10 @@ import { completeNode } from '../state/profile';
 import { useProfile } from '../state/ProfileContext';
 import { shuffle } from '../util';
 import type { LessonProps } from './types';
+import { useScaled } from '../zoom';
 
 export function StoryLesson({ nodeIndex, onExit, onReward }: LessonProps) {
+  const styles = useScaled(sheet);
   const story = NODES[nodeIndex].story!;
   const { update } = useProfile();
   const [index, setIndex] = useState(0);
@@ -53,7 +55,7 @@ export function StoryLesson({ nodeIndex, onExit, onReward }: LessonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   question: { fontSize: 18, lineHeight: 26, marginTop: 14, marginBottom: 10, textAlign: 'center' },
   next: { marginTop: 18 },
 });

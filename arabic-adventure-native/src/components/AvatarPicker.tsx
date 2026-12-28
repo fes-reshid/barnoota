@@ -4,8 +4,10 @@ import { playTap } from '../audio';
 import { AVATARS } from '../state/profile';
 import { C } from '../theme';
 import { BigButton, Emoji, H } from './ui';
+import { useScaled } from '../zoom';
 
 export function AvatarGrid({ value, onPick }: { value: string; onPick: (a: string) => void }) {
+  const styles = useScaled(sheet);
   return (
     <View style={styles.grid}>
       {AVATARS.map((a) => (
@@ -27,6 +29,7 @@ export function AvatarGrid({ value, onPick }: { value: string; onPick: (a: strin
 export function AvatarModal({ visible, value, onPick, onClose }: {
   visible: boolean; value: string; onPick: (a: string) => void; onClose: () => void;
 }) {
+  const styles = useScaled(sheet);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <View style={styles.back}>
@@ -40,7 +43,7 @@ export function AvatarModal({ visible, value, onPick, onClose }: {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginVertical: 12, maxWidth: 330 },
   pick: {
     width: 47, height: 47, borderRadius: 14, borderWidth: 3, borderColor: C.line, backgroundColor: C.cream,

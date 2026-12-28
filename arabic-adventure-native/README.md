@@ -33,6 +33,12 @@ The bundle is `android/app/build/outputs/bundle/release/app-release.aab`.
 Without those two variables the build is signed with the public debug key, which
 is fine for testing but is refused by Google Play.
 
+## Tablets
+
+Write every size for a phone. `src/zoom.tsx` multiplies them on screens 600dp wide or
+more: use `const styles = useScaled(sheet)` in a component, and `useZoom()` for sizes
+worked out in code.
+
 ## Ads and the full version
 
 - `src/ads/AdSlot.tsx` is the one AdMob banner, on Home, after a finished lesson and

@@ -4,12 +4,15 @@ import {
 } from 'react-native';
 import { playTap } from '../audio';
 import { C, F } from '../theme';
+import { useScaled, useZoom } from '../zoom';
 
 export function T({ style, ...rest }: TextProps) {
+  const styles = useScaled(sheet);
   return <Text maxFontSizeMultiplier={1.3} {...rest} style={[styles.text, style]} />;
 }
 
 export function H({ style, ...rest }: TextProps) {
+  const styles = useScaled(sheet);
   return <Text maxFontSizeMultiplier={1.3} {...rest} style={[styles.heavy, style]} />;
 }
 
@@ -17,19 +20,21 @@ export function H({ style, ...rest }: TextProps) {
    Arabic, stacked harakat reach 1.34em above the baseline and 0.76em below, so
    the line has to be 2.25em. The negative margin gives back the extra space, so
    the text still takes up 1.75em on screen. */
-export function Ar({ size, style, ...rest }: TextProps & { size: number }) {
+export function Ar({ size: phoneSize, style, ...rest }: TextProps & { size: number }) {
+  const size = phoneSize * useZoom();
   return (
     <Text
       allowFontScaling={false}
       {...rest}
-      style={[styles.arabic, { fontSize: size, lineHeight: Math.round(size * 2.25), marginVertical: -size / 4 }, style]}
+      style={[sheet.arabic, { fontSize: size, lineHeight: Math.round(size * 2.25), marginVertical: -size / 4 }, style]}
     />
   );
 }
 
-export function Emoji({ size, children, style }: { size: number; children: string; style?: StyleProp<TextStyle> }) {
+export function Emoji({ size: phoneSize, children, style }: { size: number; children: string; style?: StyleProp<TextStyle> }) {
+  const size = phoneSize * useZoom();
   return (
-    <Text allowFontScaling={false} style={[styles.emoji, { fontSize: size, lineHeight: Math.round(size * 1.3) }, style]}>
+    <Text allowFontScaling={false} style={[sheet.emoji, { fontSize: size, lineHeight: Math.round(size * 1.3) }, style]}>
       {children}
     </Text>
   );
@@ -51,6 +56,7 @@ interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
 }
 
 export function BigButton({ label, onPress, tone = 'leaf', small, quiet, disabled, style, ...rest }: ButtonProps) {
+  const styles = useScaled(sheet);
   const t = TONES[tone];
   return (
     <Pressable
@@ -70,6 +76,7 @@ export function BigButton({ label, onPress, tone = 'leaf', small, quiet, disable
 }
 
 export function GhostButton({ label, onPress, style, ...rest }: ButtonProps) {
+  const styles = useScaled(sheet);
   return (
     <Pressable
       accessibilityRole="button"
@@ -83,10 +90,11 @@ export function GhostButton({ label, onPress, style, ...rest }: ButtonProps) {
 }
 
 export function Chip({ children }: { children: React.ReactNode }) {
+  const styles = useScaled(sheet);
   return <View style={styles.chip}><H style={styles.chipText}>{children}</H></View>;
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   text: { fontFamily: F.body, color: C.ink, fontSize: 15 },
   heavy: { fontFamily: F.heavy, color: C.ink, fontSize: 18 },
   arabic: { fontFamily: F.arabic, color: C.ink, textAlign: 'center', writingDirection: 'rtl' },

@@ -14,6 +14,7 @@ import { C, F } from '../theme';
 import { sample, shuffle, useLater } from '../util';
 import { coverSegment } from './coverage';
 import { DrawPad } from './DrawPad';
+import { useScaled, useZoom } from '../zoom';
 
 export interface StepProps {
   letter: Letter;
@@ -25,10 +26,12 @@ const others = (letter: Letter) => LETTERS.filter((l) => l.letter !== letter.let
 const letterOption = (ch: string, answer: Letter): Option => ({ key: ch, arabic: ch, correct: ch === answer.letter });
 
 function Feedback({ text, good = true }: { text: string; good?: boolean }) {
+  const styles = useScaled(sheet);
   return <H style={[styles.feedback, { color: good ? C.leafDark : C.coralDark }]}>{text}</H>;
 }
 
 function Task({ title, children }: { title: string; children?: React.ReactNode }) {
+  const styles = useScaled(sheet);
   return (
     <View style={styles.task}>
       <H style={styles.taskTitle}>{title}</H>
@@ -37,7 +40,7 @@ function Task({ title, children }: { title: string; children?: React.ReactNode }
   );
 }
 
-const InlineLetter = ({ ch }: { ch: string }) => <T style={styles.inlineLetter}>{ch}</T>;
+const InlineLetter = ({ ch }: { ch: string }) => <T style={useScaled(sheet).inlineLetter}>{ch}</T>;
 
 /* ---------- 1. meet ---------- */
 
@@ -45,6 +48,7 @@ const InlineLetter = ({ ch }: { ch: string }) => <T style={styles.inlineLetter}>
 const NON_JOINING = ['ا', 'د', 'ذ', 'ر', 'ز', 'و'];
 
 export function MeetStep({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const ch = letter.letter;
   useEffect(() => speakArabic(ch), [ch]);
   const forms = NON_JOINING.includes(ch)
@@ -77,6 +81,7 @@ export function MeetStep({ letter, onNext }: StepProps) {
 /* ---------- 2. listen ---------- */
 
 export function ListenStep({ letter, onNext, onMistake }: StepProps) {
+  const styles = useScaled(sheet);
   const { profile, update } = useProfile();
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [options] = useState(() => {
@@ -136,14 +141,16 @@ export function FindStep({ letter, onNext, onMistake }: StepProps) {
 
 function usePadSize() {
   const { width, height, wide } = useStage();
+  const k = useZoom();
   return wide
-    ? Math.max(170, Math.min(420, height - 36, width * 0.55))
-    : Math.max(200, Math.min(420, width - 40, height - 230));
+    ? Math.max(170 * k, Math.min(420 * k, height - 36 * k, width * 0.55))
+    : Math.max(200 * k, Math.min(420 * k, width - 40 * k, height - 230 * k));
 }
 
 const TRACE_BRUSH = 24;
 
 export function TraceStep({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const { wide } = useStage();
   const size = usePadSize();
@@ -187,6 +194,7 @@ export function TraceStep({ letter, onNext }: StepProps) {
 /* ---------- 5. match ---------- */
 
 export function MatchStep({ letter, onNext, onMistake }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const { wide } = useStage();
   const later = useLater();
@@ -224,6 +232,7 @@ export function MatchStep({ letter, onNext, onMistake }: StepProps) {
 function DragTile({ letter, target, locked, hidden, onDrop }: {
   letter: Letter; target: React.RefObject<View | null>; locked: boolean; hidden: boolean; onDrop: () => void;
 }) {
+  const styles = useScaled(sheet);
   const offset = useRef(new Animated.ValueXY()).current;
   const [held, setHeld] = useState(false);
   const latest = useRef({ locked, onDrop });
@@ -270,6 +279,7 @@ function DragTile({ letter, target, locked, hidden, onDrop }: {
 const COLOURS = ['#ff8a65', '#57c2e8', '#ffc94d', '#b877d8', '#3fae6a', '#ff6f91'];
 
 export function ColourStep({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const { wide } = useStage();
   const size = usePadSize();
   const [color, setColor] = useState(COLOURS[0]);
@@ -303,6 +313,7 @@ export function ColourStep({ letter, onNext }: StepProps) {
 const HUNT_TARGETS = 3;
 
 export function HuntGame({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const later = useLater();
   const [cells] = useState(() => shuffle([
@@ -356,15 +367,19 @@ function Board({ columns, columnsWide, tall = 1, count = 12, children }: {
   columns: number; columnsWide: number; tall?: number; count?: number;
   children: (cell: { width: number; height: number }) => React.ReactNode;
 }) {
+  const styles = useScaled(sheet);
   const { width, height, wide } = useStage();
   const cols = wide ? columnsWide : columns;
   const rows = Math.ceil(count / cols);
-  const w = Math.floor(Math.min(90, (width - 40) / cols - 9, (height - 150) / rows / tall - 9));
+  const k = useZoom();
+  const gap = 9 * k;
+  const w = Math.floor(Math.min(90 * k, (width - 40 * k) / cols - gap, (height - 150 * k) / rows / tall - gap));
   const cell = { width: Math.max(44, w), height: Math.max(44, Math.round(w * tall)) };
-  return <View style={[styles.board, { width: cols * (cell.width + 9) }]}>{children(cell)}</View>;
+  return <View style={[styles.board, { width: cols * (cell.width + gap) }]}>{children(cell)}</View>;
 }
 
 export function MemoryGame({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const later = useLater();
   const [cards] = useState(() => {
@@ -424,10 +439,13 @@ const POP_GOAL = 5;
 const BUBBLE = 62;
 
 export function PopGame({ letter, onNext }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const { width, height } = useStage();
   const later = useLater();
-  const box = { width: Math.min(460, width - 30), height: Math.max(150, Math.min(400, height - 150)) };
+  const k = useZoom();
+  const bubble = BUBBLE * k;
+  const box = { width: Math.min(460 * k, width - 30 * k), height: Math.max(150 * k, Math.min(400 * k, height - 150 * k)) };
   const [bubbles, setBubbles] = useState<{ id: number; ch: string; x: number; ms: number }[]>([]);
   const [popped, setPopped] = useState(0);
   const count = useRef({ id: 0, sinceTarget: 0, popped: 0 });
@@ -440,8 +458,8 @@ export function PopGame({ letter, onNext }: StepProps) {
     c.sinceTarget = isTarget ? 0 : c.sinceTarget + 1;
     c.id += 1;
     const ch = isTarget ? letter.letter : sample(others(letter), 1)[0].letter;
-    const bubble = { id: c.id, ch, x: Math.random(), ms: 4500 + Math.random() * 2000 };
-    setBubbles((b) => [...b, bubble]);
+    const next = { id: c.id, ch, x: Math.random(), ms: 4500 + Math.random() * 2000 };
+    setBubbles((b) => [...b, next]);
   }, [letter]);
 
   useEffect(() => {
@@ -469,7 +487,7 @@ export function PopGame({ letter, onNext }: StepProps) {
       <Task title="Sky Pop 🎈">Pop {POP_GOAL} bubbles with <InlineLetter ch={letter.letter} /> on them.</Task>
       <View style={[styles.sky, box]}>
         {bubbles.map((b) => (
-          <Bubble key={b.id} ch={b.ch} left={b.x * (box.width - BUBBLE - 6)} rise={box.height + BUBBLE} ms={b.ms} onPop={() => pop(b.ch)} onGone={() => remove(b.id)} />
+          <Bubble key={b.id} ch={b.ch} left={b.x * (box.width - bubble - 6 * k)} rise={box.height + bubble} ms={b.ms} onPop={() => pop(b.ch)} onGone={() => remove(b.id)} />
         ))}
       </View>
       <Feedback text={popped ? `${popped} / ${POP_GOAL} popped` : ''} />
@@ -480,6 +498,7 @@ export function PopGame({ letter, onNext }: StepProps) {
 function Bubble({ ch, left, rise, ms, onPop, onGone }: {
   ch: string; left: number; rise: number; ms: number; onPop: () => void; onGone: () => void;
 }) {
+  const styles = useScaled(sheet);
   const y = useRef(new Animated.Value(0)).current;
   const burst = useRef(new Animated.Value(0)).current;
   const popped = useRef(false);
@@ -522,6 +541,7 @@ function Bubble({ ch, left, rise, ms, onPop, onGone }: {
 /* ---------- 8. word ---------- */
 
 export function WordStep({ letter, onNext, onMistake }: StepProps) {
+  const styles = useScaled(sheet);
   const { update } = useProfile();
   const later = useLater();
   const letters = WORD_ART[letter.word].parts.length;
@@ -558,7 +578,7 @@ export function WordStep({ letter, onNext, onMistake }: StepProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   task: { alignItems: 'center', marginBottom: 8 },
   taskTitle: { fontSize: 20, lineHeight: 28, textAlign: 'center' },
   word: { marginVertical: 14 },

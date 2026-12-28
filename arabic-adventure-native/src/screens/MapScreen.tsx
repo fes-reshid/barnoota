@@ -11,6 +11,7 @@ import type { RootStackParamList } from '../navigation/types';
 import { currentContinueTarget, mapDoneCount, mapNodeIdxs, Profile, totalStars } from '../state/profile';
 import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
+import { Zoom, useScaled, useZoom } from '../zoom';
 
 function helpText(p: Profile, mi: number): string {
   const current = currentContinueTarget(p);
@@ -21,7 +22,9 @@ function helpText(p: Profile, mi: number): string {
 }
 
 export default function MapScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Map'>) {
+  const styles = useScaled(sheet);
   const { profile, update } = useProfile();
+  const zoom = useZoom();
   const win = useWindowDimensions();
   const wide = win.width > win.height;
   const { mapIndex, walkFrom, nonce } = route.params ?? {};
@@ -75,17 +78,20 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
 
       {!wide && <View style={styles.titleRow}>{back}{title}{forward}</View>}
 
-      <View style={styles.frame} onLayout={(e) => setBoard({ width: e.nativeEvent.layout.width - 6, height: e.nativeEvent.layout.height - 6 })}>
+      <View style={styles.frame} onLayout={(e) => setBoard({ width: e.nativeEvent.layout.width - 6 * zoom, height: e.nativeEvent.layout.height - 6 * zoom })}>
         {board.height > 0 && (
-          <MapBoard
-            key={mi}
-            profile={profile}
-            mapIndex={mi}
-            width={board.width}
-            height={board.height}
-            walkFrom={walk}
-            onOpen={(nodeIndex) => { playTap(); navigation.navigate('Lesson', { nodeIndex }); }}
-          />
+          // The board already grows with the space it is given.
+          <Zoom.Provider value={1}>
+            <MapBoard
+              key={mi}
+              profile={profile}
+              mapIndex={mi}
+              width={board.width}
+              height={board.height}
+              walkFrom={walk}
+              onOpen={(nodeIndex) => { playTap(); navigation.navigate('Lesson', { nodeIndex }); }}
+            />
+          </Zoom.Provider>
         )}
         {wide && <View style={styles.sides} pointerEvents="box-none">{back}{forward}</View>}
       </View>
@@ -102,6 +108,7 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
 }
 
 function Arrow({ side, hidden, onPress }: { side: 'left' | 'right'; hidden: boolean; onPress: () => void }) {
+  const styles = useScaled(sheet);
   if (hidden) return <View style={styles.arrowGap} />;
   return (
     <Pressable
@@ -115,7 +122,7 @@ function Arrow({ side, hidden, onPress }: { side: 'left' | 'right'; hidden: bool
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   top: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderWidth: 2, borderColor: C.line,
     borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4, marginVertical: 8,

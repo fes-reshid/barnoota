@@ -12,6 +12,7 @@ import { C } from '../theme';
 import { sample } from '../util';
 import { buildQuestions } from './questions';
 import type { LessonProps } from './types';
+import { useScaled } from '../zoom';
 
 const PROMPT = {
   find: 'Which one is this letter?',
@@ -22,6 +23,7 @@ const PROMPT = {
 
 /* A group's review, or the final challenge over the whole alphabet. */
 export function QuizLesson({ nodeIndex, onExit, onReward }: LessonProps) {
+  const styles = useScaled(sheet);
   const node = NODES[nodeIndex];
   const final = node.type === 'final';
   const { update } = useProfile();
@@ -67,7 +69,7 @@ export function QuizLesson({ nodeIndex, onExit, onReward }: LessonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   prompt: { fontSize: 20, lineHeight: 28, textAlign: 'center', marginBottom: 10 },
   play: { marginBottom: 16 },
   letter: {

@@ -7,8 +7,10 @@ import { Ar, BigButton, H, T } from '../components/ui';
 import { AVATARS } from '../state/profile';
 import { useProfileStore } from '../state/ProfileContext';
 import { C, F } from '../theme';
+import { useScaled } from '../zoom';
 
 export default function WelcomeScreen() {
+  const styles = useScaled(sheet);
   const { create } = useProfileStore();
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(AVATARS[0]);
@@ -46,7 +48,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page },
   fill: { flex: 1 },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },

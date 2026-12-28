@@ -5,6 +5,7 @@ import { C } from '../theme';
 import { useLater } from '../util';
 import { Picture } from './art';
 import { Ar, H } from './ui';
+import { useScaled } from '../zoom';
 
 export interface Option {
   key: string;
@@ -27,6 +28,7 @@ interface Props {
 
 /* One tap answers; the grid then locks. Mount with a new key to ask again. */
 export function ChoiceGrid({ options, big, onPick, onDone }: Props) {
+  const styles = useScaled(sheet);
   const [picked, setPicked] = useState<string | null>(null);
   const later = useLater();
   const basis = options.length === 4 ? '22%' : options.length === 2 ? '42%' : '29%';
@@ -58,6 +60,7 @@ function ChoiceTile({ option, big, basis, locked, state, onPress }: {
   option: Option; big?: boolean; basis: `${number}%`; locked: boolean;
   state: 'idle' | 'correct' | 'wrong'; onPress: () => void;
 }) {
+  const styles = useScaled(sheet);
   const move = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (state !== 'idle') Animated.timing(move, { toValue: 1, duration: 380, useNativeDriver: true }).start();
@@ -88,7 +91,7 @@ function ChoiceTile({ option, big, basis, locked, state, onPress }: {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%', maxWidth: 440 },
   cell: { flexGrow: 1 },
   tile: {

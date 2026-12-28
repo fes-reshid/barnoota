@@ -10,13 +10,21 @@ import type { RootStackParamList } from '../navigation/types';
 import { lettersMastered, recommendation, Skill, SKILLS, totalStars, weeklyStats } from '../state/profile';
 import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
+import { ZoomLimit, useScaled } from '../zoom';
 
 // Google Play asks for a privacy notice inside the app as well as on the store page.
 export const PRIVACY_URL = 'https://diinislaam.com/arabic-adventure-privacy.html';
 
 const SKILL_COLOR: Record<Skill, string> = { recognition: C.leaf, listening: C.sky, tracing: C.berry, recall: C.sunDark };
 
-export default function ParentDashboardScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'ParentDashboard'>) {
+type Props = NativeStackScreenProps<RootStackParamList, 'ParentDashboard'>;
+
+export default function ParentDashboardScreen(props: Props) {
+  return <ZoomLimit max={1.3}><Dashboard {...props} /></ZoomLimit>;
+}
+
+function Dashboard({ navigation }: Props) {
+  const styles = useScaled(sheet);
   const { profile } = useProfile();
   const mastered = lettersMastered(profile);
   const week = weeklyStats(profile);
@@ -95,10 +103,12 @@ export default function ParentDashboardScreen({ navigation }: NativeStackScreenP
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useScaled(sheet);
   return <View style={styles.card}><H style={styles.cardTitle}>{title}</H>{children}</View>;
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
+  const styles = useScaled(sheet);
   return (
     <View style={styles.stat}>
       <H style={styles.statValue}>{value}</H>
@@ -107,7 +117,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page, paddingHorizontal: 12 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 8 },
   title: { flex: 1, fontSize: 18, lineHeight: 26 },

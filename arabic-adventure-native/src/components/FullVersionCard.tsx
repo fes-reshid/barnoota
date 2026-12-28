@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { useFullVersion } from '../state/FullVersionContext';
 import { C } from '../theme';
 import { BigButton, GhostButton, T } from './ui';
+import { useScaled } from '../zoom';
 
 /* Only shown in the Parent Area, behind the grown-ups question. */
 export function FullVersionOffer() {
+  const { soft } = useScaled(sheet);
   const { full, checked, pending, price, buy, check } = useFullVersion();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -34,4 +36,4 @@ export function FullVersionOffer() {
   );
 }
 
-const soft = { color: C.inkSoft, fontSize: 13.5 };
+const sheet = { soft: { color: C.inkSoft, fontSize: 13.5 } };
