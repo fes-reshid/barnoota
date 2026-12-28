@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AdSlot } from '../ads/AdSlot';
 import { AvatarModal } from '../components/AvatarPicker';
 import { Mascot } from '../components/art';
 import { BigButton, Chip, Emoji, GhostButton, H, T } from '../components/ui';
@@ -21,6 +22,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
 
   return (
     <SafeAreaView style={styles.screen}>
+      <AdSlot />
       <ScrollView contentContainerStyle={styles.content}>
         <Mascot size={112} />
         <H style={styles.title}>Welcome, {profile.name}!</H>

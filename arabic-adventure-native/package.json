@@ -15,6 +15,7 @@
     "@react-navigation/native-stack": "^7.22.0",
     "react": "19.1.4",
     "react-native": "0.81.6",
+    "react-native-google-mobile-ads": "17.0.0",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "4.15.0",
     "react-native-sound": "^0.13.0",

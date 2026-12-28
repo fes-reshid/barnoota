@@ -31,3 +31,30 @@ jest.mock('react-native-sound', () => {
   Sound.setCategory = () => {};
   return { __esModule: true, default: Sound };
 });
+
+// Google Play, with nothing bought yet. Tests change `answer` to buy or refund.
+const { NativeModules } = require('react-native');
+
+NativeModules.FullVersion = {
+  answer: { owned: false, pending: false, price: '$4.99' },
+  check: jest.fn(async () => ({ ...NativeModules.FullVersion.answer })),
+  buy: jest.fn(async () => null),
+};
+
+jest.mock('react-native-google-mobile-ads', () => {
+  const { View } = require('react-native');
+  const calls = [];
+  const ads = {
+    setRequestConfiguration: async (c) => { calls.push(['configure', c]); },
+    initialize: async () => { calls.push(['initialize']); },
+  };
+  return {
+    __esModule: true,
+    default: () => ads,
+    calls,
+    BannerAd: (props) => require('react').createElement(View, { ...props, testID: 'ad' }),
+    BannerAdSize: { ANCHORED_ADAPTIVE_BANNER: 'ANCHORED_ADAPTIVE_BANNER' },
+    AgeRestrictedTreatment: { CHILD: 'CHILD' },
+    MaxAdContentRating: { G: 'G' },
+  };
+});

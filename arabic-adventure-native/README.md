@@ -1,7 +1,8 @@
 # Arabic Adventure (Android)
 
-The React Native version of `arabic-adventure.html`. It works fully offline:
-progress is kept on the device, and the released app has no internet permission.
+The React Native version of `arabic-adventure.html`. Lessons work
+offline and progress is kept on the device. The app uses the internet only for ads
+and for buying the full version.
 
 App ID: `com.diinislaam.arabicadventure` (permanent once it is on Google Play).
 
@@ -31,6 +32,17 @@ export ARABIC_ADVENTURE_KEY_PASSWORD=...
 The bundle is `android/app/build/outputs/bundle/release/app-release.aab`.
 Without those two variables the build is signed with the public debug key, which
 is fine for testing but is refused by Google Play.
+
+## Ads and the full version
+
+- `src/ads/AdSlot.tsx` is the one AdMob banner, on Home, after a finished lesson and
+  in the Parent Area. **It shows Google's test ads until the real IDs are filled in**
+  there and in `app.json` (`store/listing.md`, section 5).
+- `FullVersionModule.kt` sells one Google Play product, `full_version`, which removes
+  the ads. `src/state/FullVersionContext.tsx` keeps the answer for when the phone is
+  offline. It can only be bought in the Parent Area.
+- The app is for children: ad requests are marked as such, the advertising ID
+  permission is removed in the manifest, and the privacy policy describes all of this.
 
 ## Generated files
 

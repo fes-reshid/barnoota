@@ -2,6 +2,8 @@ import React from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AdSlot } from '../ads/AdSlot';
+import { FullVersionOffer } from '../components/FullVersionCard';
 import { Ar, GhostButton, H, T } from '../components/ui';
 import { LETTERS } from '../data/world1';
 import type { RootStackParamList } from '../navigation/types';
@@ -22,11 +24,14 @@ export default function ParentDashboardScreen({ navigation }: NativeStackScreenP
 
   return (
     <SafeAreaView style={styles.screen}>
+      <AdSlot />
       <View style={styles.top}>
         <GhostButton label="◀ Back" onPress={() => navigation.goBack()} />
         <H style={styles.title} numberOfLines={1}>{profile.name}’s progress</H>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
+        <Card title="Full version: no ads"><FullVersionOffer /></Card>
+
         <Card title="Overall progress">
           <View style={styles.track}><View style={[styles.fill, { width: `${(mastered / LETTERS.length) * 100}%` }]} /></View>
           <T><H style={styles.strong}>{mastered} / {LETTERS.length}</H> letters mastered</T>
@@ -71,8 +76,14 @@ export default function ParentDashboardScreen({ navigation }: NativeStackScreenP
 
         <Card title="Privacy">
           <T style={styles.soft}>
-            Your child’s first name, character and learning progress are saved only on this device. This app has no
-            accounts, no ads and no tracking, and it sends nothing over the internet.
+            Your child’s first name, character and learning progress are saved only on this device. There are no
+            accounts, and we never receive any of it.
+          </T>
+          <T style={styles.soft}>
+            In the free version, Google AdMob shows one small ad on the home screen, on the “Great job!” screen and
+            in this Parent Area, never in a lesson. Ads are rated for all ages and are not based on your child’s
+            interests. To show them, Google receives technical details from this device, such as its internet (IP)
+            address. The full version has no ads.
           </T>
           <T style={styles.soft}>To delete everything, uninstall the app or clear its storage in your device’s settings.</T>
           <GhostButton label="Read the privacy policy" onPress={() => { Linking.openURL(PRIVACY_URL).catch(() => {}); }} />

@@ -2,42 +2,52 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AdSlot } from '../ads/AdSlot';
 import { playWin } from '../audio';
 import { Confetti, Mascot } from '../components/art';
-import { Ar, BigButton, Emoji, H, T } from '../components/ui';
+import { Ar, BigButton, Emoji, GhostButton, H, T } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
+import { useFullVersion } from '../state/FullVersionContext';
 import { C } from '../theme';
 
 export default function RewardScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Reward'>) {
   const { nodeIndex, title, subtitle, stars, coins, letter, badge, certMap } = route.params;
+  const { full } = useFullVersion();
   useEffect(playWin, []);
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.box}>
-          <Mascot size={88} />
-          <H style={styles.title}>{title}</H>
-          <T style={styles.sub}>{subtitle}</T>
-          {letter && <View style={styles.letter}><Ar size={56}>{letter}</Ar></View>}
-          {badge && <Emoji size={48}>{badge}</Emoji>}
-          <View accessible accessibilityLabel={`${stars} of 3 stars`} style={styles.stars}>
-            {[1, 2, 3].map((n) => <Emoji key={n} size={32} style={n > stars && styles.missed}>⭐</Emoji>)}
+      <AdSlot />
+      <View style={styles.stage}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.box}>
+            <Mascot size={88} />
+            <H style={styles.title}>{title}</H>
+            <T style={styles.sub}>{subtitle}</T>
+            {letter && <View style={styles.letter}><Ar size={56}>{letter}</Ar></View>}
+            {badge && <Emoji size={48}>{badge}</Emoji>}
+            <View accessible accessibilityLabel={`${stars} of 3 stars`} style={styles.stars}>
+              {[1, 2, 3].map((n) => <Emoji key={n} size={32} style={n > stars && styles.missed}>⭐</Emoji>)}
+            </View>
+            <H style={styles.coins}>🪙 +{coins} coins</H>
+            {typeof certMap === 'number' && (
+              <BigButton tone="sun" label="🎓 My certificate" accessibilityLabel={`Get my Map ${certMap + 1} certificate`} onPress={() => navigation.replace('Certificate', { mapIndex: certMap })} />
+            )}
+            <BigButton label="▶ Continue" onPress={() => navigation.popTo('Map', { walkFrom: nodeIndex, nonce: Date.now() })} />
           </View>
-          <H style={styles.coins}>🪙 +{coins} coins</H>
-          {typeof certMap === 'number' && (
-            <BigButton tone="sun" label="🎓 My certificate" accessibilityLabel={`Get my Map ${certMap + 1} certificate`} onPress={() => navigation.replace('Certificate', { mapIndex: certMap })} />
-          )}
-          <BigButton label="▶ Continue" onPress={() => navigation.popTo('Map', { walkFrom: nodeIndex, nonce: Date.now() })} />
-        </View>
-      </ScrollView>
-      <Confetti />
+          {!full && <GhostButton label="👪 Grown-ups: remove ads" onPress={() => navigation.navigate('ParentGate')} style={styles.offer} />}
+        </ScrollView>
+        <Confetti />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.page },
+  // The confetti falls inside this, so it never covers the ad.
+  stage: { flex: 1, overflow: 'hidden' },
+  offer: { marginTop: 14 },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: {
     width: '100%', maxWidth: 460, backgroundColor: '#fff', borderWidth: 3, borderColor: C.sun, borderRadius: 26,
