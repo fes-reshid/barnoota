@@ -66,7 +66,7 @@ Arabic Adventure is made by Diin Islaam (diinislaam.com).
 | App icon | `icon-512.png` |
 | Feature graphic | `feature-graphic.png` |
 | Phone screenshots | `phone/01.png` … `phone/08.png` (1080 × 1920) |
-| 7-inch and 10-inch tablet screenshots | `tablet/01.png` … `tablet/06.png` (1440 × 2560); use the same files for both |
+| 7-inch and 10-inch tablet screenshots | `tablet/01.png` … `tablet/06.png` (1080 × 1920); use the same files for both |
 
 ## 3. Store settings
 
