@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ar, GhostButton, H, T } from '../components/ui';
@@ -8,6 +8,9 @@ import type { RootStackParamList } from '../navigation/types';
 import { lettersMastered, recommendation, Skill, SKILLS, totalStars, weeklyStats } from '../state/profile';
 import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
+
+// Google Play asks for a privacy notice inside the app as well as on the store page.
+export const PRIVACY_URL = 'https://diinislaam.com/arabic-adventure-privacy.html';
 
 const SKILL_COLOR: Record<Skill, string> = { recognition: C.leaf, listening: C.sky, tracing: C.berry, recall: C.sunDark };
 
@@ -65,6 +68,16 @@ export default function ParentDashboardScreen({ navigation }: NativeStackScreenP
             </View>
           ))}
         </Card>
+
+        <Card title="Privacy">
+          <T style={styles.soft}>
+            Your child’s first name, character and learning progress are saved only on this device. This app has no
+            accounts, no ads and no tracking, and it sends nothing over the internet.
+          </T>
+          <T style={styles.soft}>To delete everything, uninstall the app or clear its storage in your device’s settings.</T>
+          <GhostButton label="Read the privacy policy" onPress={() => { Linking.openURL(PRIVACY_URL).catch(() => {}); }} />
+          <T style={styles.link} selectable>{PRIVACY_URL.replace('https://', '')}</T>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
@@ -92,6 +105,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, lineHeight: 24, color: C.leafDark },
   strong: { fontSize: 15 },
   soft: { color: C.inkSoft, fontSize: 13.5 },
+  link: { color: C.inkSoft, fontSize: 12.5, textAlign: 'center' },
   track: { height: 14, borderRadius: 8, backgroundColor: C.line, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: C.leaf },
   row: { flexDirection: 'row', gap: 8 },
