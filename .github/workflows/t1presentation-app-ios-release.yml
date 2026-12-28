@@ -32,12 +32,13 @@ jobs:
       APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
       APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
       TUHFAH_KEY_PASSWORD: ${{ secrets.TUHFAH_KEY_PASSWORD }}
-      SIGNING: ${{ runner.temp }}/signing
     defaults:
       run:
         working-directory: t1presentation-app
     steps:
       - uses: actions/checkout@v4
+      - name: Where the signing files go on this Mac
+        run: echo "SIGNING=$RUNNER_TEMP/signing" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
