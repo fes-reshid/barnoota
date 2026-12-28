@@ -155,7 +155,8 @@ Refunds are made in Play Console → Order management. The ads come back the nex
 2. Install it from the link Google gives you and play one whole lesson on a real phone.
 3. A **personal developer account created after 13 November 2023** must run a **closed test with at least
    12 testers for 14 days in a row** before it can apply for production.
-4. Then **Production → Create new release**, using the same bundle.
+4. **Production → Create new release** needs a new bundle built with your real AdMob IDs (section 5) and a
+   higher `versionCode`. The test one only shows Google's "Test Ad" and earns nothing.
 
 For every later update, raise `versionCode` in `android/app/build.gradle` (see `../README.md`).
 
