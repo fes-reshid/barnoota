@@ -67,16 +67,33 @@ policy forms are ready in `store/` (see `store/listing.md`).
 3. Upload the `.aab` in the Play Console, with `assets/feature-graphic.png` and a few
    screenshots. Use Play App Signing (Google keeps the app signing key).
 
-**App Store** (needs a Mac with Xcode and an Apple developer account):
+**App Store** (needs an Apple Developer Program membership; no Mac needed):
 
-1. `npm run sync`, then open `ios/App/App.xcodeproj` in Xcode.
-2. Target **App → Signing & Capabilities** → choose your team.
-3. **Product → Archive** → **Distribute App** → App Store Connect.
+1. Once only: in App Store Connect, **Users and Access → Integrations → App Store Connect API →
+   Team Keys → +**, name `GitHub`, access **Admin**. Download the `AuthKey_XXXX.p8` file (Apple
+   lets you download it only once). Then add three GitHub repository secrets:
+   `APPSTORE_KEY_ID` (the Key ID), `APPSTORE_ISSUER_ID` (the Issuer ID above the keys) and
+   `APPSTORE_API_KEY` (the whole text of the `.p8` file). `TUHFAH_KEY_PASSWORD` is reused.
+2. **Actions → Tuhfah Slides iPhone release → Run workflow**. The first run registers the
+   bundle id and stops, asking you to create the app once in App Store Connect
+   (**Apps → + → New App**, iOS, name "Tuhfah Slides", bundle ID `com.diinislaam.tuhfahslides`,
+   SKU `tuhfahslides`). Run it again: it makes the Apple Distribution certificate (saved,
+   locked with the password, as `ios/distribution.p12.enc`), builds and signs the app on
+   GitHub's Mac and uploads it to App Store Connect.
+3. After Apple's processing (10–30 minutes) the build is in **TestFlight**. Test it on your
+   iPhone with the TestFlight app, then in the App Store tab choose the build, fill in the
+   listing (the texts and pictures in `store/` fit here too) and **Submit for Review**.
+
+Each run's build number is the GitHub run number, so every upload is new. Raise the
+**Version** (`MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`) for each App
+Store update. To build by hand on a Mac instead: `npm run sync`, open
+`ios/App/App.xcodeproj` in Xcode, choose your team, **Product → Archive → Distribute App**.
 
 ## Version numbers (raise them for every store update)
 
 - Android: `versionCode` (1, 2, 3 …) and `versionName` ("1.0", "1.1" …) in `android/app/build.gradle`
-- iPhone: in Xcode, target **App → General → Version / Build**
+- iPhone: `MARKETING_VERSION` ("1.0", "1.1" …) in `ios/App/App.xcodeproj/project.pbxproj`; the build
+  number is set by the release workflow
 
 ## Icon and launch screen
 
