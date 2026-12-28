@@ -1,145 +1,143 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { MAPS, NODES, mapIndexForNodeIdx } from '../data/nodes';
-import {
-  Profile, loadProfile, nodeStatus, currentContinueTarget, starsFor,
-  mapDoneCount, totalStars,
-} from '../state/profile';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { playTap } from '../audio';
+import { AvatarModal } from '../components/AvatarPicker';
+import { BigButton, Emoji, GhostButton, H, T } from '../components/ui';
+import { mapIndexForNodeIdx, MAPS, NODES } from '../data/nodes';
+import { MapBoard } from '../map/MapBoard';
 import type { RootStackParamList } from '../navigation/types';
+import { currentContinueTarget, mapDoneCount, mapNodeIdxs, Profile, totalStars } from '../state/profile';
+import { useProfile } from '../state/ProfileContext';
+import { C } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
-
-function nodeLabel(n: (typeof NODES)[number]): string {
-  if (n.type === 'letter' && n.letter) return n.letter.translit;
-  if (n.type === 'checkpoint') return 'Review';
-  if (n.type === 'vocab' && n.module) return n.module.title;
-  if (n.type === 'story') return 'Story';
-  if (n.type === 'final') return n.group.title;
-  return '';
+function helpText(p: Profile, mi: number): string {
+  const current = currentContinueTarget(p);
+  if (p.unlockedIndex >= MAPS[mi].to) {
+    return mi < MAPS.length - 1 ? 'This whole map is finished — tap ▶ for the next one!' : 'You finished the whole adventure!';
+  }
+  return current < MAPS[mi].from ? 'Finish the earlier maps first, then this one unlocks.' : 'Tap the glowing stone to keep going!';
 }
 
-function nodeGlyph(n: (typeof NODES)[number], done: boolean): string {
-  if (n.type === 'letter' && n.letter) return n.letter.letter;
-  if (n.type === 'checkpoint') return done ? '✅' : '🌟';
-  if (n.type === 'vocab') return done ? '✅' : '🗂️';
-  if (n.type === 'story') return done ? '✅' : '📖';
-  if (n.type === 'final') return done ? '🏆' : '🔓';
-  return '';
-}
+export default function MapScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Map'>) {
+  const { profile, update } = useProfile();
+  const win = useWindowDimensions();
+  const wide = win.width > win.height;
+  const { mapIndex, walkFrom, nonce } = route.params ?? {};
+  const current = currentContinueTarget(profile);
+  const [mi, setMi] = useState(mapIndex ?? mapIndexForNodeIdx(current));
+  const [walk, setWalk] = useState<number | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [board, setBoard] = useState({ width: 0, height: 0 });
 
-function nodeColor(n: (typeof NODES)[number], status: string): string {
-  if (status === 'locked') return '#b7bdbc';
-  if (n.type === 'checkpoint') return '#b877d8';
-  if (n.type === 'vocab') return '#ff8a65';
-  if (n.type === 'story') return '#2f97c2';
-  if (n.type === 'final') return '#ffc94d';
-  if (status === 'complete') return '#ffc94d';
-  return '#3fae6a';
-}
+  useEffect(() => {
+    if (nonce === undefined) return;
+    const to = mapIndex ?? mapIndexForNodeIdx(current);
+    setMi(to);
+    setWalk(walkFrom !== undefined && walkFrom !== current && mapIndexForNodeIdx(walkFrom) === to ? walkFrom : null);
+    // Only a fresh arrival should move the map or start a walk.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nonce]);
 
-export default function MapScreen({ navigation, route }: Props) {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [viewMap, setViewMap] = useState(0);
+  const flip = (by: number) => { playTap(); setWalk(null); setMi(mi + by); };
+  const { group } = MAPS[mi];
+  const done = mapDoneCount(profile, mi);
+  const total = mapNodeIdxs(mi).length;
 
-  const refresh = useCallback(() => {
-    loadProfile('Explorer').then((p) => {
-      setProfile(p);
-      const jumpTo = route.params?.jumpTo;
-      const target = typeof jumpTo === 'number' ? jumpTo : currentContinueTarget(p);
-      setViewMap(mapIndexForNodeIdx(target));
-    });
-  }, [route.params?.jumpTo]);
-
-  useFocusEffect(refresh);
-
-  if (!profile) return null;
-
-  const map = MAPS[viewMap];
-  const doneOnMap = mapDoneCount(profile, viewMap);
-  const nodeCount = map.to - map.from;
+  const certificate = (
+    <BigButton
+      small
+      tone={done === total ? 'leaf' : 'sun'}
+      label={done === total ? '🎓 Get my certificate' : `🎓 ${done} of ${total} done`}
+      accessibilityLabel={done === total ? `Get my Map ${mi + 1} certificate` : `Map ${mi + 1} certificate, ${done} of ${total} done`}
+      onPress={() => navigation.navigate('Certificate', { mapIndex: mi })}
+    />
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.topbar}>
-        <Text style={styles.name}>{profile.avatar} {profile.name}</Text>
-        <View style={styles.statsRow}>
-          <Text style={styles.stat}>⭐ {totalStars(profile)}</Text>
-          <Text style={styles.stat}>🪙 {profile.coins}</Text>
-          <Text style={styles.stat}>📍 {Math.min(profile.unlockedIndex, NODES.length)}/{NODES.length}</Text>
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.top}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Change character" style={styles.avatar} onPress={() => { playTap(); setPicking(true); }}>
+          <Emoji size={22}>{profile.avatar}</Emoji>
+        </Pressable>
+        {win.width > 420 && <H style={styles.name} numberOfLines={1}>{profile.name}</H>}
+        <H style={styles.stats} numberOfLines={1} adjustsFontSizeToFit>
+          🪙 {profile.coins}   ⭐ {totalStars(profile)}   📍 {Math.min(profile.unlockedIndex, NODES.length)}/{NODES.length}
+        </H>
+        {wide && certificate}
+        <GhostButton label="🏠" accessibilityLabel="Home" onPress={() => navigation.popTo('Home')} />
+      </View>
+
+      <View style={styles.frame} onLayout={(e) => setBoard({ width: e.nativeEvent.layout.width - 6, height: e.nativeEvent.layout.height - 6 })}>
+        {board.height > 0 && (
+          <MapBoard
+            key={mi}
+            profile={profile}
+            mapIndex={mi}
+            width={board.width}
+            height={board.height}
+            walkFrom={walk}
+            onOpen={(nodeIndex) => { playTap(); navigation.navigate('Lesson', { nodeIndex }); }}
+          />
+        )}
+        <View style={styles.titleWrap} pointerEvents="none">
+          <H style={styles.title}>Map {mi + 1} · {group.icon} {group.title}</H>
         </View>
-        <Pressable onPress={() => navigation.navigate('Home')}><Text style={styles.homeLink}>🏠 Home</Text></Pressable>
+        {mi > 0 && <Arrow side="left" onPress={() => flip(-1)} />}
+        {mi < MAPS.length - 1 && <Arrow side="right" onPress={() => flip(1)} />}
       </View>
 
-      <View style={styles.navRow}>
-        <Pressable disabled={viewMap === 0} onPress={() => setViewMap((v) => v - 1)} style={[styles.navBtn, viewMap === 0 && styles.navBtnDisabled]}>
-          <Text style={styles.navBtnText}>◀</Text>
-        </Pressable>
-        <Text style={styles.mapTitle}>Map {viewMap + 1} · {map.group.icon} {map.group.title}</Text>
-        <Pressable disabled={viewMap === MAPS.length - 1} onPress={() => setViewMap((v) => v + 1)} style={[styles.navBtn, viewMap === MAPS.length - 1 && styles.navBtnDisabled]}>
-          <Text style={styles.navBtnText}>▶</Text>
-        </Pressable>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.nodeGrid}>
-        {Array.from({ length: nodeCount }, (_, i) => map.from + i).map((idx) => {
-          const n = NODES[idx];
-          const status = nodeStatus(profile, idx);
-          const done = status === 'complete';
-          const stars = n.type === 'letter' ? starsFor(profile, n.id) : 0;
-          const isFinal = n.type === 'final';
-          return (
-            <Pressable
-              key={n.id}
-              disabled={status === 'locked'}
-              onPress={() => {
-                if (n.type === 'letter') navigation.navigate('Letter', { nodeIndex: idx });
-                else if (n.type === 'final') navigation.navigate('Certificate', { mapIndex: viewMap });
-                // checkpoint / vocab / story screens: TODO, next milestone
-              }}
-              style={styles.nodeCol}
-            >
-              <View style={[
-                styles.nodeCircle,
-                isFinal && styles.nodeCircleFinal,
-                { backgroundColor: nodeColor(n, status) },
-              ]}
-              >
-                <Text style={styles.nodeGlyph}>{status === 'locked' ? '🔒' : nodeGlyph(n, done)}</Text>
-              </View>
-              <Text style={styles.nodeLabel}>{nodeLabel(n)}</Text>
-              {stars > 0 && <Text style={styles.nodeStars}>{'★'.repeat(stars)}</Text>}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      <Text style={styles.helpText}>
-        {doneOnMap === nodeCount ? 'This whole map is finished — tap ▶ for the next one!' : 'Tap the glowing stone to keep going!'}
-      </Text>
+      {!wide && (
+        <View style={styles.bottom}>
+          <T style={styles.help}>{helpText(profile, mi)}</T>
+          {certificate}
+        </View>
+      )}
+      <AvatarModal visible={picking} value={profile.avatar} onClose={() => setPicking(false)} onPick={(a) => update((p) => { p.avatar = a; })} />
     </SafeAreaView>
   );
 }
 
+function Arrow({ side, onPress }: { side: 'left' | 'right'; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={side === 'left' ? 'Previous map' : 'Next map'}
+      onPress={onPress}
+      style={({ pressed }) => [styles.arrow, side === 'left' ? styles.left : styles.right, pressed && styles.arrowDown]}
+    >
+      <H style={styles.arrowText}>{side === 'left' ? '◀' : '▶'}</H>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#e8f5ec' },
-  topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#dfe8dd' },
-  name: { fontWeight: '800', fontSize: 15 },
-  statsRow: { flexDirection: 'row', gap: 10 },
-  stat: { fontWeight: '700', fontSize: 13 },
-  homeLink: { fontWeight: '700', fontSize: 13 },
-  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 },
-  navBtn: { backgroundColor: '#ff8a65', width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  navBtnDisabled: { opacity: 0.35 },
-  navBtnText: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  mapTitle: { backgroundColor: '#6a4fb0', color: '#fff', fontWeight: '800', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 14, fontSize: 13 },
-  nodeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 18, padding: 20 },
-  nodeCol: { alignItems: 'center', width: 84 },
-  nodeCircle: { width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: '#fff', elevation: 3 },
-  nodeCircleFinal: { width: 80, height: 80, borderRadius: 40 },
-  nodeGlyph: { fontSize: 26, fontFamily: undefined, color: '#fff' },
-  nodeLabel: { fontSize: 12, fontWeight: '700', color: '#5a6b5c', marginTop: 4, textAlign: 'center' },
-  nodeStars: { fontSize: 11, color: '#e0a422' },
-  helpText: { textAlign: 'center', color: '#5a6b5c', paddingBottom: 16 },
+  screen: { flex: 1, backgroundColor: C.page, paddingHorizontal: 10 },
+  top: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderWidth: 2, borderColor: C.line,
+    borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4, marginVertical: 8,
+  },
+  avatar: {
+    width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.leaf, backgroundColor: C.leafBg,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  name: { fontSize: 15, lineHeight: 22, flexShrink: 1 },
+  stats: { flex: 1, fontSize: 15, lineHeight: 24, textAlign: 'center' },
+  frame: { flex: 1, borderWidth: 3, borderColor: C.sunDark, borderRadius: 22, overflow: 'hidden', marginBottom: 8 },
+  titleWrap: { position: 'absolute', top: 8, left: 0, right: 0, alignItems: 'center' },
+  title: {
+    backgroundColor: C.purple, color: '#fff', fontSize: 14.5, lineHeight: 22, paddingHorizontal: 16, paddingVertical: 3,
+    borderRadius: 14, borderWidth: 2, borderColor: '#fff', overflow: 'hidden',
+  },
+  arrow: {
+    position: 'absolute', top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: 24,
+    borderWidth: 3, borderColor: '#fff', backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center',
+  },
+  left: { left: 6 },
+  right: { right: 6 },
+  arrowDown: { backgroundColor: C.coralDark },
+  arrowText: { color: '#fff', fontSize: 17, lineHeight: 24 },
+  bottom: { alignItems: 'center', gap: 4, paddingBottom: 8 },
+  help: { color: C.inkSoft, textAlign: 'center' },
 });

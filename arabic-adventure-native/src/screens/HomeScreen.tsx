@@ -1,70 +1,76 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { loadProfile, Profile, totalStars } from '../state/profile';
-import { currentContinueTarget } from '../state/profile';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AvatarModal } from '../components/AvatarPicker';
+import { Mascot } from '../components/art';
+import { BigButton, Chip, Emoji, GhostButton, H, T } from '../components/ui';
+import { GROUPS } from '../data/world1';
 import type { RootStackParamList } from '../navigation/types';
+import { currentContinueTarget, latestCompleteMap, lettersMastered, totalStars, touchStreak } from '../state/profile';
+import { useProfile } from '../state/ProfileContext';
+import { C } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+export default function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  const { profile, update } = useProfile();
+  const [picking, setPicking] = useState(false);
+  const certMap = latestCompleteMap(profile);
 
-export default function HomeScreen({ navigation }: Props) {
-  const [profile, setProfile] = useState<Profile | null>(null);
-
-  const refresh = useCallback(() => {
-    loadProfile('Explorer').then(setProfile);
-  }, []);
-
-  useEffect(refresh, [refresh]);
-  useFocusEffect(refresh);
-
-  if (!profile) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#3fae6a" />
-      </SafeAreaView>
-    );
-  }
+  useFocusEffect(React.useCallback(() => { update((p) => touchStreak(p)); }, [update]));
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>🐿️ Arabic Adventure</Text>
-      <Text style={styles.subtitle}>رحلة الحروف</Text>
-      <Text style={styles.welcome}>Welcome back, {profile.name}!</Text>
+    <SafeAreaView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Mascot size={112} />
+        <H style={styles.title}>Welcome, {profile.name}!</H>
+        <T style={styles.sub}>Ready for today’s adventure?</T>
 
-      <View style={styles.statsRow}>
-        <View style={styles.statChip}><Text style={styles.statText}>⭐ {totalStars(profile)}</Text></View>
-        <View style={styles.statChip}><Text style={styles.statText}>🔥 {profile.streak}</Text></View>
-        <View style={styles.statChip}><Text style={styles.statText}>🪙 {profile.coins}</Text></View>
-      </View>
+        <View style={styles.chips}>
+          <Chip>⭐ {totalStars(profile)}</Chip>
+          <Chip>🔥 {profile.streak}-day streak</Chip>
+          <Chip>🔤 {lettersMastered(profile)}/28 letters</Chip>
+        </View>
 
-      <Pressable
-        style={styles.bigButton}
-        onPress={() => navigation.navigate('Map', { jumpTo: currentContinueTarget(profile) })}
-      >
-        <Text style={styles.bigButtonText}>▶ Continue</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.bigButton, styles.secondaryButton]}
-        onPress={() => navigation.navigate('Map', {})}
-      >
-        <Text style={[styles.bigButtonText, styles.secondaryButtonText]}>🗺️ Map</Text>
-      </Pressable>
+        <View style={styles.actions}>
+          <BigButton label="▶ CONTINUE" onPress={() => navigation.navigate('Lesson', { nodeIndex: currentContinueTarget(profile) })} />
+          <BigButton tone="sky" label="🗺️ MAP" onPress={() => navigation.navigate('Map')} />
+          <BigButton tone="sun" label="👪 PARENT AREA" onPress={() => navigation.navigate('ParentGate')} />
+        </View>
+
+        <View style={styles.chips}>
+          {certMap >= 0 && <GhostButton label="🎓 My certificate" onPress={() => navigation.navigate('Certificate', { mapIndex: certMap })} />}
+          <GhostButton label={`${profile.avatar} Change character`} onPress={() => setPicking(true)} />
+        </View>
+
+        <View style={styles.badges}>
+          {GROUPS.filter((g) => g.letters.length).map((g) => {
+            const won = !!profile.groupBadges[g.id];
+            return (
+              <View key={g.id} accessibilityLabel={`${g.title} badge${won ? '' : ', not earned yet'}`} style={[styles.badge, won && styles.won]}>
+                <Emoji size={22} style={!won && styles.faded}>{g.icon}</Emoji>
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <AvatarModal visible={picking} value={profile.avatar} onClose={() => setPicking(false)} onPick={(a) => update((p) => { p.avatar = a; })} />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fbf8ef', padding: 24, alignItems: 'center' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 28, fontWeight: '800', color: '#2c8350', marginTop: 24 },
-  subtitle: { fontSize: 18, color: '#2f97c2', marginBottom: 20 },
-  welcome: { fontSize: 18, fontWeight: '700', color: '#26352a', marginBottom: 16 },
-  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 32 },
-  statChip: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#dfe8dd', borderRadius: 18, paddingVertical: 8, paddingHorizontal: 16 },
-  statText: { fontWeight: '800', fontSize: 15 },
-  bigButton: { backgroundColor: '#3fae6a', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 36, marginBottom: 12, width: '80%', alignItems: 'center' },
-  bigButtonText: { color: '#fff', fontWeight: '800', fontSize: 17 },
-  secondaryButton: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#dfe8dd' },
-  secondaryButtonText: { color: '#26352a' },
+  screen: { flex: 1, backgroundColor: C.page },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  title: { fontSize: 24, lineHeight: 34, color: C.leafDark, textAlign: 'center' },
+  sub: { color: C.inkSoft },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginVertical: 14 },
+  actions: { width: '100%', maxWidth: 340, gap: 12 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  badge: {
+    width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: C.line, backgroundColor: '#fff',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  won: { backgroundColor: C.sunBg, borderColor: C.sun },
+  faded: { opacity: 0.3 },
 });

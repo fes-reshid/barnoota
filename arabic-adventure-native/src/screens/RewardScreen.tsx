@@ -1,0 +1,49 @@
+import React, { useEffect } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { playWin } from '../audio';
+import { Confetti, Mascot } from '../components/art';
+import { Ar, BigButton, Emoji, H, T } from '../components/ui';
+import type { RootStackParamList } from '../navigation/types';
+import { C } from '../theme';
+
+export default function RewardScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Reward'>) {
+  const { nodeIndex, title, subtitle, stars, coins, letter, badge, certMap } = route.params;
+  useEffect(playWin, []);
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.box}>
+          <Mascot size={88} />
+          <H style={styles.title}>{title}</H>
+          <T style={styles.sub}>{subtitle}</T>
+          {letter && <View style={styles.letter}><Ar size={56}>{letter}</Ar></View>}
+          {badge && <Emoji size={48}>{badge}</Emoji>}
+          <Emoji size={32} style={styles.stars}>{'⭐'.repeat(stars) + '☆'.repeat(3 - stars)}</Emoji>
+          <H style={styles.coins}>🪙 +{coins} coins</H>
+          {typeof certMap === 'number' && (
+            <BigButton tone="sun" label={`🎓 Get my Map ${certMap + 1} certificate`} onPress={() => navigation.replace('Certificate', { mapIndex: certMap })} />
+          )}
+          <BigButton label="▶ Continue" onPress={() => navigation.popTo('Map', { walkFrom: nodeIndex, nonce: Date.now() })} />
+        </View>
+      </ScrollView>
+      <Confetti />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.page },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  box: {
+    width: '100%', maxWidth: 460, backgroundColor: '#fff', borderWidth: 3, borderColor: C.sun, borderRadius: 26,
+    padding: 22, alignItems: 'center', gap: 8,
+  },
+  title: { fontSize: 24, lineHeight: 33, color: C.leafDark, textAlign: 'center' },
+  sub: { color: C.inkSoft, textAlign: 'center' },
+  letter: { minWidth: 108, borderRadius: 24, borderWidth: 4, borderColor: C.leaf, backgroundColor: C.leafBg, alignItems: 'center' },
+  stars: { letterSpacing: 4 },
+  coins: { fontSize: 19, lineHeight: 27, color: '#8a5f00' },
+});

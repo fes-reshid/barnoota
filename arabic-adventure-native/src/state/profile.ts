@@ -1,144 +1,217 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LETTERS, LETTER_BY_CH, Letter, VOCAB_MODULES } from '../data/world1';
 import { NODES, MAPS, mapIndexForNodeIdx } from '../data/nodes';
+import { isoDate } from '../util';
 
-export const AVATARS = ['🐿️', '🦔', '🐝', '🐞', '🦋', '🐢', '🐌', '🦉', '🐛', '🐹', '🦜'];
+export const AVATARS = ['🐿️', '🦔', '🐝', '🐞', '🦋', '🐢', '🐌', '🦉', '🐛', '🐹', '🦜', '🐪'];
 
-export interface CertRecord {
-  date: string;
-  id: string;
-}
+export type Skill = 'recognition' | 'listening' | 'tracing' | 'recall';
+export const SKILLS: Skill[] = ['recognition', 'listening', 'tracing', 'recall'];
+export type SkillScores = Record<Skill, number>;
+
+export interface CertRecord { date: string; id: string }
+export interface Activity { ts: number; type: string; letter: string | null }
 
 export interface Profile {
   name: string;
   avatar: string;
+  certName: string;
   unlockedIndex: number;
   stars: Record<string, number>;
   coins: number;
   streak: number;
   lastPlayedDate: string;
-  skillScores: Record<string, { recognition?: number; tracing?: number }>;
+  skillScores: Record<string, SkillScores>;
   groupBadges: Record<string, boolean>;
-  certRecords: Record<number, CertRecord>;
+  statsLessonsCompleted: number;
+  statsTracingSessions: number;
+  activityHistory: Activity[];
+  nodeStepProgress: Record<string, number>;
+  certRecords: Record<string, CertRecord>;
 }
 
 const STORAGE_KEY = 'arabic-adventure-profile';
 
-export function defaultProfile(name: string): Profile {
+export function defaultProfile(name: string, avatar = AVATARS[0]): Profile {
   return {
-    name: name || 'Explorer',
-    avatar: AVATARS[0],
-    unlockedIndex: 0,
-    stars: {},
-    coins: 0,
-    streak: 0,
-    lastPlayedDate: '',
-    skillScores: {},
-    groupBadges: {},
-    certRecords: {},
+    name, avatar, certName: '',
+    unlockedIndex: 0, stars: {}, coins: 0,
+    streak: 0, lastPlayedDate: '',
+    skillScores: {}, groupBadges: {},
+    statsLessonsCompleted: 0, statsTracingSessions: 0,
+    activityHistory: [], nodeStepProgress: {}, certRecords: {},
   };
 }
 
-export function normalizeProfile(d: Partial<Profile> | null, fallbackName?: string): Profile {
-  const base = defaultProfile(fallbackName || 'Explorer');
-  if (!d || typeof d !== 'object') return base;
-  return {
-    name: typeof d.name === 'string' && d.name ? d.name : base.name,
-    avatar: typeof d.avatar === 'string' && d.avatar ? d.avatar : base.avatar,
-    unlockedIndex: typeof d.unlockedIndex === 'number' ? d.unlockedIndex : 0,
-    stars: d.stars && typeof d.stars === 'object' ? d.stars : {},
-    coins: typeof d.coins === 'number' ? d.coins : 0,
-    streak: typeof d.streak === 'number' ? d.streak : 0,
-    lastPlayedDate: typeof d.lastPlayedDate === 'string' ? d.lastPlayedDate : '',
-    skillScores: d.skillScores && typeof d.skillScores === 'object' ? d.skillScores : {},
-    groupBadges: d.groupBadges && typeof d.groupBadges === 'object' ? d.groupBadges : {},
-    certRecords: d.certRecords && typeof d.certRecords === 'object' ? d.certRecords : {},
-  };
+/* Fills in fields missing from saves written by an older app version. */
+export function normalizeProfile(saved: unknown): Profile {
+  const out = defaultProfile('Explorer') as unknown as Record<string, unknown>;
+  if (saved && typeof saved === 'object') {
+    for (const [key, value] of Object.entries(saved)) {
+      const base = out[key];
+      if (typeof value === typeof base && value !== null && Array.isArray(value) === Array.isArray(base)) {
+        out[key] = value;
+      }
+    }
+  }
+  return out as unknown as Profile;
 }
 
-export async function loadProfile(name: string): Promise<Profile> {
+export async function loadProfile(): Promise<Profile | null> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeProfile(JSON.parse(raw), name);
+    return raw ? normalizeProfile(JSON.parse(raw)) : null;
   } catch {
-    // fall through to a fresh profile
+    return null;
   }
-  return defaultProfile(name);
 }
 
 export async function saveProfile(profile: Profile): Promise<void> {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
-    // best-effort; progress just won't persist this time
+    // Progress stays in memory for this session.
   }
 }
 
-export function nodeStatus(profile: Profile, i: number): 'complete' | 'in_progress' | 'available' | 'locked' {
-  if (i < profile.unlockedIndex) return 'complete';
-  if (i === profile.unlockedIndex) return 'available';
-  return 'locked';
+/* ---------- reading ---------- */
+
+export type NodeStatus = 'complete' | 'in_progress' | 'available' | 'locked';
+
+export function nodeStatus(p: Profile, i: number): NodeStatus {
+  if (i < p.unlockedIndex) return 'complete';
+  if (i > p.unlockedIndex) return 'locked';
+  return p.nodeStepProgress[NODES[i].id] ? 'in_progress' : 'available';
 }
 
-export function currentContinueTarget(profile: Profile): number {
-  return Math.min(profile.unlockedIndex, NODES.length - 1);
+export function currentContinueTarget(p: Profile): number {
+  return Math.min(p.unlockedIndex, NODES.length - 1);
 }
 
-export function starsFor(profile: Profile, id: string): number {
-  return profile.stars[id] || 0;
+export function starsFor(p: Profile, id: string): number {
+  return p.stars[id] || 0;
 }
 
-export function totalStars(profile: Profile): number {
-  return Object.values(profile.stars).reduce((a, b) => a + b, 0);
+export function totalStars(p: Profile): number {
+  return Object.values(p.stars).reduce((a, b) => a + b, 0);
 }
 
-/* Advances progress by one node; returns the map index that just
-   became fully complete, or null if the group isn't finished yet —
-   used to decide whether to offer that map's certificate. */
-export function unlockNext(profile: Profile): number | null {
-  const justFinishedIdx = profile.unlockedIndex;
-  if (profile.unlockedIndex < NODES.length) profile.unlockedIndex += 1;
-  const mi = mapIndexForNodeIdx(justFinishedIdx);
-  return profile.unlockedIndex >= MAPS[mi].to ? mi : null;
+export function lettersMastered(p: Profile): number {
+  return LETTERS.filter((l) => {
+    const s = p.skillScores[l.letter];
+    return s && s.recognition >= 70 && s.tracing >= 50;
+  }).length;
+}
+
+/* Struggling children get fewer and bigger choices. */
+export function scaffold(p: Profile, letter: Letter, skill: Skill): { reduced: boolean; big: boolean } {
+  const v = p.skillScores[letter.letter]?.[skill] ?? 0;
+  return { reduced: v > 0 && v < 60, big: v > 0 && v < 40 };
 }
 
 export function mapNodeIdxs(mi: number): number[] {
-  const out: number[] = [];
-  for (let i = MAPS[mi].from; i < MAPS[mi].to; i += 1) out.push(i);
-  return out;
+  const { from, to } = MAPS[mi];
+  return Array.from({ length: to - from }, (_, i) => from + i);
 }
 
-export function mapDoneCount(profile: Profile, mi: number): number {
-  return mapNodeIdxs(mi).filter((i) => i < profile.unlockedIndex).length;
+export function mapDoneCount(p: Profile, mi: number): number {
+  return mapNodeIdxs(mi).filter((i) => i < p.unlockedIndex).length;
 }
 
-export function mapComplete(profile: Profile, mi: number): boolean {
-  return profile.unlockedIndex >= MAPS[mi].to;
+export function mapComplete(p: Profile, mi: number): boolean {
+  return p.unlockedIndex >= MAPS[mi].to;
 }
 
-export function mapStars(profile: Profile, mi: number): number {
-  return mapNodeIdxs(mi).reduce((s, i) => {
-    const n = NODES[i];
-    return s + (n.type === 'letter' && n.letter ? starsFor(profile, n.id) : 0);
-  }, 0);
+export function mapStars(p: Profile, mi: number): number {
+  return mapNodeIdxs(mi)
+    .filter((i) => NODES[i].type === 'letter')
+    .reduce((sum, i) => sum + starsFor(p, NODES[i].id), 0);
 }
 
 export function mapMaxStars(mi: number): number {
   return mapNodeIdxs(mi).filter((i) => NODES[i].type === 'letter').length * 3;
 }
 
-export function latestCompleteMap(profile: Profile): number {
+export function latestCompleteMap(p: Profile): number {
   let last = -1;
-  MAPS.forEach((_m, mi) => { if (mapComplete(profile, mi)) last = mi; });
+  MAPS.forEach((_, mi) => { if (mapComplete(p, mi)) last = mi; });
   return last;
 }
 
-export function certRecord(profile: Profile, mi: number): CertRecord {
-  if (!profile.certRecords[mi]) {
-    const d = new Date();
-    profile.certRecords[mi] = {
-      date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-      id: `AA-M${mi + 1}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`,
-    };
+export function certSubtitle(mi: number): string {
+  const { group } = MAPS[mi];
+  const parts = [];
+  if (group.letters.length) parts.push(group.letters.map((ch) => LETTER_BY_CH[ch].translit).join(', '));
+  if (group.vocabModule) parts.push(`${VOCAB_MODULES[group.vocabModule].title.toLowerCase()} words`);
+  return parts.join(' — plus ');
+}
+
+export function weeklyStats(p: Profile, now = Date.now()): { lessons: number; letters: number } {
+  const recent = p.activityHistory.filter((a) => a.ts >= now - 7 * 24 * 60 * 60 * 1000);
+  return {
+    lessons: recent.filter((a) => a.type === 'lesson').length,
+    letters: new Set(recent.map((a) => a.letter).filter(Boolean)).size,
+  };
+}
+
+export function recommendation(p: Profile): string {
+  let worst: { letter: Letter; skill: Skill; value: number } | null = null;
+  for (const letter of LETTERS) {
+    const s = p.skillScores[letter.letter];
+    if (!s) continue;
+    for (const skill of SKILLS) {
+      if (!worst || s[skill] < worst.value) worst = { letter, skill, value: s[skill] };
+    }
   }
-  return profile.certRecords[mi];
+  if (!worst) return 'Start the adventure to see personalised tips here!';
+  if (worst.value >= 80) return 'Great progress! Ready for new letters — keep the streak going.';
+  const verb = { recognition: 'recognising', listening: 'listening to', tracing: 'tracing', recall: 'remembering' }[worst.skill];
+  return `Practise ${verb} the letter ${worst.letter.letter} (${worst.letter.translit}) for a few minutes today.`;
+}
+
+/* ---------- changing: each of these mutates the draft passed to update() ---------- */
+
+export function bumpSkill(p: Profile, letter: Letter, skill: Skill, correct: boolean): void {
+  if (!p.skillScores[letter.letter]) {
+    p.skillScores[letter.letter] = { recognition: 0, listening: 0, tracing: 0, recall: 0 };
+  }
+  const s = p.skillScores[letter.letter];
+  s[skill] = Math.round(s[skill] + ((correct ? 100 : 20) - s[skill]) * 0.35);
+}
+
+export function touchStreak(p: Profile, now = new Date()): void {
+  const today = isoDate(now);
+  if (p.lastPlayedDate === today) return;
+  const yesterday = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  p.streak = p.lastPlayedDate === yesterday ? p.streak + 1 : 1;
+  p.lastPlayedDate = today;
+}
+
+/* Records a finished node. Only finishing the current node moves the
+   child forward; replaying an earlier one just improves its stars.
+   Returns the map this completed, if it was that map's last node. */
+export function completeNode(p: Profile, nodeIdx: number, stars: number, coins: number): number | null {
+  const node = NODES[nodeIdx];
+  delete p.nodeStepProgress[node.id];
+  p.stars[node.id] = Math.max(starsFor(p, node.id), stars);
+  p.coins += coins;
+  if (nodeIdx !== p.unlockedIndex) return null;
+  p.unlockedIndex += 1;
+  const mi = mapIndexForNodeIdx(nodeIdx);
+  return mapComplete(p, mi) ? mi : null;
+}
+
+export function logLesson(p: Profile, letter: Letter): void {
+  p.statsLessonsCompleted += 1;
+  p.activityHistory = [...p.activityHistory, { ts: Date.now(), type: 'lesson', letter: letter.letter }].slice(-300);
+}
+
+/* The date and ID are fixed the first time, so the certificate never changes. */
+export function ensureCertRecord(p: Profile, mi: number, now = new Date()): void {
+  if (p.certRecords[mi]) return;
+  const date = isoDate(now);
+  p.certRecords[mi] = {
+    date,
+    id: `AA-M${mi + 1}-${date.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+  };
 }
