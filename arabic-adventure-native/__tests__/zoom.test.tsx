@@ -16,14 +16,15 @@ const setWindow = (width: number, height: number) => {
 };
 const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
 
-test('phones keep their sizes, tablets get bigger ones, either way up', () => {
+test('phones keep their sizes; tablets get bigger ones, less so sideways, where there is less height', () => {
   for (const [w, h] of [[320, 568], [411, 731], [480, 1040]]) {
     expect(zoomFor(w, h)).toBe(1);
     expect(zoomFor(h, w)).toBe(1);
   }
   expect(zoomFor(600, 960)).toBeCloseTo(1.31);
   expect(zoomFor(800, 1280)).toBeCloseTo(1.75);
-  expect(zoomFor(1280, 800)).toBe(zoomFor(800, 1280));
+  expect(zoomFor(1280, 800)).toBeCloseTo(1.25);
+  expect(zoomFor(960, 600)).toBe(1);
   expect(zoomFor(2000, 3000)).toBe(2);
 });
 

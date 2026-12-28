@@ -5,12 +5,16 @@ import { useWindowDimensions } from 'react-native';
    multiplies its own sizes by the zoom, so letters, pictures and buttons fill
    the bigger screen. Sizes passed as props (size={84}) are phone sizes too: the
    component that receives them does the multiplying. */
-const PHONE = { short: 411, long: 731 };
+
+/* The space the phone design needs: upright, a whole phone; sideways, enough
+   height for Home and every lesson step to fit without scrolling. */
+const UPRIGHT = { width: 411, height: 731 };
+const SIDEWAYS = { width: 731, height: 640 };
 
 export function zoomFor(width: number, height: number): number {
-  const short = Math.min(width, height);
-  if (short < 600) return 1; // Android's own line between phones and tablets
-  const k = Math.min(short / PHONE.short, Math.max(width, height) / PHONE.long, 2);
+  if (Math.min(width, height) < 600) return 1; // Android's own line between phones and tablets
+  const needs = width > height ? SIDEWAYS : UPRIGHT;
+  const k = Math.min(width / needs.width, height / needs.height, 2);
   return Math.max(1, Math.round(k * 100) / 100);
 }
 
