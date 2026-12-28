@@ -19,8 +19,8 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
   const styles = useScaled(sheet);
   const { profile, update } = useProfile();
   const { full } = useFullVersion();
-  // The ad needs room on a short screen, so the badges still fit.
-  const tight = useWindowDimensions().height / useZoom() < 780 && !full;
+  // A smaller mascot on a short screen, so the badges still fit. The ad needs more room.
+  const tight = useWindowDimensions().height / useZoom() < (full ? 700 : 780);
   const [picking, setPicking] = useState(false);
   const certMap = latestCompleteMap(profile);
 
