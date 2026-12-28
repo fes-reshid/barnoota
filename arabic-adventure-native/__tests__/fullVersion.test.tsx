@@ -87,6 +87,14 @@ test('no ad is requested until Google Play has said whether the full version is 
   expect(adCalls).toEqual([]);
   await act(async () => { answer(play.answer); await wait(); });
   expect(ads()).toBe(1);
+
+  // Labelled once there is an ad to label, and not when there is none, such as offline.
+  const banner = () => app.root.find((n) => typeof n.type === 'string' && n.props.testID === 'ad');
+  expect(text()).not.toContain('Advertisement');
+  await act(async () => { banner().props.onAdLoaded(); });
+  expect(text()).toContain('Advertisement');
+  await act(async () => { banner().props.onAdFailedToLoad(new Error('offline')); });
+  expect(text()).not.toContain('Advertisement');
 });
 
 test('a grown-up can buy it after a lesson, and the ads go away', async () => {

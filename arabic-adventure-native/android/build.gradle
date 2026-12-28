@@ -19,3 +19,14 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Google's ads SDK is built with a newer Kotlin than React Native 0.81 uses. Its public API is
+// Java, so only its internal Kotlin index files are affected; this skips the check on those.
+// Remove it once kotlinVersion above is 2.2 or later.
+subprojects { project ->
+    if (project.name == "react-native-google-mobile-ads") {
+        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+        }
+    }
+}

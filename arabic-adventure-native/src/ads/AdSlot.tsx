@@ -36,6 +36,7 @@ export function AdSlot() {
   const focused = useIsFocused();
   const { width, height } = useWindowDimensions();
   const [started, setStarted] = useState(false);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     if (!wanted) return undefined;
@@ -49,14 +50,17 @@ export function AdSlot() {
   // An adaptive banner is 50 to 90 high, and never taller than this.
   const room = Math.round(Math.max(50, Math.min(90, height * 0.15, (width * 50) / 320)));
   return (
-    <View style={styles.slot}>
-      <T style={styles.label}>Advertisement</T>
+    // Offline there is no ad, so this stays an empty strip: no label, no line.
+    <View style={[styles.slot, shown && styles.shown]}>
+      <T style={styles.label}>{shown ? 'Advertisement' : ' '}</T>
       <View style={[styles.room, { height: room }]}>
         {wanted && started && focused && (
           <BannerAd
             unitId={__DEV__ ? TEST_BANNER : BANNER_UNIT_ID}
             size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
             requestOptions={{ requestNonPersonalizedAdsOnly: true }}
+            onAdLoaded={() => setShown(true)}
+            onAdFailedToLoad={() => setShown(false)}
           />
         )}
       </View>
@@ -65,7 +69,8 @@ export function AdSlot() {
 }
 
 const styles = StyleSheet.create({
-  slot: { alignItems: 'center', borderBottomWidth: 1.5, borderBottomColor: C.line, paddingBottom: 4 },
+  slot: { alignItems: 'center', borderBottomWidth: 1.5, borderBottomColor: 'transparent', paddingBottom: 4 },
+  shown: { borderBottomColor: C.line },
   room: { justifyContent: 'center' },
   label: { fontSize: 10.5, lineHeight: 15, color: C.inkSoft },
 });
