@@ -79,7 +79,7 @@ android {
 
     namespace "com.arabicadventurenative"
     defaultConfig {
-        applicationId "com.arabicadventurenative"
+        applicationId "com.diinislaam.arabicadventure"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -92,15 +92,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (System.getenv("ARABIC_ADVENTURE_KEYSTORE")) {
+                storeFile file(System.getenv("ARABIC_ADVENTURE_KEYSTORE"))
+                storeType "pkcs12"
+                storePassword System.getenv("ARABIC_ADVENTURE_KEY_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("ARABIC_ADVENTURE_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Without the upload key this makes a test build, which Google Play rejects.
+            signingConfig System.getenv("ARABIC_ADVENTURE_KEYSTORE") ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
