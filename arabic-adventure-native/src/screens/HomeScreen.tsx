@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,11 +10,14 @@ import { BigButton, Chip, Emoji, GhostButton, H, T } from '../components/ui';
 import { GROUPS } from '../data/world1';
 import type { RootStackParamList } from '../navigation/types';
 import { currentContinueTarget, latestCompleteMap, lettersMastered, totalStars, touchStreak } from '../state/profile';
+import { useFullVersion } from '../state/FullVersionContext';
 import { useProfile } from '../state/ProfileContext';
 import { C } from '../theme';
 
 export default function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
   const { profile, update } = useProfile();
+  const { full } = useFullVersion();
+  const { height } = useWindowDimensions();
   const [picking, setPicking] = useState(false);
   const certMap = latestCompleteMap(profile);
 
@@ -24,7 +27,8 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
     <SafeAreaView style={styles.screen}>
       <AdSlot />
       <ScrollView contentContainerStyle={styles.content}>
-        <Mascot size={112} />
+        {/* Makes room for the ad on a short phone, so the badges still fit. */}
+        <Mascot size={!full && height < 780 ? 72 : 112} />
         <H style={styles.title}>Welcome, {profile.name}!</H>
         <T style={styles.sub}>Ready for today’s adventure?</T>
 

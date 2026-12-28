@@ -139,9 +139,11 @@ Never tap your own real ads; AdMob can close an account for that.
    - **Name**: `Full version`
    - **Description**: `Removes all ads, for good. Every lesson is free either way.`
    - **Price**: your choice. The app shows whatever you set, in each family's own currency
+   - If it asks for a purchase option, add one of the type **Buy**
    - **Activate** it. Until it is active, the Parent Area says it can't be bought right now
-4. **Settings → License testing**: add your own Google account, so that you can test buying without being
-   charged. Then buy it once from the test version and check that the ads disappear.
+4. Install the test version with the Google account that owns the Play Console. Google treats it as a test
+   buyer, so the payment sheet offers a test card and charges nothing. Buy it once and check that the ads
+   disappear. Other accounts can be added under **License testing** in the Play Console settings.
 
 Refunds are made in Play Console → Order management. The ads come back the next time the app checks.
 
