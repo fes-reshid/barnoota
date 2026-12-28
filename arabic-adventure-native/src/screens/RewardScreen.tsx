@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdSlot } from '../ads/AdSlot';
@@ -13,15 +13,17 @@ import { C } from '../theme';
 export default function RewardScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Reward'>) {
   const { nodeIndex, title, subtitle, stars, coins, letter, badge, certMap } = route.params;
   const { full } = useFullVersion();
+  // The ad and the grown-ups button need room on a short phone.
+  const tight = useWindowDimensions().height < 780 && !full;
   useEffect(playWin, []);
 
   return (
     <SafeAreaView style={styles.screen}>
       <AdSlot />
       <View style={styles.stage}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={[styles.content, tight && styles.contentTight]}>
           <View style={styles.box}>
-            <Mascot size={88} />
+            <Mascot size={tight ? 60 : 88} />
             <H style={styles.title}>{title}</H>
             <T style={styles.sub}>{subtitle}</T>
             {letter && <View style={styles.letter}><Ar size={56}>{letter}</Ar></View>}
@@ -49,6 +51,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, overflow: 'hidden' },
   offer: { marginTop: 14 },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  contentTight: { paddingVertical: 8 },
   box: {
     width: '100%', maxWidth: 460, backgroundColor: '#fff', borderWidth: 3, borderColor: C.sun, borderRadius: 26,
     padding: 22, alignItems: 'center', gap: 8,
