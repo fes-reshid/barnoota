@@ -1,0 +1,88 @@
+# Builds the signed Tuhfah Slides app bundle (.aab) for Google Play. Run by hand:
+#   Actions > Tuhfah Slides Play release > Run workflow
+#
+# Needs one repository secret, TUHFAH_KEY_PASSWORD (Settings > Secrets and variables >
+# Actions), a long password kept safe by the owner. The first run makes the Play upload
+# key and saves it to t1presentation-app/android/upload-key.p12.enc, encrypted with that
+# password; every later run reuses it, so all updates are signed with the same key.
+# Keep the password: without it the key can't be used, and Play's upload-key reset is
+# the only way back.
+name: Tuhfah Slides Play release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: t1presentation-app-release
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TUHFAH_KEY_PASSWORD: ${{ secrets.TUHFAH_KEY_PASSWORD }}
+      ENC: t1presentation-app/android/upload-key.p12.enc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the key password is set
+        run: |
+          if [ -z "$TUHFAH_KEY_PASSWORD" ]; then
+            echo "::error::Add the TUHFAH_KEY_PASSWORD repository secret first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if [ ${#TUHFAH_KEY_PASSWORD} -lt 16 ]; then
+            echo "::error::TUHFAH_KEY_PASSWORD must be at least 16 characters, because the encrypted key is kept in this public repository."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make the upload key (first run only) and save it encrypted
+        run: |
+          if [ ! -f "$ENC" ]; then
+            keytool -genkeypair -noprompt -storetype pkcs12 -keystore "$RUNNER_TEMP/new.p12" \
+              -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Tuhfah Slides, O=diinislaam.com" \
+              -storepass:env TUHFAH_KEY_PASSWORD -keypass:env TUHFAH_KEY_PASSWORD
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+              -in "$RUNNER_TEMP/new.p12" -out "$ENC" -pass env:TUHFAH_KEY_PASSWORD
+            rm -f "$RUNNER_TEMP/new.p12"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+            git add "$ENC"
+            git commit -m "Tuhfah Slides: save the encrypted Google Play upload key"
+            git push
+          fi
+      - name: Unlock the upload key
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+            -in "$ENC" -out "$RUNNER_TEMP/upload.p12" -pass env:TUHFAH_KEY_PASSWORD
+          echo "TUHFAH_KEYSTORE=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: t1presentation-app/package-lock.json
+      - run: npm ci
+        working-directory: t1presentation-app
+      - run: node scripts/build-www.mjs && npx cap sync android
+        working-directory: t1presentation-app
+      - name: Build the signed app bundle
+        working-directory: t1presentation-app/android
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: Check the bundle is signed with the upload key
+        run: |
+          AAB=t1presentation-app/android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" | tail -1
+          keytool -printcert -jarfile "$AAB" | head -8
+          rm -f "$RUNNER_TEMP/upload.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tuhfah-slides-play-release
+          path: t1presentation-app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
