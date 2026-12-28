@@ -10,19 +10,30 @@
  * audio file already exists, so it only synthesizes what's new.
  *
  *   GOOGLE_TTS_API_KEY=xxx node tools/generate-arabic-adventure-audio.js
+ *
+ * To replace every Arabic clip with a fresh recording:
+ *
+ *   ... node tools/generate-arabic-adventure-audio.js --rerecord-arabic
+ *
+ * Nothing is replaced until all of them have been recorded. Then run
+ * arabic-adventure-native/tools/port-audio.js to update the Android app.
+ *
+ * Needs ffmpeg. In a cloud session the key can be saved as a network secret
+ * (host texttospeech.googleapis.com, header X-Goog-Api-Key) instead of an
+ * environment variable; the placeholder below is then swapped for it.
  */
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const API_KEY = process.env.GOOGLE_TTS_API_KEY;
-if(!API_KEY){
-  console.error('Set GOOGLE_TTS_API_KEY first.');
-  process.exit(1);
-}
+const API_KEY = process.env.GOOGLE_TTS_API_KEY || 'placeholder';
+const RERECORD_ARABIC = process.argv.includes('--rerecord-arabic');
 
 const AR_VOICE = 'ar-XA-Chirp3-HD-Algenib';
 const EN_VOICE = 'en-US-Chirp3-HD-Achird';
+/* A little slower than normal speech, so a child can hear each sound. */
+const AR_RATE = 0.85;
 
 const ROOT = path.join(__dirname, '..');
 global.window = global;
@@ -38,19 +49,23 @@ function slug(text){
   return crypto.createHash('sha1').update(text).digest('hex').slice(0, 16);
 }
 
-async function synthesize(text, voice, langCode){
-  const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + API_KEY, {
+/* Asks for uncompressed audio and encodes it here: Google's own MP3 is only
+   32 kbps, which blurs the consonants a learner needs to tell apart. */
+async function synthesize(text, voice, langCode, speakingRate, file){
+  const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': API_KEY },
     body: JSON.stringify({
       input: { text },
       voice: { languageCode: langCode, name: voice },
-      audioConfig: { audioEncoding: 'MP3' }
+      audioConfig: { audioEncoding: 'LINEAR16', speakingRate }
     })
   });
   const data = await res.json();
   if(!data.audioContent) throw new Error('TTS failed for "' + text + '": ' + JSON.stringify(data).slice(0, 300));
-  return Buffer.from(data.audioContent, 'base64');
+  const run = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', 'pipe:0', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', file],
+    { input: Buffer.from(data.audioContent, 'base64') });
+  if(run.status !== 0) throw new Error('ffmpeg failed: ' + (run.stderr || run.error));
 }
 
 async function main(){
@@ -78,24 +93,26 @@ async function main(){
 
   const manifest = { ar: {}, en: {} };
 
-  async function fill(entries, dir, voice, langCode, urlPrefix, label, out){
+  async function fill(entries, dir, voice, langCode, rate, rerecord, urlPrefix, label, out){
     let i = 0;
+    const fresh = [];
     for(const [key, speakText] of entries){
       i++;
       const file = slug(key) + '.mp3';
       const full = path.join(dir, file);
-      if(!fs.existsSync(full)){
+      if(rerecord || !fs.existsSync(full)){
         process.stdout.write(label + ' ' + i + '/' + entries.size + ': ' + speakText + ' ... ');
-        const buf = await synthesize(speakText, voice, langCode);
-        fs.writeFileSync(full, buf);
+        await synthesize(speakText, voice, langCode, rate, full + '.new');
+        fresh.push(full);
         console.log('ok');
       }
       out[key] = urlPrefix + file;
     }
+    fresh.forEach(f => fs.renameSync(f + '.new', f));
   }
 
-  await fill(arEntries, AR_DIR, AR_VOICE, 'ar-XA', 'audio/arabic-adventure/ar/', 'AR', manifest.ar);
-  await fill(enEntries, EN_DIR, EN_VOICE, 'en-US', 'audio/arabic-adventure/en/', 'EN', manifest.en);
+  await fill(arEntries, AR_DIR, AR_VOICE, 'ar-XA', AR_RATE, RERECORD_ARABIC, 'audio/arabic-adventure/ar/', 'AR', manifest.ar);
+  await fill(enEntries, EN_DIR, EN_VOICE, 'en-US', 1, false, 'audio/arabic-adventure/en/', 'EN', manifest.en);
 
   fs.writeFileSync(
     path.join(ROOT, 'data', 'arabic-adventure-audio-manifest.js'),

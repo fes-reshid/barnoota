@@ -1,0 +1,4 @@
+<resources>
+    <!-- Same as C.page in src/theme.ts, so the app opens without a white flash. -->
+    <color name="page">#e4f5ec</color>
+</resources>
