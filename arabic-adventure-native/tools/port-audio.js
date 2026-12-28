@@ -1,7 +1,13 @@
 /* eslint-env node */
-// Copies the web app's voice clips into Android raw resources and writes
-// src/audio/manifest.ts. Run after tools/generate-arabic-adventure-audio.js
+// Cleans up the web app's voice clips for a phone speaker, puts them in Android
+// raw resources and writes src/audio/manifest.ts. Needs ffmpeg.
+//
+// The clips come with up to 0.9s of silence before the voice, and some letters
+// are 13 dB quieter than others. Each one is trimmed, given a small lift where
+// consonants sit, and brought to the same loudness.
+// Run after tools/generate-arabic-adventure-audio.js
 // adds clips: node arabic-adventure-native/tools/port-audio.js
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,6 +20,27 @@ const manifest = JSON.parse(
   src.replace(/^[\s\S]*?window\.ARABIC_ADVENTURE_AUDIO_MANIFEST\s*=\s*/, '').replace(/;\s*$/, ''),
 );
 
+const LOUDNESS = -15; // LUFS at the loudest moment of the clip
+
+function ffmpeg(args) {
+  const run = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-y', ...args], { encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(run.stderr || String(run.error));
+  return run.stderr;
+}
+
+// Silence in these clips is near -70 dB and the softest onsets (ث, ف, س) start
+// around -50, so this keeps them, plus a moment either side.
+const trim = (keep) => `silenceremove=start_periods=1:start_threshold=-50dB:start_silence=${keep}:detection=rms`;
+const CLEAN = `${trim(0.08)},areverse,${trim(0.15)},areverse,highpass=f=80,equalizer=f=3000:t=q:w=1:g=3`;
+
+function clean(from, to) {
+  const log = ffmpeg(['-i', from, '-af', `${CLEAN},apad=pad_dur=0.5,ebur128`, '-f', 'null', '-']);
+  const loudest = Math.max(...[...log.matchAll(/ M:\s*(-?[\d.]+)/g)].map((m) => Number(m[1])));
+  const gain = (LOUDNESS - loudest).toFixed(1);
+  ffmpeg(['-i', from, '-af', `${CLEAN},volume=${gain}dB,alimiter=limit=0.89:level=false:attack=2:release=40`,
+    '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '96k', '-map_metadata', '-1', to]);
+}
+
 fs.mkdirSync(RAW, { recursive: true });
 const out = {};
 for (const lang of ['ar', 'en']) {
@@ -21,7 +48,7 @@ for (const lang of ['ar', 'en']) {
   for (const [text, file] of Object.entries(manifest[lang])) {
     // Android resource names must start with a letter.
     const name = `snd_${lang}_${path.basename(file, '.mp3')}`;
-    fs.copyFileSync(path.join(ROOT, file), path.join(RAW, `${name}.mp3`));
+    clean(path.join(ROOT, file), path.join(RAW, `${name}.mp3`));
     out[lang][text] = name;
   }
 }

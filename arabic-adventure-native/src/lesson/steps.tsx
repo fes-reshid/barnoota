@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { playRight, playTap, playWin, playWrong, speakArabic } from '../audio';
-import { Picture } from '../components/art';
+import { Picture, WordArt } from '../components/art';
 import { ChoiceGrid, Option } from '../components/ChoiceGrid';
 import { useStage } from '../components/LessonShell';
 import { Ar, BigButton, GhostButton, H, T } from '../components/ui';
 import { GLYPHS } from '../data/glyphs';
+import { WORD_ART } from '../data/words';
 import { Letter, LETTERS, LOOKALIKES } from '../data/world1';
 import { bumpSkill, scaffold } from '../state/profile';
 import { useProfile } from '../state/ProfileContext';
 import { C, F } from '../theme';
-import { arabicGraphemes, sample, shuffle, useLater } from '../util';
+import { sample, shuffle, useLater } from '../util';
 import { coverSegment } from './coverage';
 import { DrawPad } from './DrawPad';
 
@@ -158,10 +159,10 @@ export function TraceStep({ letter, onNext }: StepProps) {
 
   return (
     <View style={[styles.padLayout, wide && styles.padLayoutWide]}>
-      {!wide && <Task title="Trace the letter">Draw over the grey letter with your finger.</Task>}
+      {!wide && <Task title="Trace the letter">Draw over the letter with your finger.</Task>}
       <DrawPad key={attempt} letter={letter.letter} size={size} brush={TRACE_BRUSH} color={C.leaf} onSegment={onSegment} />
       <View style={styles.padTools}>
-        {wide && <Task title="Trace the letter">Draw over the grey letter with your finger.</Task>}
+        {wide && <Task title="Trace the letter">Draw over the letter with your finger.</Task>}
         <View style={styles.actions}>
           <GhostButton
             label="↺ Clear"
@@ -523,7 +524,7 @@ function Bubble({ ch, left, rise, ms, onPop, onGone }: {
 export function WordStep({ letter, onNext, onMistake }: StepProps) {
   const { update } = useProfile();
   const later = useLater();
-  const pieces = useMemo(() => arabicGraphemes(letter.word), [letter]);
+  const letters = WORD_ART[letter.word].parts.length;
   const [lit, setLit] = useState(-1);
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [options] = useState(() => shuffle([letter, ...sample(others(letter), 2)])
@@ -531,18 +532,16 @@ export function WordStep({ letter, onNext, onMistake }: StepProps) {
 
   const play = useCallback(() => {
     speakArabic(letter.word, () => {
-      const beat = Math.max(220, 900 / pieces.length);
-      for (let i = 0; i <= pieces.length; i += 1) later(() => setLit(i < pieces.length ? i : -1), i * beat);
+      const beat = Math.max(220, 900 / letters);
+      for (let i = 0; i <= letters; i += 1) later(() => setLit(i < letters ? i : -1), i * beat);
     });
-  }, [letter, pieces, later]);
+  }, [letter, letters, later]);
   useEffect(play, [play]);
 
   return (
     <>
       <Task title="Read the word" />
-      <Ar size={44}>
-        {pieces.map((g, i) => <Ar key={i} size={44} style={i === lit && styles.lit}>{g}</Ar>)}
-      </Ar>
+      <View style={styles.word}><WordArt word={letter.word} size={52} lit={lit} /></View>
       <BigButton small quiet tone="sky" label="🔊 Play word" onPress={play} style={styles.gapBelow} />
       <T style={styles.taskSub}>Which picture matches this word?</T>
       <ChoiceGrid
@@ -562,7 +561,9 @@ export function WordStep({ letter, onNext, onMistake }: StepProps) {
 const styles = StyleSheet.create({
   task: { alignItems: 'center', marginBottom: 8 },
   taskTitle: { fontSize: 20, lineHeight: 28, textAlign: 'center' },
-  taskSub: { fontSize: 15, lineHeight: 23, color: C.inkSoft, textAlign: 'center' },
+  word: { marginVertical: 14 },
+  // Tall lines, or Android cuts the bottom off an inline ج; the margin takes the extra back.
+  taskSub: { fontSize: 15, lineHeight: 36, marginVertical: -6, color: C.inkSoft, textAlign: 'center' },
   inlineLetter: { fontFamily: F.arabic, fontSize: 20, color: C.leafDark },
   feedback: { minHeight: 28, lineHeight: 26, fontSize: 17, marginTop: 10, textAlign: 'center' },
   gapBelow: { marginTop: 4, marginBottom: 12 },
@@ -572,7 +573,7 @@ const styles = StyleSheet.create({
     width: 150, height: 150, borderRadius: 26, borderWidth: 4, borderColor: C.leaf, backgroundColor: C.leafBg,
     alignItems: 'center', justifyContent: 'center',
   },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   heroName: { fontSize: 22, lineHeight: 32 },
   forms: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   form: {
@@ -622,5 +623,4 @@ const styles = StyleSheet.create({
     backgroundColor: '#d9f2fe', alignItems: 'center', justifyContent: 'center',
   },
   bubbleText: { color: '#1f6f92' },
-  lit: { color: C.coralDark },
 });

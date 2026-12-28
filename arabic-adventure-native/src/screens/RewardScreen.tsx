@@ -21,10 +21,12 @@ export default function RewardScreen({ navigation, route }: NativeStackScreenPro
           <T style={styles.sub}>{subtitle}</T>
           {letter && <View style={styles.letter}><Ar size={56}>{letter}</Ar></View>}
           {badge && <Emoji size={48}>{badge}</Emoji>}
-          <Emoji size={32} style={styles.stars}>{'⭐'.repeat(stars) + '☆'.repeat(3 - stars)}</Emoji>
+          <View accessible accessibilityLabel={`${stars} of 3 stars`} style={styles.stars}>
+            {[1, 2, 3].map((n) => <Emoji key={n} size={32} style={n > stars && styles.missed}>⭐</Emoji>)}
+          </View>
           <H style={styles.coins}>🪙 +{coins} coins</H>
           {typeof certMap === 'number' && (
-            <BigButton tone="sun" label={`🎓 Get my Map ${certMap + 1} certificate`} onPress={() => navigation.replace('Certificate', { mapIndex: certMap })} />
+            <BigButton tone="sun" label="🎓 My certificate" accessibilityLabel={`Get my Map ${certMap + 1} certificate`} onPress={() => navigation.replace('Certificate', { mapIndex: certMap })} />
           )}
           <BigButton label="▶ Continue" onPress={() => navigation.popTo('Map', { walkFrom: nodeIndex, nonce: Date.now() })} />
         </View>
@@ -44,6 +46,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, lineHeight: 33, color: C.leafDark, textAlign: 'center' },
   sub: { color: C.inkSoft, textAlign: 'center' },
   letter: { minWidth: 108, borderRadius: 24, borderWidth: 4, borderColor: C.leaf, backgroundColor: C.leafBg, alignItems: 'center' },
-  stars: { letterSpacing: 4 },
+  stars: { flexDirection: 'row', gap: 6 },
+  missed: { opacity: 0.2 },
   coins: { fontSize: 19, lineHeight: 27, color: '#8a5f00' },
 });

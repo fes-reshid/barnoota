@@ -45,6 +45,8 @@ export function MapBoard({ profile, mapIndex, width, height, walkFrom, onOpen }:
   const here = current >= map.from && current < map.to;
   const stones = useMemo(() => Array.from({ length: count }, (_, i) => pointAt(stoneFrac(i, count))), [count]);
 
+  const deco = scene.deco.filter((d) => stones.every((s) => Math.hypot(s.x - d.x, s.y - (d.y - d.s / 2)) > 62 + d.s / 2));
+
   const focus = here ? stones[current - map.from].x : (current < map.from ? 0 : MAP_W);
   const scrollX = Math.max(0, Math.min(boardW - width, focus * k - width / 2));
   const scroller = useRef<ScrollView>(null);
@@ -54,63 +56,66 @@ export function MapBoard({ profile, mapIndex, width, height, walkFrom, onOpen }:
   }, [scrollX, mapIndex]);
 
   return (
-    <ScrollView
-      ref={scroller}
-      horizontal
-      contentOffset={{ x: scrollX, y: 0 }}
-      showsHorizontalScrollIndicator={false}
-      style={{ backgroundColor: scene.ground }}
-      contentContainerStyle={styles.content}
-    >
-      <View style={{ width: boardW, height }}>
-        <Svg width={boardW} height={height} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={scene.sky} />
-              <Stop offset="1" stopColor={scene.ground} />
-            </LinearGradient>
-          </Defs>
-          <Rect width={MAP_W} height={MAP_H} fill="url(#sky)" />
-          <Ellipse cx={500} cy={640} rx={620} ry={150} fill="#fff" fillOpacity={0.22} />
-          <Path d={ROAD_D} fill="none" stroke="#fff7e2" strokeWidth={46} strokeLinecap="round" />
-          <Path d={ROAD_D} fill="none" stroke="#e5c98a" strokeWidth={34} strokeLinecap="round" />
-          <Path d={ROAD_D} fill="none" stroke="#fff7e2" strokeWidth={5} strokeLinecap="round" strokeDasharray="2 26" />
-        </Svg>
+    <View style={{ width, height }}>
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={scene.sky} />
+            <Stop offset="1" stopColor={scene.ground} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={width} height={height} fill="url(#sky)" />
+        <Ellipse cx={width / 2} cy={height * 1.03} rx={width * 0.62} ry={height * 0.24} fill="#fff" fillOpacity={0.22} />
+      </Svg>
+      <ScrollView
+        ref={scroller}
+        horizontal
+        contentOffset={{ x: scrollX, y: 0 }}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+        <View style={{ width: boardW, height }}>
+          <Svg width={boardW} height={height} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={StyleSheet.absoluteFill}>
+            <Path d={ROAD_D} fill="none" stroke="#fff7e2" strokeWidth={46} strokeLinecap="round" />
+            <Path d={ROAD_D} fill="none" stroke="#e5c98a" strokeWidth={34} strokeLinecap="round" />
+            <Path d={ROAD_D} fill="none" stroke="#fff7e2" strokeWidth={5} strokeLinecap="round" strokeDasharray="2 26" />
+          </Svg>
 
-        {scene.deco.map((d) => (
-          <View key={d.e} pointerEvents="none" style={[styles.deco, { left: d.x * k - 50, top: (d.y - d.s) * k }]}>
-            <Emoji size={d.s * k}>{d.e}</Emoji>
-          </View>
-        ))}
+          {deco.map((d) => (
+            <View key={d.e} pointerEvents="none" style={[styles.deco, { left: d.x * k - 50, top: (d.y - d.s) * k }]}>
+              <Emoji size={d.s * k}>{d.e}</Emoji>
+            </View>
+          ))}
 
-        {stones.map((pt, i) => {
-          const idx = map.from + i;
-          return (
-            <Stone
-              key={idx}
-              node={NODES[idx]}
-              status={nodeStatus(profile, idx)}
-              stars={NODES[idx].type === 'letter' ? starsFor(profile, NODES[idx].id) : 0}
-              x={pt.x * k}
-              y={pt.y * k}
+          {stones.map((pt, i) => {
+            const idx = map.from + i;
+            return (
+              <Stone
+                key={idx}
+                node={NODES[idx]}
+                status={nodeStatus(profile, idx)}
+                stars={NODES[idx].type === 'letter' ? starsFor(profile, NODES[idx].id) : 0}
+                x={pt.x * k}
+                y={pt.y * k}
+                k={k}
+                current={idx === current}
+                onPress={() => onOpen(idx)}
+              />
+            );
+          })}
+
+          {here && (
+            <Walker
+              key={`${walkFrom}-${current}`}
+              avatar={profile.avatar}
               k={k}
-              current={idx === current}
-              onPress={() => onOpen(idx)}
+              from={stoneFrac((walkFrom ?? current) - map.from, count)}
+              to={stoneFrac(current - map.from, count)}
             />
-          );
-        })}
-
-        {here && (
-          <Walker
-            key={`${walkFrom}-${current}`}
-            avatar={profile.avatar}
-            k={k}
-            from={stoneFrac((walkFrom ?? current) - map.from, count)}
-            to={stoneFrac(current - map.from, count)}
-          />
-        )}
-      </View>
-    </ScrollView>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 

@@ -3,6 +3,7 @@ import { AUDIO_MANIFEST } from './manifest';
 
 Sound.setCategory('Playback');
 
+const effects: Record<string, Sound> = {};
 let speaking: Sound | null = null;
 let request = 0;
 
@@ -22,6 +23,8 @@ function say(resource: string | undefined, onEnd?: () => void): void {
     if (mine !== request) { clip.release(); return; }
     if (error) { onEnd?.(); return; }
     speaking = clip;
+    // Nothing else plays over a spoken letter or word.
+    Object.values(effects).forEach((e) => e.stop());
     clip.play(() => {
       if (mine !== request) return;
       stopSpeech();
@@ -38,8 +41,6 @@ export function speakEnglish(text: string, onEnd?: () => void): void {
   say(AUDIO_MANIFEST.en[text], onEnd);
 }
 
-const effects: Record<string, Sound> = {};
-
 function effect(resource: string): void {
   const loaded = effects[resource];
   if (loaded) {
@@ -54,6 +55,6 @@ function effect(resource: string): void {
 }
 
 export const playTap = () => effect('sfx_tap');
-export const playRight = () => effect('sfx_right');
-export const playWrong = () => effect('sfx_wrong');
+export const playRight = () => { stopSpeech(); effect('sfx_right'); };
+export const playWrong = () => { stopSpeech(); effect('sfx_wrong'); };
 export const playWin = () => effect('sfx_win');

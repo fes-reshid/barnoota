@@ -13,14 +13,16 @@ export function H({ style, ...rest }: TextProps) {
   return <Text maxFontSizeMultiplier={1.3} {...rest} style={[styles.heavy, style]} />;
 }
 
-/* Amiri's harakat sit far above and below the line, and Android clips
-   them without a generous line height. */
+/* Android cuts off anything drawn outside a line of text. Across the app's
+   Arabic, stacked harakat reach 1.34em above the baseline and 0.76em below, so
+   the line has to be 2.25em. The negative margin gives back the extra space, so
+   the text still takes up 1.75em on screen. */
 export function Ar({ size, style, ...rest }: TextProps & { size: number }) {
   return (
     <Text
       allowFontScaling={false}
       {...rest}
-      style={[styles.arabic, { fontSize: size, lineHeight: Math.round(size * 1.75) }, style]}
+      style={[styles.arabic, { fontSize: size, lineHeight: Math.round(size * 2.25), marginVertical: -size / 4 }, style]}
     />
   );
 }

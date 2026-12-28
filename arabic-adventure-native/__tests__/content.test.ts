@@ -4,6 +4,7 @@ import { AUDIO_MANIFEST } from '../src/audio/manifest';
 import { CELL_SIZE, GLYPHS, PAD_SIZE } from '../src/data/glyphs';
 import { MAPS, NODES } from '../src/data/nodes';
 import { GROUPS, LETTERS, STORIES, VOCAB_MODULES } from '../src/data/world1';
+import { WORD_ART } from '../src/data/words';
 import { MAP_H, MAP_W, pointAt, SCENES, stoneFrac } from '../src/map/road';
 import { arabicGraphemes } from '../src/util';
 
@@ -48,6 +49,13 @@ test('every letter has a traceable outline', () => {
     expect(GLYPHS[l.letter].d.startsWith('M')).toBe(true);
     expect(GLYPHS[l.letter].cells.length).toBeGreaterThan(100);
     expect(Math.max(...GLYPHS[l.letter].cells)).toBeLessThan(max);
+  });
+});
+
+test('every letter word is drawn with one piece per letter', () => {
+  LETTERS.forEach((l) => {
+    expect(WORD_ART[l.word].parts).toHaveLength(arabicGraphemes(l.word).length);
+    expect(WORD_ART[l.word].parts.every((d) => d.startsWith('M'))).toBe(true);
   });
 });
 

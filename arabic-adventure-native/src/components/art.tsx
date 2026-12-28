@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import { WORD_ART, WORD_EM } from '../data/words';
+import { C } from '../theme';
 import { Emoji } from './ui';
 
 export function Mascot({ size }: { size: number }) {
@@ -86,3 +88,17 @@ export function Confetti() {
 const styles = StyleSheet.create({
   piece: { position: 'absolute', top: 0, width: 10, height: 14 },
 });
+
+/* A letter's example word with one letter lit. Drawn, not typed: see
+   tools/generate-glyphs.py. `size` matches the font size of <Ar>. */
+export function WordArt({ word, size, lit }: { word: string; size: number; lit: number }) {
+  const { w, h, parts } = WORD_ART[word];
+  const k = size / WORD_EM;
+  return (
+    <View accessible accessibilityRole="text" accessibilityLabel={word}>
+      <Svg width={w * k} height={h * k} viewBox={`0 0 ${w} ${h}`}>
+        {parts.map((d, i) => <Path key={i} d={d} fill={i === lit ? C.coralDark : C.ink} />)}
+      </Svg>
+    </View>
+  );
+}

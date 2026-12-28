@@ -45,6 +45,10 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
   const done = mapDoneCount(profile, mi);
   const total = mapNodeIdxs(mi).length;
 
+  const title = <H style={styles.title} numberOfLines={1} adjustsFontSizeToFit>Map {mi + 1} · {group.icon} {group.title}</H>;
+  const back = <Arrow side="left" hidden={mi === 0} onPress={() => flip(-1)} />;
+  const forward = <Arrow side="right" hidden={mi === MAPS.length - 1} onPress={() => flip(1)} />;
+
   const certificate = (
     <BigButton
       small
@@ -61,7 +65,7 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
         <Pressable accessibilityRole="button" accessibilityLabel="Change character" style={styles.avatar} onPress={() => { playTap(); setPicking(true); }}>
           <Emoji size={22}>{profile.avatar}</Emoji>
         </Pressable>
-        {win.width > 420 && <H style={styles.name} numberOfLines={1}>{profile.name}</H>}
+        {wide && title}
         <H style={styles.stats} numberOfLines={1} adjustsFontSizeToFit>
           🪙 {profile.coins}   ⭐ {totalStars(profile)}   📍 {Math.min(profile.unlockedIndex, NODES.length)}/{NODES.length}
         </H>
@@ -81,11 +85,12 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
             onOpen={(nodeIndex) => { playTap(); navigation.navigate('Lesson', { nodeIndex }); }}
           />
         )}
-        <View style={styles.titleWrap} pointerEvents="none">
-          <H style={styles.title}>Map {mi + 1} · {group.icon} {group.title}</H>
+        {/* On a short, wide screen the top of the road needs the room. */}
+        <View style={wide ? styles.sides : styles.titleRow} pointerEvents="box-none">
+          {back}
+          {!wide && title}
+          {forward}
         </View>
-        {mi > 0 && <Arrow side="left" onPress={() => flip(-1)} />}
-        {mi < MAPS.length - 1 && <Arrow side="right" onPress={() => flip(1)} />}
       </View>
 
       {!wide && (
@@ -99,13 +104,14 @@ export default function MapScreen({ navigation, route }: NativeStackScreenProps<
   );
 }
 
-function Arrow({ side, onPress }: { side: 'left' | 'right'; onPress: () => void }) {
+function Arrow({ side, hidden, onPress }: { side: 'left' | 'right'; hidden: boolean; onPress: () => void }) {
+  if (hidden) return <View style={styles.arrowGap} />;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={side === 'left' ? 'Previous map' : 'Next map'}
       onPress={onPress}
-      style={({ pressed }) => [styles.arrow, side === 'left' ? styles.left : styles.right, pressed && styles.arrowDown]}
+      style={({ pressed }) => [styles.arrow, pressed && styles.arrowDown]}
     >
       <H style={styles.arrowText}>{side === 'left' ? '◀' : '▶'}</H>
     </Pressable>
@@ -122,20 +128,23 @@ const styles = StyleSheet.create({
     width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.leaf, backgroundColor: C.leafBg,
     alignItems: 'center', justifyContent: 'center',
   },
-  name: { fontSize: 15, lineHeight: 22, flexShrink: 1 },
   stats: { flex: 1, fontSize: 15, lineHeight: 24, textAlign: 'center' },
   frame: { flex: 1, borderWidth: 3, borderColor: C.sunDark, borderRadius: 22, overflow: 'hidden', marginBottom: 8 },
-  titleWrap: { position: 'absolute', top: 8, left: 0, right: 0, alignItems: 'center' },
+  titleRow: {
+    position: 'absolute', top: 6, left: 6, right: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+  },
+  sides: {
+    position: 'absolute', top: 0, bottom: 0, left: 6, right: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+  },
   title: {
-    backgroundColor: C.purple, color: '#fff', fontSize: 14.5, lineHeight: 22, paddingHorizontal: 16, paddingVertical: 3,
+    flexShrink: 1, backgroundColor: C.purple, color: '#fff', fontSize: 14.5, lineHeight: 22, paddingHorizontal: 16, paddingVertical: 3,
     borderRadius: 14, borderWidth: 2, borderColor: '#fff', overflow: 'hidden',
   },
   arrow: {
-    position: 'absolute', top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: 24,
+    width: 48, height: 48, borderRadius: 24,
     borderWidth: 3, borderColor: '#fff', backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center',
   },
-  left: { left: 6 },
-  right: { right: 6 },
+  arrowGap: { width: 48 },
   arrowDown: { backgroundColor: C.coralDark },
   arrowText: { color: '#fff', fontSize: 17, lineHeight: 24 },
   bottom: { alignItems: 'center', gap: 4, paddingBottom: 8 },
