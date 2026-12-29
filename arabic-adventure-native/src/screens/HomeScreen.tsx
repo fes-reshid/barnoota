@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdSlot } from '../ads/AdSlot';
 import { AvatarModal } from '../components/AvatarPicker';
 import { Mascot } from '../components/art';
+import { FullVersionButton } from '../components/FullVersionCard';
 import { BigButton, Chip, Emoji, GhostButton, H, T } from '../components/ui';
 import { GROUPS } from '../data/world1';
 import type { RootStackParamList } from '../navigation/types';
@@ -19,8 +20,8 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
   const styles = useScaled(sheet);
   const { profile, update } = useProfile();
   const { full } = useFullVersion();
-  // A smaller mascot on a short screen, so the badges still fit. The ad needs more room.
-  const tight = useWindowDimensions().height / useZoom() < (full ? 700 : 780);
+  // A smaller mascot on a short screen, so the badges still fit. The ad and the offer need more room.
+  const tight = useWindowDimensions().height / useZoom() < (full ? 700 : 840);
   const [picking, setPicking] = useState(false);
   const certMap = latestCompleteMap(profile);
 
@@ -30,9 +31,9 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
     <SafeAreaView style={styles.screen}>
       <AdSlot />
       <ScrollView contentContainerStyle={styles.content}>
-        <Mascot size={tight ? 72 : 112} />
+        <Mascot size={!tight ? 112 : full ? 72 : 56} />
         <H style={styles.title}>Welcome, {profile.name}!</H>
-        <T style={styles.sub}>Ready for today’s adventure?</T>
+        {(full || !tight) && <T style={styles.sub}>Ready for today’s adventure?</T>}
 
         <View style={styles.chips}>
           <Chip>⭐ {totalStars(profile)}</Chip>
@@ -49,6 +50,7 @@ export default function HomeScreen({ navigation }: NativeStackScreenProps<RootSt
         <View style={styles.chips}>
           {certMap >= 0 && <GhostButton label="🎓 My certificate" onPress={() => navigation.navigate('Certificate', { mapIndex: certMap })} />}
           <GhostButton label={`${profile.avatar} Change character`} onPress={() => setPicking(true)} />
+          <FullVersionButton />
         </View>
 
         <View style={styles.badges}>

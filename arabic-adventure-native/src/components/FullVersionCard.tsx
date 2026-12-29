@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/types';
 import { useFullVersion } from '../state/FullVersionContext';
 import { C } from '../theme';
 import { BigButton, GhostButton, T } from './ui';
 import { useScaled } from '../zoom';
+
+/* The way to the offer from the children's screens. It speaks to grown-ups, and their question comes first. */
+export function FullVersionButton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { full } = useFullVersion();
+  if (full) return null;
+  return <GhostButton label="👪 Grown-ups: buy full version" onPress={() => navigation.navigate('ParentGate')} style={style} />;
+}
 
 /* Only shown in the Parent Area, behind the grown-ups question. */
 export function FullVersionOffer() {
@@ -23,7 +35,7 @@ export function FullVersionOffer() {
       {pending && <T style={soft}>Your payment is waiting for approval. The ads go away as soon as it is approved.</T>}
       {!pending && price && (
         <BigButton
-          small tone="sun" disabled={busy} label={`Remove ads · ${price}`}
+          small tone="sun" disabled={busy} label={`Buy full version · ${price}`}
           onPress={() => run(buy, 'Google Play could not finish the purchase. Please try again.')}
         />
       )}

@@ -46,7 +46,8 @@ worked out in code.
   there and in `app.json` (`store/listing.md`, section 5).
 - `FullVersionModule.kt` sells one Google Play product, `full_version`, which removes
   the ads. `src/state/FullVersionContext.tsx` keeps the answer for when the phone is
-  offline. It can only be bought in the Parent Area.
+  offline. `FullVersionButton` on Home and after a lesson leads to it, but it can only
+  be bought in the Parent Area, behind the grown-ups question.
 - The app is for children: ad requests are marked as such, the advertising ID
   permission is removed in the manifest, and the privacy policy describes all of this.
 
