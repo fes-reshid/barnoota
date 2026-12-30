@@ -30,16 +30,19 @@ function view(n, w, h) {
 const defs = n => `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${L[n].sky[0]}"/><stop offset="1" stop-color="${L[n].sky[1]}"/></linearGradient><linearGradient id="gr${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${L[n].ground[0]}"/><stop offset="1" stop-color="${L[n].ground[1]}"/></linearGradient></defs>`;
 const ridge = (w, y) => `M0 ${y + 10}Q${w * .25} ${y - 14} ${w * .5} ${y + 4}T${w} ${y}`;
 
-const TOP = 176, GAP = 126;
-const spots = w => Array.from({ length:8 }, (_, i) => [w / 2 + Math.sin(i * 1.15 + .4) * Math.min(w * .27, 230), TOP + 86 + i * GAP]);
-const height = TOP + 86 + 7 * GAP + 130;
-function land(n, w) {
-  const t = L[n], P = spots(w), r = rnd(n * 31 + 7);
-  let d = `M${P[0]}`; for (let i = 1; i < 8; i++) { const [a, b] = P[i-1], [c, e] = P[i]; d += `C${a} ${b + GAP * .55} ${c} ${e - GAP * .55} ${c} ${e}`; }
+const TOP = 176, GAP = 134;
+// k stops, the first at the bottom: children hop up the map towards the sky
+const spots = (w, k) => Array.from({ length:k }, (_, i) => [w / 2 + Math.sin(i * 1.15 + .4) * Math.min(w * .27, 230), TOP + 86 + (k - 1 - i) * GAP]);
+const height = k => TOP + 86 + (k - 1) * GAP + 140;
+function land(n, w, k) {
+  const t = L[n], P = spots(w, k), H = height(k), r = rnd(n * 31 + 7);
+  const road = []; let d = `M${P[0]}`;
+  for (let i = 1; i < k; i++) { const [a, b] = P[i-1], [c, e] = P[i]; for (let u = 0; u <= 1; u += .1) road.push([a + (c - a) * u * u * (3 - 2 * u), b + (e - b) * u]); d += `C${a} ${b - GAP * .55} ${c} ${e + GAP * .55} ${c} ${e}`; }
+  const clear = (x, y) => !road.some(([a, b]) => Math.abs(a - x) < 58 && b < y + 14 && b > y - 128);      // nothing grows on the path
   const items = [];
-  for (let i = 0; i < 8; i++) for (const side of [-1, 1]) { const [x, y] = P[i], room = side < 0 ? x : w - x; for (let k = 0; k * 150 + 100 < room; k++) { const px = side < 0 ? room - 118 - k * 150 - r() * 26 : w - room + 118 + k * 150 + r() * 26; if (px > 14 && px < w - 14) items.push([t.props[(i + k + (side > 0 ? 2 : 0)) % 5], px, y + 6 + r() * 54, .72 + r() * .3]); } }
+  for (let i = 0; i < k; i++) for (const side of [-1, 1]) { const [x, y] = P[i], room = side < 0 ? x : w - x; for (let j = 0; j * 150 + 100 < room; j++) { const px = side < 0 ? room - 118 - j * 150 - r() * 26 : w - room + 118 + j * 150 + r() * 26; const py = y + 6 + r() * 54, size = .72 + r() * .3; if (px > 14 && px < w - 14 && clear(px, py)) items.push([t.props[(i + j + (side > 0 ? 2 : 0)) % 5], px, py, size]); } }
   items.sort((a, b) => a[2] - b[2]);
-  return `<svg class="land" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}" aria-hidden="true">${defs(n)}${view(n, w, TOP)}<path d="${ridge(w, TOP)}V${height}H0Z" fill="url(#gr${n})"/><path d="${d}" fill="none" stroke="${t.edge}" stroke-width="42" stroke-linecap="round" transform="translate(0 5)"/><path d="${d}" fill="none" stroke="${t.path}" stroke-width="38" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${t.edge}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 20" opacity=".7"/>${items.map(i => put(...i)).join('')}</svg>`;
+  return `<svg class="land" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true">${defs(n)}${view(n, w, TOP)}<path d="${ridge(w, TOP)}V${H}H0Z" fill="url(#gr${n})"/><path d="${d}" fill="none" stroke="${t.edge}" stroke-width="42" stroke-linecap="round" transform="translate(0 5)"/><path d="${d}" fill="none" stroke="${t.path}" stroke-width="38" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${t.edge}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 20" opacity=".7"/>${items.map(i => put(...i)).join('')}</svg>`;
 }
 // Cropped scenery that always reaches the edges; ground takes the bottom part.
 const strip = (n, w = 900, h = 150, g = 46) => `<svg class="scene" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${defs(n)}${view(n, w, h - g)}<path d="${ridge(w, h - g)}V${h}H0Z" fill="url(#gr${n})"/></svg>`;

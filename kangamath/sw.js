@@ -1,5 +1,5 @@
 // Keeps KangaMath working with no internet: newest files when online, saved copies when not.
-const CACHE = 'kangamath-v1';
+const CACHE = 'kangamath-v2';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'fonts/baloo-2.woff2', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png',
   ...['art', 'figs', 'topics', 'naplan', 'reader-weights', 'reader', 'pad', 'map', 'app'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

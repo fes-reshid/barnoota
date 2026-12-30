@@ -2,7 +2,7 @@
 
 A maths game for Foundation to Year 7, led by Kanga the kangaroo. Lives at `/kangamath/`. Plain HTML, CSS and JavaScript with no build step.
 
-- **Journey**: 8 lands (one per school year), 8 topics each, 10 questions a lesson, up to 3 stars.
+- **Journey**: 8 lands (one per school year), 20 topics each, 10 questions a lesson, up to 3 stars. The map starts at the bottom and climbs.
 - **Practice**: today's ten (brings back missed questions), NAPLAN-style tests for Years 3, 5 and 7, and every topic unlocked.
 - **My Kanga**: spend coins on hats, glasses, a cape and a baby joey.
 - **Grown-ups**: players, progress by topic, test history, sound, voice and keypad settings.
@@ -11,8 +11,9 @@ Children write answers with a finger; `js/reader.js` reads the digits on the dev
 
 | File | What it holds |
 | --- | --- |
-| `js/topics.js` | Lesson questions, with hints |
-| `js/naplan.js`, `js/figs.js` | Test questions with worked answers, and their pictures |
+| `js/topics.js` | Lesson questions, with hints. Add new topics at the end of a land and put them in its `path` |
+| `js/naplan.js` | Test questions with worked answers |
+| `js/figs.js` | Pictures for lessons and tests: clocks, graphs, shapes, coins, angles |
 | `js/reader.js`, `js/reader-weights.js` | Handwriting reader and its trained weights |
 | `js/art.js`, `js/map.js` | Kanga, things to wear, icons, landscapes |
 | `js/pad.js`, `js/app.js` | Writing pad, sounds, voice; screens and saving |
