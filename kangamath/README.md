@@ -15,11 +15,15 @@ Children write answers with a finger; `js/reader.js` reads the digits on the dev
 | `js/naplan.js` | Test questions with worked answers |
 | `js/figs.js` | Pictures for lessons and tests: clocks, graphs, shapes, coins, angles |
 | `js/reader.js`, `js/reader-weights.js` | Handwriting reader and its trained weights |
-| `js/art.js`, `js/map.js` | Kanga, things to wear, icons, landscapes |
+| `js/art.js`, `js/map.js` | Kanga's layers and where they sit (`BOX`), icons, landscapes |
+| `img/` | Kanga: one picture per pose and one layer per thing to wear |
 | `js/pad.js`, `js/app.js` | Writing pad, sounds, voice; screens and saving |
 
 After changing questions run `node tools/check-topics.js` and `node tools/check-naplan.js`. They make thousands of questions and re-work the answers.
 After changing any file that `sw.js` lists, raise its `CACHE` number.
 `tools/train_digits.py` retrains the reader (MNIST by LeCun, Cortes and Burges, plus simulated pen strokes).
+
+Kanga is our own 3D model, written in Python in `tools/kanga/` and rendered with Blender (`pip install bpy==5.3.1 numpy scipy scikit-image pillow`, Python 3.13). From that folder:
+`python studio.py pose=rest items=cap,scarf h=.0035 d=1 px=1040 spp=40 out=renders` draws a pose (`rest`, `wave`, `cheer`, `sit`, `leap`) and outfits, then `python pack.py renders layers` makes the `.webp` files for `img/` and `boxes.json` for `BOX`. Render `boots` with `tall=30`; `cape` and `joey` are needed for `rest`, `wave` and `cheer`.
 
 Font: Baloo 2 (SIL Open Font License, `fonts/OFL.txt`). NAPLAN is run by ACARA, which has not made or approved this game.

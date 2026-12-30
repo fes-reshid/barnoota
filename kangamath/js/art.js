@@ -1,92 +1,39 @@
-// KangaMath drawings. Everything is original inline SVG, so the game needs no image files.
+// KangaMath pictures. Kanga is our own 3D model, rendered once to layers in img/ (see README); everything else is inline SVG.
 {
-const C = { fur:'#cf7a42', furD:'#a9592c', furL:'#e69a5f', cream:'#fbe3c2', pink:'#f2a38f', ink:'#3a1f1a', nose:'#47261f' };
-
-// ---- things Kanga can wear, drawn on the front pose (viewBox 0 -40 400 560) ----
+// ---- things Kanga can wear: one layer each, drawn over the body ----
 const WEAR = {
-  bushhat:{ slot:'head', name:'Bush hat', cost:30, svg:`<path d="M84 74Q200 128 316 74Q306 98 268 104Q200 118 132 104Q94 98 84 74Z" fill="#7d5a34"/><path d="M138 88Q136 22 172 24Q200 40 228 24Q264 22 262 88Q200 112 138 88Z" fill="#a67a48"/><path d="M137 74Q200 98 263 74L262 90Q200 114 138 90Z" fill="#5a3d22"/><path d="M172 24Q200 40 228 24Q214 60 200 62Q186 60 172 24Z" fill="#8d6538"/>` },
-  cap:{ slot:'head', name:'Sun cap', cost:20, svg:`<path d="M136 94Q134 32 200 30Q266 32 264 94Q200 76 136 94Z" fill="#1f9d8f"/><path d="M200 30Q236 34 240 85Q264 88 264 94Q266 32 200 30Z" fill="#157a70"/><path d="M130 94Q200 66 270 94Q276 108 262 110Q200 88 138 110Q124 108 130 94Z" fill="#ffc53d"/><circle cx="200" cy="31" r="7" fill="#ffc53d"/>` },
-  crown:{ slot:'head', name:'Wattle crown', cost:60, svg:`<path d="M130 92Q200 58 270 92" fill="none" stroke="#3d7a45" stroke-width="12" stroke-linecap="round"/>${[[134,90],[154,76],[177,69],[200,66],[223,69],[246,76],[266,90]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?13:16}" fill="${i%2?'#ffe27a':'#ffc53d'}"/><circle cx="${x-4}" cy="${y-4}" r="4" fill="#fff6cf"/>`).join('')}` },
-  round:{ slot:'eyes', name:'Round glasses', cost:25, svg:`<g fill="#ffffff33" stroke="#25496e" stroke-width="8"><circle cx="161" cy="146" r="31"/><circle cx="239" cy="146" r="31"/><path d="M192 142Q200 136 208 142" fill="none"/></g>` },
-  star:{ slot:'eyes', name:'Star shades', cost:45, svg:`<g fill="#d93a6a" stroke="#fff" stroke-width="5" stroke-linejoin="round"><path id="kmst" d="M161 104l12 26 29 4-21 20 5 29-25-14-25 14 5-29-21-20 29-4z"/><path d="M239 104l12 26 29 4-21 20 5 29-25-14-25 14 5-29-21-20 29-4z"/></g><path d="M146 136l12-12M224 136l12-12" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>` },
-  bandana:{ slot:'neck', name:'Red bandana', cost:20, svg:`<path d="M146 246Q200 282 254 246Q262 262 250 270L206 300Q200 306 194 300L150 270Q138 262 146 246Z" fill="#d6342f"/><path d="M146 246Q200 282 254 246Q260 258 254 266Q200 298 146 266Q140 258 146 246Z" fill="#a82320"/><g fill="#fff"><circle cx="182" cy="281" r="4.500"/><circle cx="200" cy="292" r="4.500"/><circle cx="218" cy="281" r="4.500"/></g>` },
-  scarf:{ slot:'neck', name:'Stripy scarf', cost:35, svg:`<path d="M222 262L252 352L216 360L200 272Z" fill="#2a63b8"/><path d="M230 290l-22 8M239 316l-24 8M247 342l-28 8" stroke="#ffd45c" stroke-width="10"/><path d="M144 244Q200 280 256 244Q268 268 250 278Q200 304 150 278Q132 268 144 244Z" fill="#3a7bd5"/><path d="M168 256l-6 26M200 264v28M232 256l6 26" stroke="#ffd45c" stroke-width="10"/>` },
-  cape:{ slot:'back', name:'Hero cape', cost:80, svg:`<path d="M150 250Q70 340 58 462Q120 442 150 470Q200 440 250 470Q280 442 342 462Q330 340 250 250Z" fill="#6b3fc4"/><path d="M150 250Q104 340 104 452Q120 446 134 456Q140 340 170 262ZM250 250Q296 340 296 452Q280 446 266 456Q260 340 230 262Z" fill="#55309f"/>` },
-  boots:{ slot:'feet', name:'Gumboots', cost:40, svg:`<g fill="#ffc53d"><path d="M112 424Q148 412 178 428L180 474Q182 500 150 502L96 502Q76 500 84 478Q92 464 110 460Z"/><path d="M288 424Q252 412 222 428L220 474Q218 500 250 502L304 502Q324 500 316 478Q308 464 290 460Z"/></g><g fill="#e09c10"><path d="M84 484Q120 494 180 484Q178 502 150 502L96 502Q80 500 84 484ZM316 484Q280 494 220 484Q222 502 250 502L304 502Q320 500 316 484Z"/><path d="M111 424Q148 410 178 426L178 438Q148 424 111 436ZM289 424Q252 410 222 426L222 438Q252 424 289 436Z"/></g>` },
-  joey:{ slot:'pouch', name:'Baby joey', cost:120, svg:'' },
+  bushhat:{ slot:'head', name:'Bush hat', cost:30 }, cap:{ slot:'head', name:'Sun cap', cost:20 }, crown:{ slot:'head', name:'Wattle crown', cost:60 },
+  round:{ slot:'eyes', name:'Round glasses', cost:25 }, star:{ slot:'eyes', name:'Star shades', cost:45 },
+  bandana:{ slot:'neck', name:'Red bandana', cost:20 }, scarf:{ slot:'neck', name:'Stripy scarf', cost:35 },
+  cape:{ slot:'back', name:'Hero cape', cost:80 }, boots:{ slot:'feet', name:'Gumboots', cost:40 }, joey:{ slot:'pouch', name:'Baby joey', cost:120 },
 };
-
-const EYES = {
-  happy:(x)=>`<ellipse cx="${x}" cy="147" rx="16" ry="20" fill="${C.ink}"/><circle cx="${x+5}" cy="139" r="6.5" fill="#fff"/><circle cx="${x-5}" cy="154" r="3.2" fill="#fff"/>`,
-  think:(x)=>`<ellipse cx="${x}" cy="147" rx="16" ry="20" fill="${C.ink}"/><circle cx="${x+7}" cy="136" r="6.5" fill="#fff"/><circle cx="${x+1}" cy="150" r="3" fill="#fff"/>`,
-  cheer:(x)=>`<path d="M${x-17} 153Q${x} 126 ${x+17} 153" fill="none" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>`,
-  oops:(x)=>`<ellipse cx="${x}" cy="150" rx="15" ry="18" fill="${C.ink}"/><circle cx="${x+4}" cy="142" r="6" fill="#fff"/><path d="M${x<200?x-16:x+16} 122L${x<200?x+12:x-12} 112" stroke="${C.furD}" stroke-width="7" stroke-linecap="round"/>`,
+const SLOTS = ['back', 'feet', 'pouch', 'neck', 'eyes', 'head'];
+// Where each layer sits: [x, y, width, height] on a 749 x 1040 page, or 1165 x 1040 for sit and leap.
+const BOX = {
+  rest:[63,28,677,1004], 'wave-body':[64,30,676,1002], 'wave-arm':[399,310,121,264], cheer:[3,30,738,1002], sit:[198,43,762,997], leap:[91,11,1032,1029], 'cape-cheer':[114,357,522,457], 'joey-cheer':[151,535,165,360], bandana:[176,345,200,226], boots:[15,863,456,188], bushhat:[124,111,250,170], cap:[173,162,158,121], cape:[114,342,522,472], crown:[159,134,200,131], joey:[143,520,200,393], round:[150,195,192,140], scarf:[159,342,250,358], star:[141,177,206,163], 'cape-wave':[114,350,522,464], 'joey-wave':[150,505,175,403],
 };
-const MOUTH = {
-  happy:`<path d="M178 222Q200 246 222 222" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
-  think:`<path d="M184 226Q204 240 220 224" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
-  cheer:`<path d="M174 220Q200 228 226 220Q224 256 200 256Q176 256 174 220Z" fill="#8c2a24"/><path d="M184 244Q200 232 216 244Q210 256 200 256Q190 256 184 244Z" fill="#f0776b"/>`,
-  oops:`<path d="M182 236Q200 220 218 236" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
-};
+const pic = (k, cls = '') => { const [x, y, w, h] = BOX[k]; return `<image href="img/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" ${cls && `class="${cls}"`}/>`; };
+const worn = (wear, slots, pose) => slots.map(s => wear[s]).filter(k => WEAR[k]).map(k => pic(BOX[`${k}-${pose}`] ? `${k}-${pose}` : k)).join('');
 
-function head(mood, wear){
-  return `<g class="k-ear k-earl"><path d="M174 90C128 66 98 14 110 -32C152 -24 190 24 196 80Z" fill="${C.fur}"/><path d="M166 76C138 56 118 20 122 -10C148 0 176 36 182 72Z" fill="${C.pink}"/></g>
-  <g class="k-ear k-earr"><path d="M226 90C272 66 302 14 290 -32C248 -24 210 24 204 80Z" fill="${C.furD}"/><path d="M234 76C262 56 282 20 278 -10C252 0 224 36 218 72Z" fill="#dc8874"/></g>
-  <path d="M200 66C254 66 284 102 280 148C277 180 258 194 250 216C243 246 224 262 200 262C176 262 157 246 150 216C142 194 123 180 120 148C116 102 146 66 200 66Z" fill="${C.fur}"/>
-  <path d="M200 66C254 66 284 102 280 148C277 180 258 194 250 216C243 246 224 262 200 262C226 240 250 190 250 140C250 100 232 74 200 66Z" fill="${C.furD}" opacity=".45"/>
-  <path d="M200 70C190 96 190 130 200 176C210 130 210 96 200 70Z" fill="${C.furL}"/>
-  <ellipse cx="161" cy="148" rx="27" ry="30" fill="${C.cream}" opacity=".55"/><ellipse cx="239" cy="148" rx="27" ry="30" fill="${C.cream}" opacity=".55"/>
-  <path d="M200 172C232 172 246 196 243 220C240 246 222 260 200 260C178 260 160 246 157 220C154 196 168 172 200 172Z" fill="${C.cream}"/>
-  <ellipse cx="140" cy="188" rx="15" ry="10" fill="#f58f6c" opacity=".7"/><ellipse cx="260" cy="188" rx="15" ry="10" fill="#f58f6c" opacity=".7"/>
-  <g class="k-eyes">${EYES[mood](161)}${EYES[mood](239)}</g>
-  ${MOUTH[mood]}
-  <path d="M174 190Q174 176 200 176Q226 176 226 190Q224 210 200 213Q176 210 174 190Z" fill="${C.nose}"/><ellipse cx="190" cy="185" rx="10" ry="4.5" fill="#fff" opacity=".55"/>
-  ${wear.eyes?WEAR[wear.eyes].svg:''}${wear.head?WEAR[wear.head].svg:''}`;
-}
+// Whole kangaroo. pose: 'wave' | 'cheer' | 'rest'
+const front = ({ pose = 'wave', wear = {}, cls = '' } = {}) => `<svg class="kanga ${cls}" viewBox="0 16 749 1040" role="img" aria-label="Kanga the kangaroo">
+  <g fill="#3a1f1a"><ellipse cx="330" cy="962" rx="292" ry="46" opacity=".10"/><ellipse cx="290" cy="962" rx="200" ry="32" opacity=".12"/></g>
+  <g class="k-all">${pose === 'wave' ? pic('wave-body') : pic(pose)}${worn(wear, ['back'], pose)}${pose === 'wave' ? `<g class="k-arm">${pic('wave-arm')}</g>` : ''}${worn(wear, SLOTS.slice(1), pose)}</g></svg>`;
 
-const JOEY = `<g class="k-joey"><path d="M184 350C166 336 158 314 164 298C182 304 194 326 196 346ZM216 350C234 336 242 314 236 298C218 304 206 326 204 346Z" fill="${C.furL}"/><path d="M181 342C172 332 168 320 170 310C180 316 188 330 190 342ZM219 342C228 332 232 320 230 310C220 316 212 330 210 342Z" fill="${C.pink}"/>
-<path d="M200 334C224 334 236 350 233 368C231 384 220 398 200 398C180 398 169 384 167 368C164 350 176 334 200 334Z" fill="${C.furL}"/><ellipse cx="200" cy="382" rx="17" ry="13" fill="${C.cream}"/><circle cx="186" cy="363" r="6" fill="${C.ink}"/><circle cx="214" cy="363" r="6" fill="${C.ink}"/><circle cx="188" cy="361" r="2.2" fill="#fff"/><circle cx="216" cy="361" r="2.2" fill="#fff"/><ellipse cx="200" cy="375" rx="7" ry="5" fill="${C.nose}"/></g>`;
+// Head in a round badge, for beside a question. The ears pop out of the top.
+const bust = ({ mood = 'happy', wear = {} } = {}) => `<svg class="kanga" viewBox="112 20 290 372" aria-hidden="true"><circle cx="257" cy="250" r="136" fill="#ffdc8a"/>
+  <g clip-path="path('M112 0H402V250H393A136 136 0 0 1 121 250H112Z')"><g ${mood === 'think' ? 'transform="rotate(-9 257 330)"' : ''}>${pic(mood === 'cheer' ? 'cheer' : 'rest')}${worn(wear, ['neck', 'eyes', 'head'])}</g></g></svg>`;
 
-// Front view. pose: 'wave' | 'cheer' | 'rest'
-function front({mood='happy', pose='wave', wear={}, cls=''}={}){
-  const armUpR = `<path d="M262 300C296 296 318 262 326 226C328 212 350 214 349 230C346 280 320 330 270 340Z" fill="${C.furD}"/><circle cx="338" cy="222" r="17" fill="${C.furD}"/>`;
-  const armUpL = `<path d="M138 300C104 296 82 262 74 226C72 212 50 214 51 230C54 280 80 330 130 340Z" fill="${C.fur}"/><circle cx="62" cy="222" r="17" fill="${C.fur}"/>`;
-  const armDnL = `<path d="M142 286C112 300 100 334 108 362C112 380 136 380 138 362C138 346 144 334 158 326Z" fill="${C.furL}"/>`;
-  const armDnR = `<path d="M258 286C288 300 300 334 292 362C288 380 264 380 262 362C262 346 256 334 242 326Z" fill="${C.furD}"/>`;
-  return `<svg class="kanga ${cls}" viewBox="0 -44 400 564" role="img" aria-label="Kanga the kangaroo">
-  ${wear.back?WEAR[wear.back].svg:''}
-  <path class="k-tail" d="M262 404C300 420 340 420 366 392C380 376 398 390 390 408C366 456 312 474 250 462Z" fill="${C.furD}"/>
-  ${pose==='wave'||pose==='cheer'?`<g class="k-armr">${armUpR}</g>`:''}${pose==='cheer'?`<g class="k-arml">${armUpL}</g>`:''}
-  <path d="M200 236C246 236 262 272 268 312C276 352 304 380 300 424C296 468 250 484 200 484C150 484 104 468 100 424C96 380 124 352 132 312C138 272 154 236 200 236Z" fill="${C.fur}"/>
-  <path d="M200 236C246 236 262 272 268 312C276 352 304 380 300 424C296 468 250 484 200 484C252 460 262 400 246 340C238 300 236 262 200 236Z" fill="${C.furD}" opacity=".4"/>
-  <path d="M200 262C230 262 240 296 244 330C250 372 260 392 256 424C250 458 226 468 200 468C174 468 150 458 144 424C140 392 150 372 156 330C160 296 170 262 200 262Z" fill="${C.cream}"/>
-  <ellipse cx="120" cy="436" rx="38" ry="42" fill="${C.fur}"/><ellipse cx="280" cy="436" rx="38" ry="42" fill="${C.furD}"/>
-  ${wear.pouch?JOEY:''}
-  <path d="M146 380Q200 404 254 380Q264 430 236 450Q200 468 164 450Q136 430 146 380Z" fill="#f2cd9f"/><path d="M146 380Q200 404 254 380" fill="none" stroke="#d9a56c" stroke-width="7" stroke-linecap="round"/>
-  <path d="M84 482C80 462 110 452 138 460C168 462 180 474 180 486C180 500 160 504 134 504C104 504 86 500 84 482Z" fill="${C.furL}"/><path d="M316 482C320 462 290 452 262 460C232 462 220 474 220 486C220 500 240 504 266 504C296 504 314 500 316 482Z" fill="${C.fur}"/>
-  <path d="M100 490v10M118 492v10M282 492v10M300 490v10" stroke="${C.furD}" stroke-width="5" stroke-linecap="round"/>
-  ${wear.feet?WEAR[wear.feet].svg:''}
-  ${pose!=='cheer'?armDnL:''}${pose==='rest'?armDnR:''}
-  ${wear.neck?WEAR[wear.neck].svg:''}
-  <g class="k-head">${head(mood, wear)}</g></svg>`;
-}
+// One thing from the shop, shown on Kanga.
+const VIEW = { head:'112 20 290 250', eyes:'130 160 220 190', neck:'120 330 270 250', back:'60 300 560 540', feet:'0 780 480 270', pouch:'50 490 330 360' };
+const mini = k => `<svg viewBox="${VIEW[WEAR[k].slot]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${pic('rest')}${pic(k)}</svg>`;
 
-// Head only, for the round badge beside a question.
-const bust = ({mood='happy', wear={}}={}) => `<svg class="kanga" viewBox="84 -46 232 318" aria-hidden="true"><g class="k-head">${head(mood, {head:wear.head, eyes:wear.eyes})}</g></svg>`;
+// Side view. It sits until its holder has the class "hop", then it leaps.
+const side = (cls = '') => `<svg class="hopper ${cls}" viewBox="91 11 1032 1029" aria-hidden="true">${pic('sit', 's-sit')}${pic('leap', 's-leap')}</svg>`;
 
-// Side view, hopping to the right.
-const side = (cls='') => `<svg class="hopper ${cls}" viewBox="0 -14 236 226" aria-hidden="true">
-  <path class="s-tail" d="M96 140C62 146 48 184 12 184C0 186 2 202 14 202C64 204 96 192 120 168Z" fill="${C.furD}"/>
-  <path d="M152 44C130 28 116 2 122 -12C142 -8 164 16 170 36Z" fill="${C.furD}"/>
-  <path d="M68 142C68 104 104 92 128 78C140 70 146 62 150 56L182 84C172 100 172 116 162 138C152 170 134 184 106 184C82 184 68 166 68 142Z" fill="${C.fur}"/>
-  <path d="M182 84C172 100 172 116 162 138C154 164 140 178 122 182C140 156 142 122 158 92Z" fill="${C.cream}"/>
-  <path d="M146 60C140 34 164 24 182 32C200 40 212 54 222 62C232 72 224 86 210 86C196 86 186 92 174 92C158 92 148 78 146 60Z" fill="${C.fur}"/>
-  <path d="M222 62C232 72 224 86 210 86C200 86 192 89 184 91C186 76 202 66 222 62Z" fill="${C.cream}"/>
-  <path d="M164 38C148 18 142 -4 150 -14C168 -6 182 18 184 36Z" fill="${C.furL}"/><path d="M168 32C158 18 153 4 155 -3C166 4 175 20 177 31Z" fill="${C.pink}"/>
-  <ellipse cx="188" cy="56" rx="6.5" ry="8" fill="${C.ink}"/><circle cx="190.500" cy="53" r="2.600" fill="#fff"/>
-  <path d="M214 58C224 56 230 64 226 70C220 74 212 68 214 58Z" fill="${C.nose}"/><path d="M212 80Q204 82 198 77" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
-  <path d="M154 104C170 108 182 118 186 132C187 141 176 143 172 136C166 128 156 126 146 122Z" fill="${C.furL}"/>
-  <g class="s-leg"><path d="M76 146C76 122 98 112 118 118C140 126 144 152 128 172C112 190 78 178 76 146Z" fill="${C.furL}"/><path d="M94 170C84 184 88 200 104 201L160 203C172 203 172 189 160 188L124 184C122 178 124 174 128 168Z" fill="${C.furL}"/></g></svg>`;
+// Load the pictures early and hold on to them, so they never blink in.
+const kept = [], keep = ks => ks.forEach(k => { const i = new Image(); i.src = `img/${k}.webp`; kept.push(i); });
+keep(['sit', 'leap', 'rest', 'cheer', 'wave-body', 'wave-arm', 'bandana', 'joey-wave']); addEventListener('load', () => setTimeout(() => keep(Object.keys(BOX)), 1500));
 
 // ---- small things to count ----
 const THING = {
@@ -139,5 +86,5 @@ const PROP = {
 };
 const prop = (k, x, y, s=1) => `<g transform="translate(${x} ${y}) scale(${s})">${PROP[k]}</g>`;
 
-window.Art = { C, WEAR, front, bust, side, thing, THINGS:Object.keys(THING), star, coin, icon, prop };
+window.Art = { WEAR, front, bust, side, mini, thing, THINGS:Object.keys(THING), star, coin, icon, prop };
 }
