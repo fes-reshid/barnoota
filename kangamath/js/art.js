@@ -33,7 +33,10 @@ const side = (cls = '') => `<svg class="hopper ${cls}" viewBox="91 11 1032 1029"
 
 // Load the pictures early and hold on to them, so they never blink in.
 const kept = [], keep = ks => ks.forEach(k => { const i = new Image(); i.src = `img/${k}.webp`; kept.push(i); });
-keep(['sit', 'leap', 'rest', 'cheer', 'wave-body', 'wave-arm', 'bandana', 'joey-wave']); addEventListener('load', () => setTimeout(() => keep(Object.keys(BOX)), 1500));
+if (typeof document !== 'undefined') {      // the checkers in tools/ load this file without a page
+  const first = ['sit', 'leap', 'rest', 'cheer', 'wave-body', 'wave-arm', 'bandana', 'joey-wave']; keep(first);
+  addEventListener('load', () => setTimeout(() => keep(Object.keys(BOX).filter(k => !first.includes(k))), 1500));
+}
 
 // ---- small things to count ----
 const THING = {
