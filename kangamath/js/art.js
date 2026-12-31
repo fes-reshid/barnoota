@@ -10,15 +10,26 @@ const WEAR = {
 const SLOTS = ['back', 'feet', 'pouch', 'neck', 'eyes', 'head'];
 // Where each layer sits: [x, y, width, height] on a 749 x 1040 page, or 1165 x 1040 for sit and leap.
 const BOX = {
-  rest:[63,28,677,1004], 'wave-body':[64,30,676,1002], 'wave-arm':[399,310,121,264], cheer:[3,30,738,1002], sit:[198,43,762,997], leap:[91,11,1032,1029], 'cape-cheer':[114,357,522,457], 'joey-cheer':[151,535,165,360], bandana:[176,345,200,226], boots:[15,863,456,188], bushhat:[124,111,250,170], cap:[173,162,158,121], cape:[114,342,522,472], crown:[159,134,200,131], joey:[143,520,200,393], round:[150,195,192,140], scarf:[159,342,250,358], star:[141,177,206,163], 'cape-wave':[114,350,522,464], 'joey-wave':[150,505,175,403],
+  rest:[63,28,677,1004], 'wave-body':[64,30,676,1002], 'wave-arm':[399,310,121,264], cheer:[3,30,738,1002], sit:[198,43,762,997], leap:[91,11,1032,1029], 'kid-leap':[85,40,545,560], 'kid-sit':[57,42,347,550], 'kid-up':[26,42,377,550], 'kid-side':[139,48,390,550], 'cape-cheer':[114,357,522,457], 'joey-cheer':[151,535,165,360], bandana:[176,345,200,226], boots:[15,863,456,188], bushhat:[124,111,250,170], cap:[173,162,158,121], cape:[114,342,522,472], crown:[159,134,200,131], joey:[143,520,200,393], round:[150,195,192,140], scarf:[159,342,250,358], star:[141,177,206,163], 'cape-wave':[114,350,522,464], 'joey-wave':[150,505,175,403],
 };
 const pic = (k, cls = '') => { const [x, y, w, h] = BOX[k]; return `<image href="img/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" ${cls && `class="${cls}"`}/>`; };
-const worn = (wear, slots, pose) => slots.map(s => wear[s]).filter(k => WEAR[k]).map(k => pic(BOX[`${k}-${pose}`] ? `${k}-${pose}` : k)).join('');
+const worn = (wear, slots, pose) => slots.map(s => wear[s]).filter(k => WEAR[k]).map(k => pic(BOX[`${k}-${pose}`] ? `${k}-${pose}` : k, `k-${k}`)).join('');
+
+// The joey out of the pouch. It hops to the ground, plays, and hops back in (timed in style.css).
+const KID = .8, small = (k, x, y, cls, flip = 1) => { const [a, b, w, h] = BOX[k]; return `<g transform="translate(${x} ${y}) scale(${KID * flip} ${KID})">${`<image class="${cls}" href="img/${k}.webp" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`}</g>`; };
+const romp = `<g class="romp"><ellipse class="r-shade" cx="0" cy="-14" rx="120" ry="20" fill="#3a1f1a" opacity=".16"/><g class="r-hop">${small('kid-leap', 0, 0, 'r-out')}${small('kid-sit', 24, 0, 'r-sit')}${small('kid-up', 24, 0, 'r-up')}${small('kid-leap', 0, 0, 'r-in', -1)}</g></g>`;
+const kid = (k, cls = '') => { const [, , w, h] = BOX[k]; return `<svg class="joey ${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><image href="img/${k}.webp" width="${w}" height="${h}"/></svg>`; };
+
+const kidside = () => { const [, , w, h] = BOX['kid-side'], [, , W, H] = BOX['kid-leap']; return `<svg class="joey" viewBox="0 0 ${W} ${H}" aria-hidden="true"><image class="s-sit" href="img/kid-side.webp" x="${(W - w) / 2}" y="${H - h}" width="${w}" height="${h}"/><image class="s-leap" href="img/kid-leap.webp" width="${W}" height="${H}"/></svg>`; };
+
+// Plus, minus, times and divide as stickers that float up. Each one moves in its own way.
+const SIGN = { plus:['#8fd14f', 'M-34 0H34M0-34V34'], minus:['#ff5a36', 'M-34 0H34'], times:['#18b9d8', 'M-25-25L25 25M25-25L-25 25'], divide:['#a467e0', 'M-34 0H34', '<g class="dots"><circle cy="-27" r="10"/><circle cy="27" r="10"/></g>'] };
+const signs = () => `<div class="signs" aria-hidden="true">${['plus', 'minus', 'times', 'divide', 'minus', 'plus', 'divide', 'times'].map((k, i) => { const [c, d, dots = ''] = SIGN[k]; return `<span style="left:${[7, 72, 38, 78, 20, 56, 4, 64][i]}%;width:${[74, 62, 50, 70, 48, 60, 56, 78][i]}px;animation-delay:${-i * .7}s"><svg viewBox="-56 -56 112 112" class="${k}"><g class="glow"><path d="${d}"/>${dots}</g><g style="color:${c}"><path d="${d}"/>${dots}</g></svg></span>`; }).join('')}</div>`;
 
 // Whole kangaroo. pose: 'wave' | 'cheer' | 'rest'
-const front = ({ pose = 'wave', wear = {}, cls = '' } = {}) => `<svg class="kanga ${cls}" viewBox="0 16 749 1040" role="img" aria-label="Kanga the kangaroo">
+const front = ({ pose = 'wave', wear = {}, cls = '', out = false } = {}) => `<svg class="kanga ${cls} ${out && wear.pouch === 'joey' ? 'play' : ''}" viewBox="0 16 749 1040" role="img" aria-label="Kanga the kangaroo">
   <g fill="#3a1f1a"><ellipse cx="330" cy="962" rx="292" ry="46" opacity=".10"/><ellipse cx="290" cy="962" rx="200" ry="32" opacity=".12"/></g>
-  <g class="k-all">${pose === 'wave' ? pic('wave-body') : pic(pose)}${worn(wear, ['back'], pose)}${pose === 'wave' ? `<g class="k-arm">${pic('wave-arm')}</g>` : ''}${worn(wear, SLOTS.slice(1), pose)}</g></svg>`;
+  <g class="k-all">${pose === 'wave' ? pic('wave-body') : pic(pose)}${worn(wear, ['back'], pose)}${pose === 'wave' ? `<g class="k-arm">${pic('wave-arm')}</g>` : ''}${worn(wear, SLOTS.slice(1), pose)}</g>${out && wear.pouch === 'joey' ? romp : ''}</svg>`;
 
 // Head in a round badge, for beside a question. The ears pop out of the top.
 const bust = ({ mood = 'happy', wear = {} } = {}) => `<svg class="kanga" viewBox="112 20 290 372" aria-hidden="true"><circle cx="257" cy="250" r="136" fill="#ffdc8a"/>
@@ -34,7 +45,7 @@ const side = (cls = '') => `<svg class="hopper ${cls}" viewBox="91 11 1032 1029"
 // Load the pictures early and hold on to them, so they never blink in.
 const kept = [], keep = ks => ks.forEach(k => { const i = new Image(); i.src = `img/${k}.webp`; kept.push(i); });
 if (typeof document !== 'undefined') {      // the checkers in tools/ load this file without a page
-  const first = ['sit', 'leap', 'rest', 'cheer', 'wave-body', 'wave-arm', 'bandana', 'joey-wave']; keep(first);
+  const first = ['leap', 'kid-leap', 'sit', 'rest', 'cheer', 'wave-body', 'wave-arm', 'bandana', 'joey-wave', 'kid-sit', 'kid-up']; keep(first);
   addEventListener('load', () => setTimeout(() => keep(Object.keys(BOX).filter(k => !first.includes(k))), 1500));
 }
 
@@ -89,5 +100,5 @@ const PROP = {
 };
 const prop = (k, x, y, s=1) => `<g transform="translate(${x} ${y}) scale(${s})">${PROP[k]}</g>`;
 
-window.Art = { WEAR, front, bust, side, mini, thing, THINGS:Object.keys(THING), star, coin, icon, prop };
+window.Art = { WEAR, first:kept.slice(0, 11), signs, kid, kidside, front, bust, side, mini, thing, THINGS:Object.keys(THING), star, coin, icon, prop };
 }

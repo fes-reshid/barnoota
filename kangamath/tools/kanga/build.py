@@ -17,7 +17,7 @@ def coat(R,p):
         d=Cone(a['el'],a['wr'],.05,.035)(p); mix(ss(d,.015)*.35,FURL,.015); u=unit(a['wr']-a['el']); h=np.linalg.norm(p-(a['wr']+u*.05),axis=1)-.105; mix(ss(h,.018)*.88,DARK*2.0,.0065)
         for q,r in a['pads']: mix(ss(np.linalg.norm(p-q,axis=1)-r*1.05,.002),PINK*.55,.0008)
     c*=1+.10*noise(p,11)[:,None]+.07*noise(p,37)[:,None]; return np.clip(c,.01,.95),ln
-def make(R,h=.004,density=1.,name='roo',box=((-1.20,-.62,-.32),(.92,.62,1.72)),split=None):
+def make(R,h=.004,density=1.,name='roo',box=((-1.20,-.62,-.32),(1.06,.62,1.80)),split=None):
     t0=time.time(); B=R['body']; H=R['head']; hp=R['hp']; f=Group([('+',B,0)])
     for a in R['arms']: f.add(a['g'],.035)
     v,t=mesh(f,*box,h); n=normals(f,v); print('mesh',len(v),round(time.time()-t0,1))
@@ -37,7 +37,7 @@ def make(R,h=.004,density=1.,name='roo',box=((-1.20,-.62,-.32),(.92,.62,1.72)),s
     if 'paws' in R: d2[:]=False
     for a in R['arms']: d2|=np.linalg.norm(p2-(a['wr']+unit(a['wr']-a['el'])*.05),axis=1)<.13
     p2=p2[d2]; c2,l2,q2=look(p2); o2=(~H['bald'](q2))&(l2>.0016); p=np.r_[p[ok],p2[o2]]; pc=np.r_[pc[ok],c2[o2]]; pl=np.r_[pl[ok],l2[o2]]; pn=normals(f,p)
-    F=flow(leaves,p); P=grow(p,pn,F,pl); k=P.shape[1]; w=np.interp(pl,[.002,.012,.03],[.00042,.00062,.00085])[:,None]*np.linspace(1,.25,k)[None]
+    pl=pl*R.get('fluff',1); F=flow(leaves,p); P=grow(p,pn,F,pl); k=P.shape[1]; w=np.interp(pl,[.002,.012,.03],[.00042,.00062,.00085])[:,None]*np.linspace(1,.25,k)[None]*R.get('thick',1)
     pc=np.clip(pc*rng.uniform(.80,1.22,(len(p),1)),.01,.97); hm=hairmat()
     if split is None: add_hair(name+'-fur',P,w,pc,hm)
     else: A,Z=fore(p,-.004),~fore(p,.012); add_hair('fore-fur',P[A],w[A],pc[A],hm); add_hair(name+'-fur',P[Z],w[Z],pc[Z],hm); print('fur',len(p),round(time.time()-t0,1))

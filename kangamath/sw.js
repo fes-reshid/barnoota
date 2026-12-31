@@ -1,8 +1,8 @@
 // Keeps KangaMath working with no internet: newest files when online, saved copies when not.
-const CACHE = 'kangamath-v3';
+const CACHE = 'kangamath-v4';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'fonts/baloo-2.woff2', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png',
-  ...['rest', 'cheer', 'wave-body', 'wave-arm', 'sit', 'leap', 'bushhat', 'cap', 'crown', 'round', 'star', 'bandana', 'scarf', 'boots', 'cape', 'cape-wave', 'cape-cheer', 'joey', 'joey-wave', 'joey-cheer'].map(f => `img/${f}.webp`),
-  ...['art', 'figs', 'topics', 'naplan', 'reader-weights', 'reader', 'pad', 'map', 'app'].map(f => `js/${f}.js`)];
+  ...['rest', 'cheer', 'wave-body', 'wave-arm', 'sit', 'leap', 'bushhat', 'cap', 'crown', 'round', 'star', 'bandana', 'scarf', 'boots', 'cape', 'cape-wave', 'cape-cheer', 'joey', 'joey-wave', 'joey-cheer', 'kid-leap', 'kid-sit', 'kid-up', 'kid-side'].map(f => `img/${f}.webp`),
+  ...['art', 'splash', 'figs', 'topics', 'naplan', 'reader-weights', 'reader', 'pad', 'map', 'app'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kangamath-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

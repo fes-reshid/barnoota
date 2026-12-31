@@ -1,11 +1,14 @@
-# studio.py pose=rest|wave|cheer|sit|leap items=a,b out=dir [h d px spp]
+# studio.py pose=rest|wave|cheer|sit|leap|kid-sit|kid-up|kid-side|kid-leap items=a,b out=dir [h d px spp]
 import os
 from wear import *
 q=dict(a.split('=') for a in sys.argv[1:]); pose=q['pose']; items=[i for i in q.get('items','').split(',') if i]; out=q['out']; h,d,px,spp=float(q.get('h',.006)),float(q.get('d',.35)),int(q.get('px',560)),int(q.get('spp',24)); clear()
-import build; build.CAM=build.cam(-60,5) if pose in('sit','leap') else build.cam(32,6)
-R=leap() if pose=='leap' else stand('up' if pose in('wave','cheer') else 'down','up' if pose=='cheer' else 'down','cheer' if pose=='cheer' else 'happy'); R['belly']=BELLY(); make(R,h,d,split=0 if pose=='wave' else None)
-if pose in('sit','leap'): sc=setup(round(px*1.12),px,1.72,V(-.17,0,.790) if pose=='sit' else V(-.115,0,.735),-60,5,spp)
-else: a=np.radians(32); sc=setup(round(px*.72),px,1.72,V(-np.sin(a)*.115,np.cos(a)*.115,.768),32,6,spp)
+import build; build.CAM=build.cam(-60,5) if pose in('sit','kid-side') or pose.endswith('leap') else build.cam(32,6)
+kid=pose.startswith('kid-'); R=leap(kid) if pose.endswith('leap') else stand('up' if pose in('wave','cheer','kid-up') else 'down','up' if pose in('cheer','kid-up') else 'down','cheer' if pose in('cheer','kid-up') else 'happy',kid)
+if kid: R.update(fluff=1.35,thick=1.7)
+R['belly']=BELLY(); make(R,h,d,split=0 if pose=='wave' else None)
+big=.23*kid      # room for the joey's bigger head and ears
+if pose in('sit','kid-side') or pose.endswith('leap'): sc=setup(round(px*1.12),px,1.72+big,V(-.17,0,.790+big*.42) if 'leap' not in pose else V(-.115,0,.735+big*.42),-60,5,spp)
+else: a=np.radians(32); sc=setup(round(px*.72),px,1.72+big,V(-np.sin(a)*.115,np.cos(a)*.115,.768+big*.42),32,6,spp)
 if 'tall' in q: k=int(q['tall']); sc.render.resolution_y+=2*k; sc.camera.data.sensor_height*=(px+2*k)/px      # same scale, k more rows above and below
 base=list(bpy.data.objects); body=[o for o in base if o.type in('MESH','CURVES')]
 def shot(name): t=time.time(); sc.render.filepath=f'{out}/{name}.png'; bpy.ops.render.render(write_still=True); print('render',name,round(time.time()-t,1),flush=True)

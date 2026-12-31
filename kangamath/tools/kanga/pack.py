@@ -16,7 +16,7 @@ def layer(pose,it):
     if lens:       # see through the glass: keep the real eye underneath, with only the change the glass makes
         pass
     return o
-for p in('rest','wave-body','wave-arm','cheer','sit','leap'):
+for p in('rest','wave-body','wave-arm','cheer','sit','leap','kid-leap','kid-sit','kid-up','kid-side'):
     if not os.path.exists(f'{S}/{p}.png'): continue
     a=rd(p)
     if p=='wave-body':     # keep a rim of fur inside the elbow, so nothing dark shows when the arm swings

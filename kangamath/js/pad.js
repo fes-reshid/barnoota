@@ -34,6 +34,7 @@ Sound.play = k => { if (!Sound.on) return; try { ac ??= new (window.AudioContext
 
 const Voice = { on:true, can:'speechSynthesis' in window };
 Voice.say = (t, force) => { if (!Voice.can || (!Voice.on && !force)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices(); u.lang = 'en-AU'; u.voice = vs.find(v => /en.AU/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; u.rate = .9; speechSynthesis.speak(u); } catch {} };
+Voice.wake = () => { if (Voice.can && Voice.on) try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {} };      // phones only allow speech that begins with a tap
 Voice.hush = () => { try { speechSynthesis.cancel(); } catch {} };
 Object.assign(window, { Ink, Sound, Voice });
 }

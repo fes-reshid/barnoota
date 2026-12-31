@@ -6,7 +6,7 @@ def ss(d,soft): return 1/(1+np.exp(np.clip(d/soft,-40,40)))      # 1 inside, 0 o
 
 def head(baby=False,mood='happy'):
     """In the head's own frame; nose points to +x."""
-    g=Group(); L=.80 if baby else 1.; ex,ey,ez,er=(.058,.0520,.011,.0278) if not baby else (.056,.051,.005,.0325)
+    g=Group(); L=.80 if baby else 1.; ex,ey,ez,er=(.058,.0520,.011,.0278) if not baby else (.056,.0495,.005,.0305)
     g.add(Ell((0,0,0),(.088,.069,.070),dir=(-1,0,-.1)),0)
     g.add(Cone((.03,0,.012),(.150*L,0,-.030),.056,.034,back=True),.035)                                  # forehead to nose, nearly straight
     for s in(1,-1): g.add(Ell((.030,s*.030,-.036),(.066,.036,.046),dir=(-1,s*.25,-.35)),.035)    # cheeks
@@ -105,7 +105,7 @@ def tail(T,R):
     from scipy.interpolate import PchipInterpolator as I; u=np.linspace(0,1,len(T)); w=np.linspace(0,1,30); T,R=I(u,np.array(T))(w),I(u,np.array(R))(w)-.001
     g=Group(); [g.add(Cone(a,b,r,q),.004) for a,b,r,q in zip(T,T[1:],R,R[1:])]; return g
 TR=[.138,.112,.084,.063,.046,.030,.009]
-def stand(armL='down',armR='down',mood='happy'):
+def stand(armL='down',armR='down',mood='happy',kid=False):
     """Upright and alert, sitting back on the tail."""
     B=Group(); t=torso(); B.add(t,0); T=[(-.200,0,.250),(-.350,0,.150),(-.520,.010,.090),(-.690,.040,.062),(-.850,.090,.046),(-.980,.155,.035),(-1.070,.225,.028)]; B.add(tail(T,TR),.12)
     legs=[leg(s,(-.060,s*.110,.315),(.185,s*.168,.232),(-.105,s*.158,.050),(.215,s*.166,.034),(.385,s*.176,.028)) for s in(1,-1)]
@@ -115,10 +115,10 @@ def stand(armL='down',armR='down',mood='happy'):
         if p=='down': a=arm(s,(.065,s*.122,.850),(.040,s*.205,.660),(.225,s*.115,.615),(.55,-s*.10,-.75),(-.75,-s*.35,-.45),.75,.35)
         else: a=arm(s,(.070,s*.128,.860),(.120,s*.320,.775),(.170,s*.400,.985),(.05,s*.14,1),(1,s*.45,0),1.05,.06)
         a['pose']=p; arms.append(a)
-    H=head(mood=mood); hp=Placed(H['g'],(.135,0,1.205),rot('z',11)@rot('y',8),1.46)
+    H=head(kid,mood); hp=Placed(H['g'],(.135,0,1.205+.045*kid),rot('z',11)@rot('y',8),2.05 if kid else 1.46)      # a joey has a big head for its size
     B.add(Cone((.075,0,1.055),(.100,0,1.180),.072,.084,back=True),.06); B.add(hp,.05)
     return dict(body=B,legs=legs,arms=arms,head=H,hp=hp,tail=T,torso=t,back=lambda p:p)
-def leap():
+def leap(kid=False):
     """In the air: legs trailing, arms tucked, tail up behind."""
     M=rot('y',40); o=V(-.150,0,.640); tr=Placed(torso(),o-M@PELVIS,M); w=lambda *a: tr.out(np.array([a]))[0]; B=Group(); B.add(tr,0)
     T=[tuple(w(-.200,0,.250)),(-.500,0,.640),(-.655,0,.715),(-.795,0,.815),(-.915,0,.920),(-1.005,0,1.005),(-1.080,0,1.070)]; B.add(tail(T,TR),.12)
@@ -127,5 +127,5 @@ def leap():
     arms=[]
     for s in(1,-1):
         a=arm(s,tuple(w(.075,s*.122,.850)),(.255,s*.200,.760),(.425,s*.125,.735),(.60,-s*.10,-.70),(-.75,-s*.35,-.45),.7,.45); a['pose']='down'; arms.append(a)
-    H=head(); c=w(.110,0,1.235)+V(.02,0,.02); hp=Placed(H['g'],tuple(c),rot('z',-10)@rot('y',14),1.46); B.add(Cone(tuple(w(.080,0,1.06)),tuple(c+V(-.035,0,-.03)),.074,.084,back=True),.06); B.add(hp,.05)
+    H=head(kid); c=w(.110,0,1.235+.03*kid)+V(.02,0,.02); hp=Placed(H['g'],tuple(c),rot('z',-10)@rot('y',14),2.05 if kid else 1.46); B.add(Cone(tuple(w(.080,0,1.06)),tuple(c+V(-.035,0,-.03)),.074,.084,back=True),.06); B.add(hp,.05)
     return dict(body=B,legs=legs,arms=arms,head=H,hp=hp,tail=T,torso=tr,back=lambda p:tr.to(p))
