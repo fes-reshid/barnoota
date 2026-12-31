@@ -27,14 +27,6 @@ function Ink(host, onLift, onDown) {
 }
 
 // Short effects made on the spot; there is no music.
-let ac; const Sound = { on:true };
-const tone = (f0, f1, t, dur, type = 'sine', vol = .16) => { const o = ac.createOscillator(), v = ac.createGain(), at = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur); v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.001, at + dur); o.connect(v).connect(ac.destination); o.start(at); o.stop(at + dur); };
-const FX = { tap:() => tone(520, 420, 0, .06), hop:() => { tone(180, 520, 0, .16, 'triangle', .22); tone(520, 210, .16, .18, 'triangle', .16); }, thud:() => tone(190, 90, 0, .2, 'triangle', .2), coin:() => { tone(880, 900, 0, .07); tone(1320, 1330, .07, .14); }, cheer:() => [0, .13, .26].forEach((t, i) => tone([240, 300, 380][i], [600, 720, 900][i], t, .2, 'triangle', .18)) };
-Sound.play = k => { if (!Sound.on) return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); FX[k](); } catch {} };
 
-const Voice = { on:true, can:'speechSynthesis' in window };
-Voice.say = (t, force) => { if (!Voice.can || (!Voice.on && !force)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices(); u.lang = 'en-AU'; u.voice = vs.find(v => /en.AU/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; u.rate = .9; speechSynthesis.speak(u); } catch {} };
-Voice.wake = () => { if (Voice.can && Voice.on) try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {} };      // phones only allow speech that begins with a tap
-Voice.hush = () => { try { speechSynthesis.cancel(); } catch {} };
-Object.assign(window, { Ink, Sound, Voice });
+Object.assign(window, { Ink });
 }

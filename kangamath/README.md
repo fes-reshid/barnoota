@@ -16,9 +16,10 @@ Children write answers with a finger; `js/reader.js` reads the digits on the dev
 | `js/figs.js` | Pictures for lessons and tests: clocks, graphs, shapes, coins, angles |
 | `js/reader.js`, `js/reader-weights.js` | Handwriting reader and its trained weights |
 | `js/art.js`, `js/map.js` | Kanga's layers and where they sit (`BOX`), icons, landscapes |
-| `js/splash.js` | The opening screen: Kanga and the joey run while the pictures load, with a real progress bar |
+| `js/splash.js` | The opening screen: Kanga and the joey run while the pictures load, with a real progress bar, then a Play button (phones only allow sound after a tap) |
+| `js/sound.js` | Sound effects, the opening tune and the spoken voice |
 | `img/` | Kanga and the joey: one picture per pose and one layer per thing to wear |
-| `js/pad.js`, `js/app.js` | Writing pad, sounds, voice; screens and saving |
+| `js/pad.js`, `js/app.js` | Writing pad; screens and saving |
 
 After changing questions run `node tools/check-topics.js` and `node tools/check-naplan.js`. They make thousands of questions and re-work the answers.
 After changing any file that `sw.js` lists, raise its `CACHE` number.
