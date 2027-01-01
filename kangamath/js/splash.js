@@ -24,11 +24,14 @@ box.querySelectorAll('.runner').forEach((r, i) => Art.first[1 - i].decode().catc
 // ---- progress, then the Play button ----
 // Phones stay silent until the first tap, so the tap on Play is also what turns the sound on.
 app.inert = true;
-const bar = box.querySelector('.load'), play = box.querySelector('.playbtn'), t0 = performance.now(); let got = 0, shown = 0, over = false;
-const wait = [document.fonts ? document.fonts.ready : 0, new Promise(r => addEventListener('load', r)), ...Art.first.map(i => i.decode())];
+const bar = box.querySelector('.load'), play = box.querySelector('.playbtn'), t0 = performance.now(); let got = 0, shown = 0, over = false, met = false;
+const wait = [document.fonts ? document.fonts.ready : 0, new Promise(r => addEventListener('load', r)), ...Art.first.map(i => i.decode()), Sound.ready];
 wait.forEach(p => Promise.resolve(p).catch(() => {}).then(() => got++));
-const music = () => { const a = box.querySelector('.up').getAnimations?.()[0], now = a ? a.currentTime % 780 : 0; Sound.tune((780 - now) / 1000); };      // in step with Kanga's hops
-const end = () => { if (over) return; over = true; Sound.finale(); app.inert = false; box.classList.add('off'); setTimeout(() => box.remove(), calm ? 0 : 1100); };
+const noise = () => {      // soft landings in step with Kanga's feet, and a hello
+  if (over || !Sound.on || !Sound.awake()) return; const a = box.querySelector('.up').getAnimations?.()[0]; Sound.steps((780 - (a ? a.currentTime % 780 : 0)) / 1000);
+  if (!met) { met = true; Voice.line(Say.LINES.hello, .4); }
+};
+const end = () => { if (over) return; over = true; Sound.hush(); Sound.play('go'); if (Sound.on) Voice.line(`${met ? '' : Say.LINES.hello + ' '}${Say.LINES.hop[Math.floor(Math.random() * 3)]}`, .25); app.inert = false; box.classList.add('off'); setTimeout(() => box.remove(), calm ? 0 : 1100); };
 const ready = () => { bar.hidden = true; play.hidden = false; };
 const tick = () => {
   const t = performance.now() - t0, real = t > MOST ? 1 : got / wait.length;
@@ -37,8 +40,8 @@ const tick = () => {
   shown < 1 ? requestAnimationFrame(tick) : setTimeout(ready, calm ? 0 : 200);
 };
 tick();
-[150, 500, 1100].forEach(ms => setTimeout(() => { if (!over && Sound.awake()) music(); }, ms));      // some computers allow sound straight away
-box.addEventListener('click', () => { if (!play.hidden) return end(); if (Sound.awake()) music(); else setTimeout(() => { if (!over && Sound.awake()) music(); }, 120); });
+Sound.ready.then(() => [0, 400, 1000].forEach(ms => setTimeout(noise, ms))).catch(() => {});      // some computers allow sound straight away
+box.addEventListener('click', () => { if (!play.hidden) return end(); if (Sound.awake()) noise(); else setTimeout(noise, 120); });
 addEventListener('keydown', e => { if (!over && !play.hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); end(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.hush(); });
 }

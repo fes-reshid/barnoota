@@ -2,7 +2,7 @@
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const { LANDS, TOPICS, lesson, keyOf } = Topics, { icon, coin, star } = Art;
+const { LANDS, TOPICS, lesson, keyOf } = Topics, { speech, LINES } = Say, { icon, coin, star } = Art;
 const app = $('#app'), pretty = t => String(t).replace('-', '−'), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const say = t => { $('#live').textContent = ''; setTimeout(() => $('#live').textContent = t, 30); };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -15,7 +15,7 @@ const player = (name = '', year = 0) => ({ id:Date.now().toString(36) + Math.ran
 let S = Object.assign({ players:[], active:0, sound:true, keys:false }, disk.get(KEY));
 S.players = S.players.map(p => Object.assign(player(), p)); if (!S.players[S.active]) S.active = 0;
 const P = () => S.players[S.active], save = () => disk.set(KEY, S);
-const apply = () => { Sound.on = S.sound; Voice.on = !!P()?.voice; };
+const apply = () => { Sound.on = S.sound; Voice.on = S.sound && !!P()?.voice; if (Voice.on) Voice.ready(P().year); };
 
 let view = 'journey', L = null, T = null, ink = null, land = P()?.year ?? 0, tick = 0;
 const TABS = [['journey', 'Journey'], ['practice', 'Practice'], ['kanga', 'My Kanga'], ['grownups', 'Grown-ups']];
@@ -57,8 +57,6 @@ const SHOW = {
 };
 const bondMini = b => `<div class="bond mini">${[['w', b.whole], ['a', b.a], ['b', b.b]].map(([k, v]) => `<div class="nb ${b.gap === k ? 'gap' : ''}" data-k="${k}">${b.gap === k ? '?' : v}</div>`).join('')}<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0L46 40M100 0L154 40" stroke="currentColor" stroke-width="4" vector-effect="non-scaling-stroke"/></svg></div>`;
 const pics = p => p.away ? `<div class="things" style="--c:${Math.min(p.a, 5)}">${Array.from({ length:p.a }, (_, i) => Art.thing(p.thing, i >= p.a - p.b ? 'gone' : '')).join('')}</div>` : `<div class="twogroups">${group(p.thing, p.a)}<b>+</b>${group(p.thing, p.b)}</div>`;
-const SPOKEN = { '+':'plus', '−':'take away', '×':'times', '÷':'divided by', '=':'equals', '?':'what number', ':':'to', '%':'percent' };
-const speech = q => { if (q.say) return q.say; const stop = /[.?]$/.test(q.ask) ? ' ' : '. '; if (q.opts && !q.opts.includes('<')) return `${q.ask}${typeof q.opts[0] === 'string' && !/ or /.test(q.ask) ? `${stop}${q.opts.slice(0, -1).join(', ')} or ${q.opts.at(-1)}?` : ''}`; const s = q.show || {}, r = s.row && !q.story && !/frac|fig|share/.test(s.type) ? s.row.map(t => typeof t === 'object' ? `${SPOKEN[t.n] || t.n} over ${SPOKEN[t.d] || t.d}` : SPOKEN[t] || t.replace('−', 'negative ')).join(' ') : ''; return s.type === 'bond' ? `${s.gap === 'w' ? 'What number' : s.whole} is ${s.gap === 'a' ? 'what number' : s.a} and ${s.gap === 'b' ? 'what number' : s.b}?` : s.type === 'seq' ? `${q.ask} ${s.items.map(x => x === '?' ? 'what' : x).join(', ')}` : (q.ask + stop + r).trim(); };
 const right = q => { const s = q.show, fill = t => t === '?' ? q.ans : typeof t === 'object' ? `${t.n === '?' ? q.ans : t.n}/${t.d === '?' ? q.ans : t.d}` : t;
   if (s.type === 'bond') return `${s.whole} = ${s.a} + ${s.b}`; if (s.type === 'col') return `${s.a} ${s.op} ${s.b} = ${q.ans}`; if (s.type === 'seq') return s.items.map(v => v === '?' ? q.ans : v).join(', ');
   if (s.row2) return `${s.row.join(' ')}, x = ${q.ans}`; if (s.let) return `${s.let[0]} = ${s.let[1]}, so ${s.row.map(fill).join(' ')}`; if (s.row?.includes('=') || q.opts?.includes('<')) return pretty(s.row.map(fill).join(' ')); return `${esc(q.ask)} <b>${q.opts ? typeof q.opts[0] === 'string' ? esc(q.ans) : '' : pretty((s.row || ['?']).map(fill).join(' ').replace('$ ', '$'))}</b>`; };
@@ -68,7 +66,7 @@ const KEYPAD = (dot, neg) => `<div class="keys" role="group" aria-label="Number 
 
 // ---- lessons ----
 let typed = '', state = 'ask', miss = 0, timer = 0, inkAt = 0;
-function begin(kind, ids, title, qs) { L = { kind, ids, title, land:TOPICS[ids[0]].land, qs:qs || lesson(ids), i:0, res:[], run:0, best:0, ms:0, who:P().id }; keep(); go('lesson'); }
+function begin(kind, ids, title, qs) { L = { kind, ids, title, land:TOPICS[ids[0]].land, qs:qs || lesson(ids), i:0, res:[], run:0, best:0, ms:0, who:P().id }; if (Voice.on) Voice.ready(L.land); keep(); go('lesson'); }
 const keep = () => disk.set(LIVE, L ? { L, at:Date.now() } : T ? { T, at:Date.now() } : null);
 const cur = () => L.qs[L.i];
 
@@ -93,8 +91,9 @@ function ask() {
    <div class="tools">${q.opts ? '' : `<button data-act="mode">${icon(keys ? 'pencil' : 'keys')}<span>${keys ? 'Write' : 'Keypad'}</span></button>${keys ? '' : `<button data-act="rub">${icon('rub')}<span>Rub out</span></button>`}`}<button data-act="skip" class="skip"><span>Skip</span></button></div></div>`;
   if (!q.opts && !keys) { const host = slot ? $('#slot') : $('#pad'); if (slot) host.innerHTML = PAD('Write here'); ink = Ink(host, lift, () => { clearTimeout(timer); host.classList.add('used'); if (state === 'ask') $('#note').hidden = true; }); }
   else if (slot) { $('#slot').id = 'blank'; $('#blank').textContent = '?'; }
-  trail(); inkAt = performance.now(); if (P().voice) Voice.say(speech(q));
+  trail(); inkAt = performance.now(); read(q);
 }
+const read = (q, how) => Voice.say(speech(q), TOPICS[q.t].land, how);
 const blank = (t, cls) => { const b = $('#blank'); if (b) { b.textContent = t === '' ? '?' : pretty(t); b.classList.toggle('good', cls === 'good'); b.classList.toggle('bad', cls === 'bad'); b.classList.toggle('live', cls === 'live'); } };
 const ghost = (t, cls = '') => { const g = $('#ghost'); if (g) { g.textContent = pretty(t); g.className = `ghost ${cls}`; g.style.setProperty('--n', String(t).length); } };
 const note = (html, cls = '') => { const n = $('#note'); n.hidden = false; n.className = `note ${cls}`; n.innerHTML = html; say(n.textContent); };
@@ -118,23 +117,23 @@ function settle(r, strokes) {
   if (r.noPoint) return note('Good digits! Where does the point go?');
   bad(r.text);
 }
-const PRAISE = ['Great hop!', 'You got it!', 'Top job!', 'Ripper!', 'Spot on!', 'Nice one!'];
+let cheers = []; const praise = () => { if (!cheers.length) cheers = mix(LINES.praise); return cheers.pop(); };      // all of them once before any comes again
 function good(el) {
   if (state !== 'ask') return; state = 'done'; clearTimeout(timer); Voice.hush(); const q = cur(); blank(q.ans, 'good'); el?.classList.add('good'); ink?.stop(); ink?.colour('#0d7d7855'); ghost(q.ans, 'good');
   const mark = miss ? 1 : 2; L.run = miss ? 0 : L.run + 1; L.best = Math.max(L.best, L.run); score(mark); const rd = $('#rider'); if (rd) { rd.style.left = rd.dataset.to + '%'; rd.classList.add('hop'); setTimeout(() => rd.classList.remove('hop'), 800); }
-  const p = document.createElement('p'); p.className = 'praise'; p.innerHTML = `${Art.bust({ mood:'cheer', wear:P().wear })}<b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b>`; $('#work').append(p); $('#note').hidden = true; say(p.textContent);
-  Sound.play('hop'); trail(); timer = setTimeout(next, 1150);
+  const p = document.createElement('p'), w = praise(); p.className = 'praise'; p.innerHTML = `${Art.bust({ mood:'cheer', wear:P().wear })}<b>${w}</b>`; $('#work').append(p); $('#note').hidden = true; say(p.textContent);
+  Sound.play('right'); if (Voice.on) Voice.line(w, .25); trail(); timer = setTimeout(next, Voice.on ? 1700 : 1150);
 }
 function bad(given, el) {
-  if (state !== 'ask') return; miss++; clearTimeout(timer); Sound.play('thud'); el?.classList.add('bad'); if (el) el.disabled = true; blank(given ?? '', 'bad'); typed = '';
+  if (state !== 'ask') return; miss++; clearTimeout(timer); Sound.play('no'); el?.classList.add('bad'); if (el) el.disabled = true; blank(given ?? '', 'bad'); typed = '';
   const q = cur(); if (miss > 1) return reveal();
-  note(`${Art.bust({ mood:'think', wear:P().wear })}<span>${given && !el ? `<b>I read ${pretty(given)}.</b> ` : ''}${esc(q.hint)}</span>`, 'hint'); if (P().voice) Voice.say(q.hint); const pad = ink; setTimeout(() => { if (state === 'ask' && ink === pad) wipe(); }, 420);      // not on the next question's pad
+  note(`${Art.bust({ mood:'think', wear:P().wear })}<span>${given && !el ? `<b>I read ${pretty(given)}.</b> ` : ''}${esc(q.hint)}</span>`, 'hint'); Voice.say(q.hint, TOPICS[q.t].land, { wait:.35 }); const pad = ink; setTimeout(() => { if (state === 'ask' && ink === pad) wipe(); }, 420);      // not on the next question's pad
 }
 function reveal() {
   const q = cur(); state = ink ? 'trace' : 'shown'; L.run = 0; score(0); blank(q.ans, 'good'); wipe(); ghost(q.ans, 'trace');
   $$('.opts button').forEach(b => { b.disabled = true; if (b.dataset.v === q.ans) b.classList.add('good'); });
   const ans = q.opts && isPic(q.opts[0]) ? 'It is the green one.' : `The answer is ${pretty(q.ans)}.`;
-  note(`${Art.bust({ mood:'happy', wear:P().wear })}<span><b>${ans}</b> ${ink ? 'Trace it, or tap Next.' : 'You will get another go at this one later.'}</span><button class="btn small" data-act="next">Next</button>`, 'hint'); trail();
+  note(`${Art.bust({ mood:'happy', wear:P().wear })}<span><b>${ans}</b> ${ink ? 'Trace it, or tap Next.' : 'You will get another go at this one later.'}</span><button class="btn small" data-act="next">Next</button>`, 'hint'); if (q.opts) Voice.hush(); else Voice.say(`The answer is ${pretty(q.ans)}.`, TOPICS[q.t].land, { wait:.35 }); trail();
 }
 function score(v) {
   L.res[L.i] = v; L.ms += Math.min(120000, performance.now() - inkAt); const q = cur(), p = P(), s = p.stat[q.t] ??= [0, 0]; s[1]++; if (v === 2) s[0]++;
@@ -146,7 +145,7 @@ function finish() {
   const p = P(), first = L.res.filter(r => r === 2).length, n = L.qs.length, st = first >= n * .9 ? 3 : first >= n * .7 ? 2 : 1, d = today();
   L.stars = st; L.won = first; if (L.kind === 'topic') { const id = L.ids[0], old = p.stars[id] || 0; if (st > old) { L.won += (st - old) * 3; p.stars[id] = st; } }
   if (L.kind === 'daily' && p.daily !== d) { p.daily = d; L.won += 10; L.bonus = true; }
-  if (!p.days.includes(d)) p.days = [...p.days, d].slice(-400); p.coins += L.won; save(); disk.set(LIVE, null); go('done'); Sound.play('cheer');
+  if (!p.days.includes(d)) p.days = [...p.days, d].slice(-400); p.coins += L.won; save(); disk.set(LIVE, null); go('done'); Sound.play('cheer'); if (Voice.on) Voice.line(`${LINES.well[st]} ${LINES.stars[st]}`, .9);
 }
 
 // ---- screens ----
@@ -163,9 +162,9 @@ const SCREEN = {
    <label for="pname">Name <input id="pname" maxlength="14" autocomplete="off" value="${esc(p.name)}" placeholder="Player ${S.active + 1}"></label><p class="lab">School year <b>${YEARS[p.year]}</b></p>${yearPick(p.year, 'setyear')}</section>
    <section><h2>How it is going</h2>${tot[1] ? `<div class="facts"><div><b>${tot[1]}</b>questions answered</div><div><b>${pct(...tot)}%</b>right first go</div><div><b>${p.days.length}</b>day${p.days.length === 1 ? '' : 's'} played</div></div><div class="bars2">${Object.entries(p.stat).map(([id, s]) => [TOPICS[id], ...s]).filter(x => x[0]).sort((a, b) => a[1] / a[2] - b[1] / b[2]).slice(0, 12).map(([t, a, b]) => `<div><span>${t.name}<small>${YEARS[t.land]}</small></span><i><u style="width:${pct(a, b)}%"></u></i><b>${pct(a, b)}%</b></div>`).join('')}</div><p class="fine">Lowest first. The number is how often the answer was right on the first go.</p>` : '<p>Nothing yet. Play a lesson and each topic’s score will show here, weakest first.</p>'}
    ${p.tests.length ? `<h3>NAPLAN-style tests</h3><ul class="tests">${p.tests.slice(0, 8).map(t => `<li><span>Year ${t.yr}, ${t.n} questions<small>${new Date(t.at).toLocaleDateString()}</small></span><b>${t.right} of ${t.n}</b></li>`).join('')}</ul>` : ''}</section>
-   <section class="sets"><h2>Settings</h2>${[['sound', 'Sound effects', S.sound], ['voice', 'Read questions aloud', p.voice], ['keys', 'Use the keypad, not handwriting', S.keys]].map(([k, n, v]) => `<button role="switch" aria-checked="${!!v}" data-act="set" data-v="${k}"><span>${n}</span><i></i></button>`).join('')}<button class="btn plain" data-act="wipe">Remove ${esc(p.name || 'this player')} and their progress</button><p class="fine">Handwriting is read on this device. Names, answers and progress are never sent anywhere.</p></section>`; },
+   <section class="sets"><h2>Settings</h2>${[['sound', 'Sound', S.sound], ['voice', 'Read questions aloud', p.voice], ['keys', 'Use the keypad, not handwriting', S.keys]].map(([k, n, v]) => `<button role="switch" aria-checked="${!!v}" data-act="set" data-v="${k}"><span>${n}</span><i></i></button>`).join('')}<button class="btn plain" data-act="wipe">Remove ${esc(p.name || 'this player')} and their progress</button><p class="fine">Handwriting is read on this device. Names, answers and progress are never sent anywhere.</p></section>`; },
   lesson:lessonScreen,
-  done:() => { const n = L.qs.length, first = L.res.filter(r => r === 2).length, look = L.qs.filter((q, i) => L.res[i] < 2), s = Math.round(L.ms / 1000), t = L.kind === 'topic' && TOPICS[L.ids[0]], nx = t && LANDS[t.land].topics[t.n + 1]; return `<main class="donepage"><section class="victory">${Lands.strip(L.land, 900, 460, 120)}<div class="threestars" role="img" aria-label="${L.stars} of 3 stars">${[1, 2, 3].map(k => star(k <= L.stars)).join('')}</div>${Art.front({ mood:'cheer', pose:'cheer', wear:P().wear, cls:'bounce', out:true })}</section><section class="sum"><h1>${L.stars === 3 ? 'Amazing hopping!' : L.stars === 2 ? 'Great hopping!' : 'You made it!'}</h1><p>${esc(L.title)}</p><div class="facts"><div><b>${first} of ${n}</b>right first go</div><div><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>minutes</div><div><b>+${L.won}</b>coins${L.bonus ? ', with 10 extra' : ''}</div></div>${look.length ? `<h2>Look again</h2><ul class="look">${look.map(q => `<li>${right(q)}</li>`).join('')}</ul>` : ''}<div class="btns">${nx ? `<button class="btn" data-act="topic" data-v="${nx.id}">Next: ${nx.name}</button>` : ''}<button class="btn ${nx ? 'plain' : ''}" data-act="again">Play again</button><button class="btn plain" data-act="leave">${L.kind === 'topic' ? 'Back to the map' : 'Back to practice'}</button></div></section></main>`; },
+  done:() => { const n = L.qs.length, first = L.res.filter(r => r === 2).length, look = L.qs.filter((q, i) => L.res[i] < 2), s = Math.round(L.ms / 1000), t = L.kind === 'topic' && TOPICS[L.ids[0]], nx = t && LANDS[t.land].topics[t.n + 1]; return `<main class="donepage"><section class="victory">${Lands.strip(L.land, 900, 460, 120)}<div class="threestars" role="img" aria-label="${L.stars} of 3 stars">${[1, 2, 3].map(k => star(k <= L.stars)).join('')}</div>${Art.front({ mood:'cheer', pose:'cheer', wear:P().wear, cls:'bounce', out:true })}</section><section class="sum"><h1>${LINES.well[L.stars]}</h1><p>${esc(L.title)}</p><div class="facts"><div><b>${first} of ${n}</b>right first go</div><div><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>minutes</div><div><b>+${L.won}</b>coins${L.bonus ? ', with 10 extra' : ''}</div></div>${look.length ? `<h2>Look again</h2><ul class="look">${look.map(q => `<li>${right(q)}</li>`).join('')}</ul>` : ''}<div class="btns">${nx ? `<button class="btn" data-act="topic" data-v="${nx.id}">Next: ${nx.name}</button>` : ''}<button class="btn ${nx ? 'plain' : ''}" data-act="again">Play again</button><button class="btn plain" data-act="leave">${L.kind === 'topic' ? 'Back to the map' : 'Back to practice'}</button></div></section></main>`; },
   test:() => `<div class="test"><header class="testbar"><button class="round" data-act="pause" aria-label="Pause">${icon('pause')}</button><p><b>Year ${T.yr} practice test</b><span id="tnow"></span></p><p class="clock" id="clock" role="timer"></p></header><nav class="strip" id="strip" aria-label="Questions"></nav><main class="tq" id="tq"></main><footer class="tfoot"><button class="btn plain" data-act="tgo" data-v="-1" id="tback">Back</button><button class="btn plain" data-act="flag" id="tflag">Flag it</button><button class="btn" data-act="tgo" data-v="1" id="tnext">Next</button></footer></div>`,
   review,
 };
@@ -181,7 +180,7 @@ async function bound(n, most, each) {
   const jump = (el, high, delay) => el?.animate([{ translate:'0 0', scale:'1.06 .92', easing:'cubic-bezier(.2,.6,.4,1)' }, { translate:`0 ${-high}px`, scale:'1 1', easing:'cubic-bezier(.6,0,.8,.4)' }, { translate:'0 0', scale:'1.06 .92' }], { duration:each, delay });
   k.classList.add('go');
   while (i !== n && k.isConnected) {
-    const [x, y] = spot(i); place(k, i += way); const [X, Y] = spot(i); k.classList.toggle('flip', X < x); Sound.play('hop');
+    const [x, y] = spot(i); place(k, i += way); const [X, Y] = spot(i); k.classList.toggle('flip', X < x); Sound.play('hop'); Sound.play('land', each / 1000);
     k.animate([{ translate:`${x - X}px ${y - Y}px` }, { translate:'0 0' }], { duration:each }); jump($('.hopper', k), 74, 0); jump($('.joey', k), 48, 70); await nap(each + 60);
   }
   k.classList.remove('go'); place(k, n);
@@ -240,22 +239,22 @@ const press = v => {
 };
 const ACT = {
   year(v) { newYear = +v; $('#yname').textContent = YEARS[newYear]; $$('.years button').forEach((b, i) => b.setAttribute('aria-checked', i === newYear)); },
-  start() { S.players.push(player($('#who').value.trim(), newYear)); S.active = S.players.length - 1; land = newYear; setup.yr = [3, 3, 3, 3, 5, 5, 7, 7][newYear]; save(); apply(); Sound.play('hop'); tab('journey'); },
+  start() { S.players.push(player($('#who').value.trim(), newYear)); S.active = S.players.length - 1; land = newYear; setup.yr = [3, 3, 3, 3, 5, 5, 7, 7][newYear]; save(); apply(); Sound.play('hop'); Sound.play('land', .35); tab('journey'); },
   land(v) { land = Math.max(0, Math.min(LANDS.length - 1, land + +v)); go('journey'); },
   async topic(v, b) {
     Sound.play('tap'); const t = TOPICS[v];
-    if (b.classList.contains('stop')) { if (busy) return; busy = true; Voice.wake(); try { if (!$('.mapkanga.go')) await bound(t.n, 2, 480); } finally { busy = false; } if (!b.isConnected) return; }      // Kanga gets there first
+    if (b.classList.contains('stop')) { if (busy) return; busy = true; try { if (!$('.mapkanga.go')) await bound(t.n, 2, 480); } finally { busy = false; } if (!b.isConnected) return; }      // Kanga gets there first
     stood = [t.land, t.n]; begin('topic', [v], t.name);
   },
   daily, again() { L.kind === 'daily' ? daily() : begin(L.kind, L.ids, L.title); },
   leave() { const to = L && L.kind === 'topic' ? 'journey' : 'practice'; if (L && to === 'journey') land = L.land; L = T = null; disk.set(LIVE, null); drop(); tab(to); },
   pause() { clearTimeout(timer); Voice.hush(); over(pauseCard()); }, close() { $('.over').remove(); }, resume() { $('.over').remove(); if (L && state === 'done') next(); else if (L && ink?.strokes.length) lift(ink.strokes); },
-  say() { Voice.say(speech(cur()), true); }, rub() { clearTimeout(timer); if (T) { T.got[T.i] = ''; return tdraw(); } if (state === 'ask') { wipe(); blank(''); } }, mode() { S.keys = !S.keys; save(); if (T) return tdraw(); if (state !== 'ask') return; const m = miss; ask(); miss = m; },
+  say(_, el) { el.classList.add('busy'); read(cur(), { force:true }).finally(() => el.classList.remove('busy')); }, rub() { clearTimeout(timer); if (T) { T.got[T.i] = ''; return tdraw(); } if (state === 'ask') { wipe(); blank(''); } }, mode() { S.keys = !S.keys; save(); if (T) return tdraw(); if (state !== 'ask') return; const m = miss; ask(); miss = m; },
   skip() { if (state === 'ask') reveal(); else if (state !== 'done') next(); }, next, key:press,
   opt(v, el) { if (state !== 'ask') return; v === cur().ans ? good(el) : bad(v, el); },
-  wear(k) { const p = P(), w = Art.WEAR[k]; let msg; if (!p.own.includes(k)) { if (p.coins < w.cost) { msg = `You need ${w.cost - p.coins} more coins for the ${w.name.toLowerCase()}.`; Sound.play('thud'); $('#shopnote').textContent = msg; return; } p.coins -= w.cost; p.own.push(k); p.wear[w.slot] = k; Sound.play('coin'); msg = `${w.name} is yours!`; } else { if (p.wear[w.slot] === k) delete p.wear[w.slot]; else p.wear[w.slot] = k; Sound.play('tap'); } save(); const y = $('#page').scrollTop, s = $('.shop').scrollTop; go('kanga'); $('#page').scrollTop = y; $('.shop').scrollTop = s; $('#shopnote').textContent = msg || ''; $(`[data-v="${k}"]`).focus({ preventScroll:true }); },
+  wear(k) { const p = P(), w = Art.WEAR[k]; let msg; if (!p.own.includes(k)) { if (p.coins < w.cost) { msg = `You need ${w.cost - p.coins} more coins for the ${w.name.toLowerCase()}.`; Sound.play('no'); $('#shopnote').textContent = msg; return; } p.coins -= w.cost; p.own.push(k); p.wear[w.slot] = k; Sound.play('coin'); msg = `${w.name} is yours!`; } else { if (p.wear[w.slot] === k) delete p.wear[w.slot]; else p.wear[w.slot] = k; Sound.play('tap'); } save(); const y = $('#page').scrollTop, s = $('.shop').scrollTop; go('kanga'); $('#page').scrollTop = y; $('.shop').scrollTop = s; $('#shopnote').textContent = msg || ''; $(`[data-v="${k}"]`).focus({ preventScroll:true }); },
   player(v) { S.active = +v; land = P().year; setup.yr = [3, 3, 3, 3, 5, 5, 7, 7][land]; save(); apply(); go('grownups'); }, addplayer() { S.players.push(player('', P().year)); ACT.player(S.players.length - 1); $('#pname').focus(); },
-  setyear(v) { P().year = land = +v; setup.yr = [3, 3, 3, 3, 5, 5, 7, 7][land]; save(); go('grownups'); },
+  setyear(v) { P().year = land = +v; setup.yr = [3, 3, 3, 3, 5, 5, 7, 7][land]; save(); apply(); go('grownups'); },
   set(k, el) { if (k === 'voice') P().voice = !P().voice; else S[k] = !S[k]; save(); apply(); if ($('.over')) el.textContent = S.sound ? 'Turn sound off' : 'Turn sound on'; else { el.setAttribute('aria-checked', !!(k === 'voice' ? P().voice : S[k])); } Sound.play('tap'); },
   wipe(_, el) { if (Date.now() - sure > 5000) { sure = Date.now(); el.classList.add('danger'); el.textContent = 'Tap again to remove for good'; return; } sure = 0; S.players.splice(S.active, 1); S.active = 0; land = P()?.year ?? 0; save(); apply(); P() ? go('grownups') : go('welcome'); },
   tyr(v) { setup.yr = +v; const y = $('#page').scrollTop; go('practice'); $('#page').scrollTop = y; }, tn(v) { setup.n = +v; const y = $('#page').scrollTop; go('practice'); $('#page').scrollTop = y; },
