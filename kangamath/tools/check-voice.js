@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), N = +process.argv[2] || 3000, LIST = process.argv[3];
 require('../js/topics.js'); require('../js/say.js');
 const { LANDS } = globalThis.Topics, { speech, pieces, LINES } = globalThis.Say;
-const clips = name => { const b = fs.readFileSync(path.join(root, 'sound', name + '.mp3')), end = 10 + [6, 7, 8, 9].reduce((n, i) => n << 7 | b[i], 0), d = JSON.parse(b.subarray(b.indexOf('{'), end)); for (const [k, [at, n, samples]] of Object.entries(d.clips)) if (b[end + at] !== 255 || end + at + n > b.length || !samples) throw Error(`${name}: "${k}" is broken`); return d.clips; };
+const clips = name => { const b = fs.readFileSync(path.join(root, 'sound', name + '.mp3')), end = 10 + [6, 7, 8, 9].reduce((n, i) => n << 7 | b[i], 0), d = JSON.parse(b.subarray(b.indexOf('{', 20), end)); for (const [k, [at, n, samples]] of Object.entries(d.clips)) if (b[end + at] !== 255 || end + at + n > b.length || !samples) throw Error(`${name}: "${k}" is broken`); return d.clips; };
 const isNumber = k => /^_?(\d+( hundred( and)?| thousand( and)?)?|point \d|thousand( and)?)[_,.]$/.test(k);
 let bad = 0, sentences = 0, joined = 0, used = new Set; const miss = new Map;
 const list = LIST && JSON.parse(fs.readFileSync(LIST)), shared = list ? Object.fromEntries(list.filter(c => isNumber(c.k)).map(c => [c.k, 1])) : clips('numbers');

@@ -1,7 +1,7 @@
 // Sounds and the narrator. Every sound is a recording from sound/: effects (soft landings, glints, clapping), lines (welcome and
 // praise), numbers, and one file for each school year. tools/voice/ makes them. There is no music.
 {
-const VERSION = 1;      // raise this when a recording changes, so that phones fetch the new files
+const VERSION = 2;      // raise this when a recording changes, so that phones fetch the new files
 const AC = window.AudioContext || window.webkitAudioContext; let ac, soft;      // soft: the effects, turned down while the narrator speaks
 const Sound = { on:(() => { try { return JSON.parse(localStorage.getItem('kangamath.v1')).sound !== false; } catch { return true; } })() };
 const make = () => { if (!ac && AC) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ac = new AC(); soft = ac.createGain(); soft.connect(ac.destination); } return !!ac; };      // 'playback': an iPhone on silent still reads to a child who taps Play
@@ -18,7 +18,7 @@ const files = {}, early = {}, away = new Set, link = name => `sound/${name}.mp3?
   if (shelf) { const copy = r.clone(); shelf.keys().then(ks => Promise.all(ks.filter(k => k.url.includes(`/sound/${name}.mp3`)).map(k => shelf.delete(k)))).then(() => shelf.put(url, copy)).catch(() => {}); }
   return r.arrayBuffer();
 };
-const contents = (u, part) => { const end = 10 + [6, 7, 8, 9].reduce((n, i) => n << 7 | u[i], 0), tag = new TextDecoder().decode(u.subarray(10, end)); return { ...JSON.parse(tag.slice(tag.indexOf('{'))), heard:new Map, part:(at, n) => part(end + at, end + at + n) }; };
+const contents = (u, part) => { const end = 10 + [6, 7, 8, 9].reduce((n, i) => n << 7 | u[i], 0), tag = new TextDecoder().decode(u.subarray(20, end)); return { ...JSON.parse(tag.slice(tag.indexOf('{'))), heard:new Map, part:(at, n) => part(end + at, end + at + n) }; };
 const open = name => files[name] ??= fetched(name).then(b => { const u = new Uint8Array(b); return contents(u, async (a, z) => u.subarray(a, z)); }).catch(e => { delete files[name]; throw e; });
 // The first time, a year's file takes a while to arrive. Until then, fetch its list and just the recordings that are needed.
 const some = async (name, a, z) => { const r = await fetch(link(name), { headers:{ Range:`bytes=${a}-${z - 1}` } }); if (r.status !== 206) { r.body?.cancel(); throw Error('no parts'); } return new Uint8Array(await r.arrayBuffer()); };

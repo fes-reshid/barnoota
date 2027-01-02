@@ -35,5 +35,5 @@ def write(path, clips, rate, kbps):
 
 def read(path):
     """-> {name: samples}, rate (used by the checks)"""
-    b = open(path, 'rb').read(); size = sum((v & 127) << s for v, s in zip(b[6:10], (21, 14, 7, 0))); d = json.loads(b[b.index(b'{'):10 + size]); base = 10 + size
+    b = open(path, 'rb').read(); size = sum((v & 127) << s for v, s in zip(b[6:10], (21, 14, 7, 0))); d = json.loads(b[b.index(b'{', 20):10 + size]); base = 10 + size
     return b, base, d['clips'], d['rate']

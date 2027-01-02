@@ -32,7 +32,7 @@ def voice(ph, speed=SPEED):
 # ---- words -> phonemes ----
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS = '. . twenty thirty forty fifty sixty seventy eighty ninety'.split()
 spell = lambda n: [ONES[n]] if n < 20 else [TENS[n // 10]] + ([ONES[n % 10]] if n % 10 else [])
-FIX = {'A':'ˈA', 'amina':'əmˈiːnə', 'yusuf':'jˈuːsʊf', 'august':'ˈɔːɡəst', 'increase':'ɪnkɹˈiːs', 'decrease':'dɪkɹˈiːs', 'alternate':'ɔːltˈɜːnət', 'close bracket':'klˈQz', 'am':'ˌAˈɛm', 'use':'jˈuːz'}
+FIX = {'A':'ˈA', 'amina':'əmˈiːnə', 'yusuf':'jˈuːsuːf', 'august':'ˈɔːɡəst', 'increase':'ɪnkɹˈiːs', 'decrease':'dɪkɹˈiːs', 'alternate':'ɔːltˈɜːnət', 'close (bracket)':'klˈQz', 'am':'ˌAˈɛm', 'use':'jˈuːz', '(is) at':'ˈat', 'at (the)':'at'}      # (a word it comes before or after)
 def letters(text):
     global _say
     if _say is None:
@@ -47,7 +47,7 @@ def phonemes(words, end):
         p = t.phonemes or ''
         if t.text in (',', '.', '?'): ph = ph.rstrip() + t.text + ' '; continue
         key = t.text if t.text == 'A' else t.text.lower(); nxt = words[i + 1] if i + 1 < len(words) else ''
-        if st is None and cur == '' and key == words[i].lower() or key == 'A': p = FIX.get(f'{key} {nxt}', FIX.get(key, p))
+        if st is None and cur == '' and key == words[i].lower() or key == 'A': p = FIX.get(f'{key} ({nxt})') or FIX.get(f'({words[i - 1] if i else None}) {key}') or FIX.get(key, p)
         if st is None: st = len(ph)
         ph += p; cur += t.text
         if cur.lower() == words[i].lower():
@@ -59,9 +59,9 @@ def phonemes(words, end):
 bare = lambda p: re.sub('[ˈˌː]', '', p); VOWELS = set('ɑɒɔəɛɜɪiʊuʌaAIOQWYæeo')
 def kind(p): return 'stop' if p in 'ptkbdɡʧʤ' else 'h' if p == 'h' else 'fric' if p in 'sʃfθzʒvð' else 'vowel' if p in VOWELS else 'son'
 isn = str.isdigit
-def sound(w, last=False):
-    """the kind of sound a word begins or ends with"""
-    return kind(bare(letters(spell(int(w))[-1 if last else 0] if isn(w) else w)[0])[-1 if last else 0])
+def edge(w, last=False):
+    """the sound a word begins or ends with"""
+    return bare(letters(spell(int(w))[-1 if last else 0] if isn(w) else w)[0])[-1 if last else 0]
 
 # ---- levels ----
 _meter = pyloudnorm.Meter(R, block_size=.25); _hp = sg.butter(2, 55, 'hp', fs=R, output='sos')
@@ -102,6 +102,7 @@ def gap(B, t, k0, k1, span=.08):
     """t: the model's time for the gap, k0: the sound before it, k1: the sound after it -> (end of the first word, start of the second)"""
     lo, hi, al = B; kd = kind(k1); weak = k1 in 'fθvðh'; c = int((t - LATE[kd]) * R / H); sp = int(span * R / H)
     g = [r for r in quiet(al, -62 if weak else -50, c - sp, c + sp // 2, 12 if weak else 4) if abs(r[1] - c) <= sp + 15]
+    if k0 in 'sʃ': g = [r for r in quiet(al, -62 if weak else -50, c - sp, c + sp, 4) if (hi[max(0, r[0] - 10):r[0] + 1] > lo[max(0, r[0] - 10):r[0] + 1]).all()] or g      # "six paw": the silence after the s, not the one before it
     if g:
         s, e = min(g, key=lambda r:abs(r[1] - c))
         if kind(k0) == 'stop':      # keep the soft puff that ends a t, k, p or d
@@ -129,7 +130,7 @@ def cut(a, t, ph, sp, words, i, j, joined):
     at = lambda k: gap(B, (t[k - 1][1] + t[k][0]) / 2, last(k - 1), first(k)); pause = lambda k: rest(B, t[k - 2][1], t[k][0], last(k - 2), first(k))
     if i and not stop(i - 1):
         off, on = at(i)
-        if words[i] == 'and' and on - off > .05: s = max(off, on - .2) - LAP      # the narrator takes a breath before "and"
+        if words[i] == 'and' and on - off > .05: s = max(off, on - .2); hush = LAP      # the narrator takes a breath before "and"
         elif kind(first(i)) == 'stop': s = max(off, on - .055); hush = .055 + LAP * .6 - (on - s)      # lips or tongue closed before p, t and k: a moment of silence, so that their puff is heard
         else: s = on - LAP / 2
         s, fi = int(s * R), .005 if hush else LAP
@@ -143,6 +144,16 @@ def cut(a, t, ph, sp, words, i, j, joined):
     return np.concatenate([np.zeros(int(hush * R)), fades(a[max(0, s):e], fi, fo)])
 
 # ---- a sentence to cut each piece from ----
+# The words around a piece matter, because a sound begins before the one in front of it has ended. "share ten" cut after "share"
+# still holds the start of the "t", and "share | six" then sounds like "shared six". Two speech checkers heard which words do best.
+EQUALS = 'equals what number'.split()      # follows a number. Before "plus" the lips would close, and "2 is" turn into "tube is"
+MORE = 'it is time to hop'.split()      # follows a piece that ends its sentence, and is cut off. At the very end the voice breathes out ("nines"), and turns a closing "th" into an "s" ("Kanga Mass")
+def before(w, pause=('ten', ',')):
+    """the number to say before a piece that starts with this word. f, th, v and h are so soft that they need a pause: without it "ten hikers" turns into "ten bikers" """
+    p = edge(w); return ['ten'] if w == 'and' else [*pause] if p in 'fθvðh' else {'vowel':['three'], 'son':['six']}.get(kind(p), ['two'])
+def after(w):
+    """the number to say after a piece that ends with this word"""
+    p = edge(w, True); return ['one' if w in ('the', 'a') else 'eight' if kind(p) in ('vowel', 'son') or p in 'ʧʤ' else 'ten']
 STOP = ',;.?'; NUMBER = re.compile(r'^(\d+( hundred( and)?| thousand( and)?)?|point \d|thousand( and)?)$')
 def groups(w):
     """a phrase with every long number as one group -> [(is a number, start, end)]"""
@@ -159,15 +170,15 @@ def spelt(w, i, j):
     out = []; m = []
     for x in w: m.append(len(out)); out += spell(int(x)) if isn(x) else [',' if x == ';' else x]
     m.append(len(out)); return out, m[i], m[j]
-def sentence(c):
-    """the sentence a recording is cut from -> words, first word, last word + 1, closing mark.
-    The words around a piece matter: "share ten" cut after "share" still holds the start of the "t", and "share | six" then sounds like "shared six"."""
+def sentence(c, *pause):
+    """the sentence a recording is cut from -> words, first word, last word + 1, closing mark"""
     w, i, j = c['w'], c['i'], c['j']; body = w[i:j]; end = body[-1] if body[-1] in STOP else ''; core = body[:-1] if end else body; start = i == 0 or w[i - 1] in STOP
     if NUMBER.match(' '.join(core)):      # a number: always from the same few sentences, so they all match
-        k = sound(core[0]); x, _, n = spelt(core, 0, len(core)); text = ' '.join(core); th = text.startswith(('thousand', 'point')); more = ['two', 'hundred'] if text.endswith('thousand') else ['two'] if text.endswith((' and')) else []
-        if end: L = ['now', 'see', 'two'] if th else ['now', 'plus'] if k in ('son', 'vowel', 'h') else ['now', 'see']; return L + x, len(L), len(L) + n, ',' if end in ',;' else '.'
+        k = kind(edge(core[0])); x, _, n = spelt(core, 0, len(core)); text = ' '.join(core); th = text.startswith(('thousand', 'point')); more = ['two', 'hundred'] if text.endswith('thousand') else ['two'] if text.endswith((' and')) else []
+        if end: L = ['now', 'see', 'two'] if th else ['now', 'look', '.'] if k == 'vowel' else ['now', 'plus'] if k in ('son', 'h') else ['now', 'see']; return L + x, len(L), len(L) + n, ',' if end in ',;' else '.'
         L = [] if start and not th else ['four', 'plus', 'two'] if th else ['four', ','] if k == 'vowel' else ['four', 'plus'] if k in ('son', 'h') else ['four', 'take', 'away']
-        return L + x + more + 'plus two equals what number'.split(), len(L), len(L) + n, '?'
+        return L + x + more + EQUALS, len(L), len(L) + n, '?'
+    if start and end and len(core) == 2 and re.match('[A-G]$', core[0]): x, _, n = spelt(core, 0, 2); return ['now', 'look', '.', 'square', *x], 4, 4 + n, ',' if end in ',;' else end      # "D 2," in a list
     if start and end: x, a, b = spelt(w, i, j); return x[:-1], a, min(b, len(x) - 1), x[-1]      # a whole phrase, from its own sentence
     a = max([k + 1 for k in range(i) if w[k] in STOP], default=0); b = next(k for k in range(j - 1, len(w)) if w[k] in STOP); p = w[a:b]; i -= a; j = min(j - a, b - a); q = []; I = J = None      # a piece, from its own phrase with easy numbers around it
     for n, s, e in groups(p):
@@ -178,21 +189,28 @@ def sentence(c):
             inside = i <= k < j
             if inside or not n: q.append(p[k])
             elif e <= i or s >= j:
-                if k == s: q.append({'stop':'two', 'fric':'two', 'h':'ten'}.get(sound(p[i]), 'six') if e == i else ('eight' if sound(p[j - 1], True) in ('vowel', 'son') else 'ten') if s == j else 'two')
+                if k == s: q += before(p[i], *pause) if e == i else after(p[j - 1]) if s == j else ['two']
             elif k >= j and p[j - 1] == 'and': q += ['two'] if k == j else []      # the rest of a long number
             else: q.append(p[k])
-    x, I, J = spelt(q, I, J); return x, I, J, ',' if w[b] in ',;' else w[b]
+    x, I, J = spelt(q, I, J); return (x[:J] + EQUALS, I, J, '?') if not end and (isn(core[-1]) or core[-1] == 'hundred') else (x, I, J, ',' if w[b] in ',;' else w[b])
 
 def said(words, end, cache):
     """a spoken sentence, kept in a folder so that cutting again is quick -> sound, time of every word, phonemes, spans"""
-    k = f"{cache}/{hashlib.sha1((' '.join(words) + ' ' + end + json.dumps(FIX, sort_keys=True)).encode()).hexdigest()[:20]}.npz"
-    if not os.path.exists(k):
-        ph, sp = phonemes(words, end); a, m = voice(ph); np.savez(k + '.tmp.npz', a=np.round(np.clip(level(a), -1, 1) * 32000).astype('int16'), t=np.array([s and (m[s[0]][0], m[s[1] - 1][1]) for s in sp], dtype=object), ph=ph, sp=np.array(sp, dtype=object)); os.replace(k + '.tmp.npz', k)
-    z = np.load(k, allow_pickle=True); return z['a'].astype('float64') / 32000, list(z['t']), str(z['ph']), list(z['sp'])
+    ph, sp = phonemes(words, end); k = f"{cache}/{hashlib.sha1((' '.join(words) + ph).encode()).hexdigest()[:20]}.npz"
+    if not os.path.exists(k): a, m = voice(ph); np.savez(k + '.tmp.npz', a=np.round(np.clip(level(a), -1, 1) * 32000).astype('int16'), t=np.array([s and (m[s[0]][0], m[s[1] - 1][1]) for s in sp], dtype=object)); os.replace(k + '.tmp.npz', k)
+    z = np.load(k, allow_pickle=True); return z['a'].astype('float64') / 32000, list(z['t']), ph, sp
 def recording(c, cache):
-    w, i, j, end = sentence(c); got = said(w, end, cache); joined = c['k'][0] == '_'; stop = lambda k: 1 < k < len(w) and w[k - 1] in ',.?'
-    def paused(k):      # is there a real silence at this comma?
-        a, t, ph, sp = got; g = quiet(bands(a)[2], -62 if bare(ph[sp[k][0]:sp[k][1]])[0] in 'fθvðh' else -50, int((t[k - 2][1] - .1) * R / H), int(t[k][0] * R / H), 25); return bool(g)
-    if not joined and w[j - 1] in ',.?' and not all(paused(k) for k in (i, j) if stop(k)) or not joined and j == len(w) and stop(i) and not paused(i):      # "A 4, B 2, E 2" comes out in one breath, so say this part on its own
-        x = w[i:j]; x = x[:-1] if x[-1] in ',.?' else x; end = w[j - 1] if w[j - 1] in ',.?' else end; w = ['now', 'look', '.'] + x; i, j = 3, len(w); got = said(w, end, cache)
-    return trim(cut(*got, w, i, j, joined), left=not joined, right=j == len(w) or w[j - 1] in ',.?').astype('float32')
+    joined = c['k'][0] == '_'
+    def say(w, i, j, end):
+        if j == len(w): w, j, end = [*w, end, *MORE], j + 1, '.'
+        return w, i, j, said(w, end, cache)
+    w, i, j, got = say(*sentence(c))
+    if joined and edge(w[i]) == 'h':
+        lo = bands(cut(*got, w, i, j, joined))[0][:150]
+        if np.where(lo > lo.max() - 14)[0][0] * H / R < .02: w, i, j, got = say(*sentence(c, ('now', 'see', 'ten', ',')))      # the h has gone all the same: make a longer pause
+    def paused(k):
+        """is there a real silence at the comma or full stop before word k?"""
+        a, t, ph, sp = got; return bool(quiet(bands(a)[2], -62 if bare(ph[sp[k][0]:sp[k][1]])[0] in 'fθvðh' else -50, int((t[k - 2][1] - .1) * R / H), int(t[k][0] * R / H), 25))
+    if not joined and w[j - 1] in ',.?' and not all(paused(k) for k in (i, j) if 1 < k and w[k - 1] in ',.?'):      # "A 4, B 2, E 2" comes out in one breath, so say this part on its own
+        x = w[i:j - 1]; w, i, j, got = say(['now', 'look', '.', *x], 3, 3 + len(x), w[j - 1])
+    return trim(cut(*got, w, i, j, joined), left=not joined, right=w[j - 1] in ',.?').astype('float32')

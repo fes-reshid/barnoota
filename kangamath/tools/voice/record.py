@@ -23,7 +23,9 @@ def lines():
     """the set lines of the opening screen, praise and the finish screen"""
     said = subprocess.run(['node', '-e', "require('../../js/say.js'); const l = globalThis.Say.LINES; console.log(JSON.stringify([l.hello, ...l.hop, ...l.praise, ...l.well, ...l.stars].filter(Boolean)))"], cwd=HERE, capture_output=True, text=True, check=True).stdout; out = {}
     for t in json.loads(said):
-        ph, _ = speak.letters(t.replace('’', "'").replace('KangaMath', 'Kanga Math')); out[t] = speak.trim(speak.level(speak.voice(ph, 1 if t in QUICK else speak.SPEED)[0]))
+        ph = speak.letters(t.replace('’', "'").replace('KangaMath', 'Kanga Math'))[0]; pace = 1 if t in QUICK else speak.SPEED; end = ''
+        if ph[-2] == 'θ': k = len(ph); ph = ph[:-1] + 'θ' + ph[-1]; end = ' ' + speak.letters(' '.join(speak.MORE) + '.')[0]      # at the very end "Math" turns into "Mass", so this line has a long th, and a sentence after it that is cut off
+        a, m = speak.voice(ph + end, pace); a = speak.level(a); out[t] = speak.trim(a[:int((speak.rest(speak.bands(a), m[k - 1][1], m[k + 2][0], 'θ', 'θ')[0] + .03) * speak.R)] if end else a)
     return out
 
 

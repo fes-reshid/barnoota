@@ -10,15 +10,14 @@ const beats = w => isN(w) ? (w < 20 ? SYL[w] : 2 + (w % 10 ? SYL[w % 10] : 0)) :
 const secs = w => .07 + w.reduce((a, x) => a + beats(x) * .244, 0) + (STOP.test(w.at(-1)) ? .2 : 0);      // how long the narrator takes
 const NUMBER = /^_?(\d+( hundred( and)?| thousand( and)?)?|point \d|thousand( and)?)[_,.]$/;      // Years 1 to 7 share these, in a file of their own
 // the smallest pieces: 7 hundred and | 19,  83 | thousand | 7 hundred and | 19,  9 | point 2 | 5
-const square = (w, i) => /^[A-G]$/.test(w[i]) && isN(w[i + 1]);      // B 4 on a map
 const atoms = w => {
-  const out = [];
+  const out = []; if (w.some((x, i) => /^[A-G]$/.test(x) && isN(w[i + 1]))) return [[0, w.length]];      // squares of a map, like "or E 3?", are only clear in one piece
   for (let i = 0, j; i < w.length; i = j) {
     j = i + 1;
     if (isN(w[i])) { if (w[j] === 'hundred') { j++; if (w[j] === 'and' && isN(w[j + 1])) j++; } else if (w[j] === 'thousand' && w[i] < 10) { j++; if (w[j] === 'and' && isN(w[j + 1])) j++; } }
-    else if (w[i] === 'point' && isN(w[j]) || square(w, i)) j++;
+    else if (w[i] === 'point' && isN(w[j])) j++;
     else if (w[i] === 'thousand') { if (w[j] === 'and' && isN(w[j + 1])) j++; }
-    else while (j < w.length && !isN(w[j]) && !square(w, j) && !(w[j] === 'point' && isN(w[j + 1])) && !(w[j] === 'thousand' && isN(w[j - 1]))) j++;
+    else while (j < w.length && !isN(w[j]) && !(w[j] === 'point' && isN(w[j + 1])) && !(w[j] === 'thousand' && isN(w[j - 1]))) j++;
     if (STOP.test(w[j])) j++; out.push([i, j]);
   }
   return out;
